@@ -1,7 +1,7 @@
 # Mặt bằng lát sàn và mặt bằng trần
 
 Đọc file này khi danh mục bản vẽ có tờ lát sàn hay tờ trần của một tầng. Hai
-tờ dùng chung một bảng quyết định hoàn thiện: phần `finishes` của bảng số.
+tờ dùng chung phần `finishes` của bảng số: bảng mã hoàn thiện đã chốt ở trạm 5.
 Hàm vẽ ở `lib/hoan_thien.py`: `ve_lat_san(L, d, tầng, gốc)` và
 `ve_tran(L, d, tầng, gốc)`, mỗi hàm vẽ một tầng lên một `Lenh` và trả về danh
 sách việc còn lại cùng khung bao của hình. Trước khi vẽ, `kiem(d)` phải trả
@@ -10,7 +10,8 @@ danh sách rỗng; hàm vẽ tự gọi lại và dừng nếu còn lỗi.
 Không con số, mã hay tên phòng nào nằm trong hàm vẽ. Mã, vật liệu, khổ viên,
 cao độ đọc từ bảng số. Chỗ bảng số để trống lấy từ dữ liệu theo loại công trình
 (`assets/du-lieu-theo-loai.json`, đọc qua `lib/du_lieu.py`), theo khoá ghi ở mục
-"Ô quyết định". Mỗi số lấy như vậy hiện trong danh sách trả về với chữ "mặc
+"Ô quyết định". Số của chính dự án cho một khoá dữ liệu bất kỳ ghi ở phần `defaults`
+của bảng số (`references/bang-so.md`). Mỗi số lấy như vậy hiện trong danh sách trả về với chữ "mặc
 định:" kèm nguồn, để đọc ra khi trình tờ.
 
 ## Bảng số cần gì
@@ -40,7 +41,6 @@ Một phần `finishes` ở gốc bảng số, ba mục:
   phần giữa cao thêm `rise`), `cove` (khe đèn hắt rộng bao nhiêu, nằm ngoài
   mép giật cấp), `drop` (hạ cốt so với sàn tầng, mm), `drain` ([x, y] mm của phễu đo được, cùng hệ toạ
   độ với `at` của phòng).
-- `curtain_slot` (tùy chọn): bề rộng khe rèm, mm.
 
 Phòng không có dòng riêng và không mã nào phủ công năng của nó thì để trống:
 tờ báo "chưa có mã", không mượn mã khác.
@@ -57,13 +57,13 @@ rồi khoá dữ liệu ghi ở cột thứ ba.
 | Gán mã cho từng phòng | Suy | `uses` của mã và `use` của phòng | Không hỏi |
 | Phòng ngoại lệ | Quyết | Chỉ đề nghị khi có lý do: người dùng dễ tổn thương, ẩm, tải nặng; ghi thành dòng `rooms` | Khi vẽ tờ lát sàn |
 | Khổ viên khi bảng mã không ghi | Suy | `module` của mã; trống thì `tile_sizes` theo mẫu tô | Không hỏi |
-| Điểm khởi chia, hướng lát | Văn phòng | Hàm vẽ chia từ tâm phòng, ván và viên chữ nhật theo chiều dài phòng: một cách trong `tile_layout` | Không hỏi |
+| Điểm khởi chia, hướng lát | Văn phòng | Hàm vẽ luôn chia từ tâm phòng, ván và viên chữ nhật theo chiều dài phòng, là một cách trong `tile_layout`; chưa đọc cách khác. Văn phòng chia khác thì ghi chú trên tờ | Không hỏi |
 | Hạ cốt khu ướt, ban công, sân | Suy | `drop` của dòng `rooms`; trống thì `wet_floor_drop` cho phòng `wet` và `outdoor`. Cải tạo, mọi loại công trình: dữ liệu ghi 0, vì sàn có sẵn không hạ được | Không hỏi |
 | Dốc và phễu thu | Có sẵn, Văn phòng, Suy | Mọi phòng `wet` và `outdoor` có phễu, kể cả khi sàn không hạ. Phễu ở `drain` của dòng `rooms` khi đã đo; không thì ở góc xa cửa nhất, cách góc `drain_inset`, và khi cải tạo thì danh sách trả về xin số đo nếu phễu có sẵn. Nhãn dốc theo `floor_slope`. Vị trí cuối do bên làm cấp thoát nước | Không hỏi |
 | Cao độ trần phẳng | Có sẵn, Suy | `ceiling_height` của dòng `rooms`; trống thì cao tầng trừ sàn, trừ dầm (`structure`, thiếu thì như mặt cắt), trừ `ceiling_service_gap`, làm tròn xuống theo `ceiling_round_down`. Cải tạo: sàn và dầm phải là số đo (`structure` với `by: user`), hay mỗi phòng có `ceiling_height` đo được; thiếu thì khâu dừng và xin số đo | Không hỏi |
-| Trần khu ướt | Suy | Thấp hơn trần khô thấp nhất của tầng theo `wet_ceiling_drop`. Cải tạo: đây là số đo (`kind` của ô `renovation`); khu ướt thiếu `ceiling_height` thì khâu dừng và xin số đo | Không hỏi |
+| Trần khu ướt | Suy | Thấp hơn trần khô thấp nhất của tầng theo `wet_ceiling_drop`. Cải tạo: đây là số đo (`kind` của ô `renovation`); khu ướt thiếu `ceiling_height` thì tờ trần dừng và xin số đo, tờ lát sàn vẫn vẽ | Không hỏi |
 | Giật cấp, khe đèn hắt | Quyết | Không tự thêm. Đề nghị theo `ceiling_feature` của loại, chỉ khi cao trần còn dư đủ một bậc; ghi thành `step`, `cove` của dòng `rooms` | Khi vẽ tờ trần |
-| Khe rèm | Suy | `finishes.curtain_slot`; trống thì `curtain_slot`. Dọc mọi cửa sổ của phòng `private` và `shared` | Không hỏi |
+| Khe rèm | Suy | `curtain_slot`. Dọc mọi cửa sổ của phòng `private` và `shared` | Không hỏi |
 | Cửa thăm trần | Suy | Một ô vuông cạnh `access_panel` ở mỗi phòng `wet`, vì bảng số chưa có vị trí van và thiết bị | Không hỏi |
 | Cửa cao hơn trần | Quyết | Không chọn thay: tờ trần ghi "thắc mắc" kèm số hiệu cửa; hỏi hạ cửa hay giật trần quanh cửa. Vướng giữa hai số máy điền thì sửa trước khi trình, theo mục kiểm chéo của luật hỏi | Khi phát hiện |
 | Len chân tường, nẹp chuyển vật liệu, ngạch | Văn phòng, Suy | `skirting`, `transition_strip`, `threshold`. Chưa vẽ: danh sách trả về ghi một dòng "chưa vẽ" | Không hỏi |
@@ -94,7 +94,7 @@ rồi khoá dữ liệu ghi ở cột thứ ba.
 
 Danh sách trả về có sáu loại dòng: "không có chỗ" (một nhãn, phễu hay ký
 hiệu không đặt được); "thắc mắc" (cửa cao hơn trần, cả hai số do KTS đưa: hỏi);
-"kiểm chéo" (vướng do một số máy chọn: sửa số đó trước khi trình, không hỏi); "chưa
+"kiểm chéo" (vướng do một số AI chọn: sửa số đó trước khi trình, không hỏi); "chưa
 vẽ" (phần tờ chưa có); "phễu … do máy đặt chỗ" (cải tạo: thành một dòng Xin số đo);
 "mặc định:" (số máy điền, kèm nguồn: loại công trình, kiểu việc, dùng chung, hay máy
 chọn). Thiếu một số đo mà khâu cần thì hàm vẽ dừng, và lời báo nói phải đo gì. Hai dòng "cần xem" của `dxf_check.py` là bình thường với hai

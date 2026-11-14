@@ -8,27 +8,29 @@ written where they are applied. Structure sizes are estimates for drawing.
 """
 import math
 
+import du_lieu
 from bang_so import Floor, resolve
 from hinh import Cells, bbox, inside, room_outline
 from ky_hieu import Stair, _arrow, cao_do
 from lenh import text_width
 from mat_bang import box, grow, hang_kich_thuoc, overlaps
 
-DEFAULTS = {"slab": 100, "beam": [200, 300], "parapet": 1000, "footing_depth": 1500,
-            "footing_width": 800, "stair_waist": 120, "rail_height": 900}
+KET_CAU = ("slab", "beam", "parapet", "footing_depth", "footing_width", "stair_waist", "rail_height")
 EARTH_BAND = 400  # mm of cut earth hatched below the ground line
 HEADROOM = 2000   # mm clear above any tread
 
 
+def so(d, k, mac=None):
+    """A structure size: the table's `structure`, or else the data by building
+    type (du_lieu.lay, which stops on a renovation's unmeasured slab or beam)."""
+    entry = d.get("structure", {}).get(k)
+    return entry["value"] if entry is not None else du_lieu.lay(d, k, mac)
+
+
 def structure(d, todo):
-    out = {}
-    for k, v in DEFAULTS.items():
-        entry = d.get("structure", {}).get(k)
-        if entry is None:
-            todo.append(f"mặt cắt: {k} lấy mặc định {v} (ước)")
-            out[k] = v
-        else:
-            out[k] = entry["value"]
+    mac = {}
+    out = {k: so(d, k, mac) for k in KET_CAU}
+    todo += [f"mặt cắt: {what} lấy mặc định {du_lieu.chu(v)} ({src})" for what, v, src in mac.values()]
     return out
 
 
@@ -359,7 +361,7 @@ def mat_cat(L, d, section, origin, floors=None):
     tz = zr_ - r - 2 * L.size("title")
     mid = (s_min + s_max) / 2
     L.mtext((mid, tz), f"MẶT CẮT {section['name']} - TL 1:{d['project']['scale']}", L.size("title"), "A-TEXT")
-    note = (f"Sàn {slab}, dầm {bw}x{bh}, móng sâu {fd}: ước để vẽ, kỹ sư tính. Cao độ: m.")
+    note = (f"Sàn {slab}, dầm {bw}x{bh}, móng sâu {fd}: ước để vẽ, bên làm kết cấu tính. Cao độ: m.")
     L.mtext((mid, tz - 1.6 * L.size("title")), note, L.size("text"), "A-TEXT")
     return todo, (min(xd, g0) - 3 * L.size("dim_gap"), tz - 3 * L.size("title"),
                   xm + 6 * L.size("text") + 2000, top + S["parapet"] + 1500)

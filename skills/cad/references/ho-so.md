@@ -108,7 +108,8 @@ Mỗi dòng mang đúng một trong năm mức, xếp từ chắc xuống yếu:
 - **Nguồn thuật lại.** Bài báo, bài tư vấn, trang tổng hợp nói về một văn
   bản hay một số liệu mà chưa mở được bản gốc. Kèm đường dẫn và ngày đọc.
 - **Thông lệ hoặc mặc định.** Cách làm quen thuộc của nghề ở nơi xây, hoặc
-  mặc định của skill. Không phải luật.
+  mặc định của skill đã gặp ở hai đề hay có nguồn. Không phải luật. Số AI
+  chọn sẵn, hay số mới gặp ở một đề, là AI ước lượng.
 - **AI ước lượng.** Điều AI biết hoặc tính ra mà chưa có nguồn. Kèm một vế
   "sai thì đổi gì".
 

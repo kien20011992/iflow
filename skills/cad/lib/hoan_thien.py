@@ -17,7 +17,7 @@ from hinh import area, bbox, inside
 from ky_hieu import _arrow
 from lenh import text_width
 from mat_bang import bang, box, grow, overlaps, segment_hits
-from mat_cat import DEFAULTS as KET_CAU
+import mat_cat
 from params_check import ROOM_USES, SOURCES
 
 PATTERNS = ("tile", "plank", "lines", "dots", "sand", "none")
@@ -81,7 +81,11 @@ def kiem(d):
         for fam in ("floor", "ceiling"):
             if fam in e and e[fam] not in fin.get(fam, {}):
                 errs.append(f"{p}.{fam}: không có mã {e[fam]!r} trong finishes.{fam}")
-        top = lv["height"] - _ket_cau(d)[0]  # the underside of the slab above
+        try:
+            top = lv["height"] - _ket_cau(d)[0]  # the underside of the slab above
+        except ValueError as e:  # a renovation's slab not measured yet
+            errs.append(f"{p}: {e}")
+            continue
         h = e.get("ceiling_height")
         if h is not None and not (isinstance(h, int) and 0 < h < top):
             errs.append(f"{p}.ceiling_height: {h!r} phải dưới đáy sàn trên ({top})")
@@ -102,11 +106,8 @@ def kiem(d):
     return errs
 
 
-def _ket_cau(d):
-    s = d.get("structure", {})
-    slab = s.get("slab", {}).get("value", KET_CAU["slab"])
-    beam = s.get("beam", {}).get("value", KET_CAU["beam"])
-    return slab, beam[1]
+def _ket_cau(d, mac=None):
+    return mat_cat.so(d, "slab", mac), mat_cat.so(d, "beam", mac)[1]
 
 
 def tran_mac_dinh(d, level, mac=None):
@@ -114,19 +115,20 @@ def tran_mac_dinh(d, level, mac=None):
     beam and the gap, rounded down."""
     lv = next(x for x in d["levels"] if x["name"] == level)
     s = d.get("structure", {})
-    if d["project"]["work"] == "renovation" and not all(s.get(k, {}).get("by", "user") == "user" and k in s
-                                                         for k in ("slab", "beam")):
+    if d["project"]["work"] == "renovation" and not all(s.get(k, {}).get("by") == "user" for k in ("slab", "beam")):
         raise ValueError(f"{level}: cải tạo: trần phẳng cần bề dày sàn và cao dầm đo tại chỗ (structure, by: user), "
                          "hay ceiling_height đo được của từng phòng")
-    slab, beam = _ket_cau(d)
+    slab, beam = _ket_cau(d, mac)
     r = du_lieu.lay(d, "ceiling_round_down", mac)
     return (lv["height"] - slab - beam - du_lieu.lay(d, "ceiling_service_gap", mac)) // r * r
 
 
-def gan(d, f, mac=None):
+def gan(d, f, mac=None, tran=True):
     """{room id: {floor, ceiling, ceiling_height, step, drop}} for floor `f`,
     and the notes saying which value came from where when not from the table;
-    data defaults go into `mac` (du_lieu.lay)."""
+    data defaults go into `mac` (du_lieu.lay). With `tran` false (the floor
+    sheet) ceiling heights are left as the table gives them, so a floor sheet
+    never waits on a ceiling measurement."""
     fin = d["finishes"]
     by_use = {fam: {u: c for c, x in fin[fam].items() for u in x.get("uses", [])} for fam in ("floor", "ceiling")}
     explicit = {}
@@ -136,7 +138,7 @@ def gan(d, f, mac=None):
                 explicit.setdefault(rid, {}).update({k: v for k, v in e.items() if k not in ("level", "room", "rooms")})
     out, notes, by_rule = {}, [], {}
     flat = None
-    if any("ceiling_height" not in explicit.get(r["id"], {}) for r in f.rooms):
+    if tran and any("ceiling_height" not in explicit.get(r["id"], {}) for r in f.rooms):
         flat = tran_mac_dinh(d, f.level, mac)
         s = d.get("structure", {})
         if not all(s.get(k, {}).get("by", "user") == "user" and k in s for k in ("slab", "beam")):
@@ -158,7 +160,7 @@ def gan(d, f, mac=None):
            if next(r for r in f.rooms if r["id"] == rid)["use"] != "wet"]
     for r in f.rooms:
         a = out[r["id"]]
-        if a["ceiling_height"] is None:
+        if tran and a["ceiling_height"] is None:
             h = (min(dry + [flat]) - du_lieu.lay(d, "wet_ceiling_drop", mac)) if r["use"] == "wet" else flat
             a["ceiling_height"] = h
             notes.append(f"{f.level} {r['name']}: trần +{h / 1000:.3f} theo mặc định")
@@ -340,7 +342,7 @@ def ve_lat_san(L, d, level, origin, floor=None):
     f, rooms, todo, ext, obstacles, soft = _nen(L, d, level, origin, floor,
                                                 "MẶT BẰNG LÁT SÀN {name} - TL 1:{scale}")
     mac = {}
-    codes, notes = gan(d, f, mac)
+    codes, notes = gan(d, f, mac, tran=False)
     slope = du_lieu.lay(d, "floor_slope", mac)
     fl = d["finishes"]["floor"]
     used = {}
@@ -425,7 +427,7 @@ def ve_tran(L, d, level, origin, floor=None):
                 L.pline(outer, "A-OVHD")
                 obstacles += [grow([a, b], thin) for a, b in zip(outer, outer[1:] + outer[:1])]
     # Curtain slots: a hidden line at the slot's width off the inner face, along each window of a dry room.
-    slot = d["finishes"].get("curtain_slot")
+    slot = None
     n_slot = 0
     for op in f.openings:
         if op.kind != "window":
@@ -471,7 +473,7 @@ def ve_tran(L, d, level, origin, floor=None):
                 ask = codes[rid]["ceiling_user"] and t.get("by", "user") == "user"
                 todo.append(f"{level}: {'thắc mắc' if ask else 'kiểm chéo'}: {op.id} cao tới {top}, trên trần "
                             f"{codes[rid]['ceiling_height']} của {rooms[rid][0]['name']} — "
-                            + ("hạ cửa hay giật trần quanh cửa" if ask else "sửa số máy chọn trước khi trình, không hỏi"))
+                            + ("hạ cửa hay giật trần quanh cửa" if ask else "sửa số AI chọn trước khi trình, không hỏi"))
     rows = [[code, c["what"]] for code, c in cl.items()]
     foot = ["Số dưới mã: cao độ hoàn thiện trần (CHT), tính từ mặt sàn hoàn thiện của tầng."]
     if n_slot:

@@ -1,8 +1,9 @@
 # Tờ: khung tên, bảng sửa đổi, danh mục
 
-Thư viện chưa có hàm vẽ khung tên. Tới khi có, tờ cần khung tên mang nhãn "anh tự
-làm" với lý do "thư viện vẽ chưa có loại hình đó", hoặc "anh đã có, em gắn khung" khi
-KTS gửi khung của văn phòng (luật hỏi, mục "Nhãn tờ"). Các ô dưới đây là thứ khâu
+Thư viện chưa có hàm vẽ khung tên. Tới khi có, khung tên của mọi tờ là phần KTS gắn
+(`SKILL.md`, bảng "Who does what"); nhãn của từng tờ không đổi vì thế, và danh sách giao
+ghi một dòng "khung tên: KTS gắn". Tờ danh mục bản vẽ mang nhãn "anh tự làm", lý do "thư
+viện vẽ chưa có loại hình đó". Các ô dưới đây là thứ khâu
 này sẽ cần, đã xếp loại để phần hỏi không hỏi thừa ngay từ bây giờ.
 
 ## Ô quyết định

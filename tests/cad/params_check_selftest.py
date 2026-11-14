@@ -119,6 +119,23 @@ def odd_cluster_kind(d):
     return "clusters.can-2N.kind"
 
 
+def unknown_default_key(d):
+    d["defaults"] = {"curtain_pocket": {"value": 150, "by": "user"}}
+    return "defaults.curtain_pocket"
+
+
+def permit_without_height(d):
+    d["project"]["depth"] = "permit"
+    del d["types"]["openings"]["P1"]["height"]
+    return "types.openings.P1.height"
+
+
+def renovation_structure_assumed(d):
+    d["project"]["work"] = "renovation"
+    d["structure"]["beam"]["by"] = "user"  # the beam measured, the slab still the section's default
+    return "structure.slab.by"
+
+
 def drawing_twice(d):
     d["drawings"].append({"id": "plan:L1", "origin": [0, 90000]})
     return "drawings[4].id"
@@ -144,6 +161,9 @@ DEFECTS = [
     ("pho-da-nang.json", beam_not_a_pair),
     ("pho-da-nang.json", odd_law_input),
     ("chung-cu-ktdd5.json", odd_cluster_kind),
+    ("pho-da-nang.json", unknown_default_key),
+    ("pho-da-nang.json", permit_without_height),
+    ("pho-da-nang.json", renovation_structure_assumed),
 ]
 
 

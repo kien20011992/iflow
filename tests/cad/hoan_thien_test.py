@@ -218,7 +218,12 @@ def part_three(cli):
             hoan_thien.gan(d, Floor(d, LEVEL))
             ok = say(False, f"căn hộ cải tạo, {name}: phải dừng và xin số đo")
         except ValueError as e:
-            ok = say(word in str(e), f"căn hộ cải tạo, {name}: dừng và xin số đo")
+            ok = say(word in str(e), f"căn hộ cải tạo, {name}: tờ trần dừng và xin số đo")
+        try:  # the floor sheet does not wait on a ceiling measurement
+            hoan_thien.ve_lat_san(Lenh(100), d, LEVEL, (0, 0))
+            ok &= say(True, f"căn hộ cải tạo, {name}: tờ lát sàn vẫn vẽ")
+        except ValueError as e:
+            ok &= say(False, f"căn hộ cải tạo, {name}: tờ lát sàn không được dừng ({e})")
         passed += ok
         failed += not ok
     flat = cai_tao()
@@ -246,9 +251,9 @@ def part_three(cli):
                                   f"{name}: khu ướt không hạ cốt mà vẫn có phễu ({drains}), xin số đo phễu có sẵn")
                         ok &= say(len(msp.query('*[layer=="A-DEMO"]')) > 0, f"{name}: tường phá hiện trên nền")
                     if d is bnb and fam == "ceiling":
-                        picks = [t for t in todo if "máy chọn" in t]
+                        picks = [t for t in todo if "AI chọn" in t]
                         ok &= say(bool(wet) and any("khe rèm" in t for t in picks) and any("cửa thăm" in t for t in picks),
-                                  f"{name}: dữ liệu trống thì dùng số máy chọn và nói ra ({len(picks)} dòng)")
+                                  f"{name}: dữ liệu trống thì dùng số AI chọn và nói ra ({len(picks)} dòng)")
                     checks = dxf_check.check(str(out), "X-AREA", "A-WALL", "AC1032")
                     if d is flat:
                         checks += plan_check.check(str(out), d)

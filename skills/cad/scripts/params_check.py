@@ -13,6 +13,7 @@ Exit 0 = no error (warnings may remain), 1 = at least one error,
 import argparse
 import json
 import math
+import pathlib
 import sys
 
 SCHEMA = "cad-params/1"
@@ -30,6 +31,7 @@ DIRS = ("+x", "-x", "+y", "-y")
 ROTATIONS = (0, 90, 180, 270)
 MIRRORS = ("none", "x", "y")
 SOURCES = ("user", "model", "default")
+DATA_FILE = pathlib.Path(__file__).resolve().parents[1] / "assets" / "du-lieu-theo-loai.json"
 LOOKS = DIRS
 DRAWING_KINDS = ("plan", "section", "elevation", "site")
 JAMB = 100  # mm of wall left on each side of an opening
@@ -300,6 +302,24 @@ def stage_shape(d, rep):
     if proj.get("type") in NEEDS_SITE and "site" not in d:
         rep.err("site", f"loại công trình {proj['type']} cần phần khu đất")
 
+    if proj.get("work") == "renovation":  # an existing slab or beam is measured, never assumed
+        for k in ("slab", "beam"):
+            s = d.get("structure", {}).get(k)
+            if isinstance(s, dict) and s.get("by") != "user":
+                rep.err(f"structure.{k}.by", "cải tạo: sàn và dầm có sẵn là số đo, ghi by: user; chưa đo thì bỏ ô này")
+    own = d.get("defaults")
+    if own is not None:  # the project's own number for a key of the data by building type
+        keys = json.loads(DATA_FILE.read_text(encoding="utf-8"))["defaults"]
+        if not isinstance(own, dict):
+            rep.err("defaults", "phải là một bảng {khoá dữ liệu: {value, by}}")
+        for k, v in (own.items() if isinstance(own, dict) else ()):
+            if k not in keys:
+                rep.err(f"defaults.{k}", "không phải khoá của assets/du-lieu-theo-loai.json")
+            elif not (isinstance(v, dict) and v.get("value") is not None):
+                rep.err(f"defaults.{k}", 'cần {"value": …, "by": …}')
+            else:
+                check_provenance(v, f"defaults.{k}", rep)
+
     site = d.get("site")
     if site is not None:
         if not isinstance(site, dict):
@@ -365,7 +385,7 @@ def stage_shape(d, rep):
             elif group == "openings":
                 kind = one_of(t, "kind", OPENING_KINDS, p, rep)
                 need(t, "width", p, rep, "pos")
-                if proj.get("depth") == "construction":
+                if proj.get("depth") in ("permit", "construction"):  # elevations need the heights
                     need(t, "height", p, rep, "pos")
                     if kind == "window":
                         need(t, "sill", p, rep, "nonneg")

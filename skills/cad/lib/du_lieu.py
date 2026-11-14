@@ -24,20 +24,24 @@ def loai(d):
 
 
 def lay(d, key, used=None):
-    """The value of data key `key` for this project. When `used` is a dict, it
-    records {key: (what, value, where from)} for the handover list."""
+    """The value of data key `key` for this project: the table's own `defaults`
+    first, then the data. When `used` is a dict, it records {key: (what,
+    value, where from)} for the handover list."""
     row = DATA["defaults"][key]
     k, work = loai(d), d["project"].get("work")
     w = row.get(work, {})
     kind = w.get("kind", row["kind"])
-    if k and row.get(k, {}).get("value") is not None:
+    own = d.get("defaults", {}).get(key)
+    if own is not None:
+        value, src = own["value"], f"bảng số của dự án, by: {own.get('by', 'user')}"
+    elif k and row.get(k, {}).get("value") is not None:
         value, src = row[k]["value"], f"{DATA['types'][k]['name'].lower()}, {row[k]['certainty']}"
     elif w.get("value") is not None:
         value, src = w["value"], f"{DATA['works'][work]}, {w['certainty']}"
     elif row["common"]["value"] is not None:
         value, src = row["common"]["value"], f"dùng chung, {row['common']['certainty']}"
     elif "model_pick" in row and kind in ("design_number", "convention"):
-        value, src = row["model_pick"], "máy chọn, chưa có nguồn"
+        value, src = row["model_pick"], "AI chọn, chưa có nguồn"
     else:
         raise ValueError(f"{key} ({row['what']}): dữ liệu trống và là {kind}: xin, đo hay hỏi, "
                          f"rồi ghi vào bảng số" + (f". {w['note']}" if w.get("note") else ""))
@@ -46,15 +50,16 @@ def lay(d, key, used=None):
     return value
 
 
-def _chu(v):
+def chu(v):
+    """A value as the handover list writes it: 600×600, or tile 600×600, …"""
     if isinstance(v, dict):
-        return ", ".join(f"{k} {_chu(x)}" for k, x in v.items())
+        return ", ".join(f"{k} {chu(x)}" for k, x in v.items())
     return "×".join(map(str, v)) if isinstance(v, list) else str(v)
 
 
 def dong(used):
     """One handover line per default used, in the order first used."""
-    return [f"mặc định: {what} = {_chu(value)} ({src})" for what, value, src in used.values()]
+    return [f"mặc định: {what} = {chu(value)} ({src})" for what, value, src in used.values()]
 
 
-__all__ = ["DATA", "loai", "lay", "dong"]
+__all__ = ["DATA", "loai", "lay", "chu", "dong"]

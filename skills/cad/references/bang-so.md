@@ -64,6 +64,7 @@ Ranh đất là ngoại lệ: nó không nằm trên lưới, nên viết bằng
 | `drawings` | có | Danh mục hình sẽ vẽ, kèm gốc của từng hình. |
 | `rules` | không | Mã các dòng luật áp dụng. |
 | `structure` | không | Số kết cấu để vẽ mặt cắt. Xem dưới. |
+| `defaults` | không | Số của chính dự án cho một khoá của `assets/du-lieu-theo-loai.json`, ví dụ quy ước của văn phòng: `{"curtain_slot": {"value": 150, "by": "user"}}`. Thắng mọi lớp của file dữ liệu; tên khoá phải có trong file đó. |
 | `law_inputs` | không | Số luật cần mà bản vẽ không cho. Xem dưới. |
 | khoá của một khâu | không | Tờ ngoài mặt bằng (bảng tra trong `SKILL.md`) có thể đọc thêm khoá riêng, như `finishes` của tờ lát sàn và trần. Khoá đó khai trong file nghề của khâu ở `references/khau/`, không khai ở đây. |
 
@@ -111,7 +112,8 @@ dưới. Script báo lỗi khi hai số lệch nhau.
 Tường bề dày 0 là ranh ảo giữa hai phòng thông nhau: script dò phòng coi nó
 là tường, script vẽ tường bỏ qua nó. Loại ô cửa là `door`, `window`,
 `shutter` (cửa cuốn) hay `opening` (ô trống). Hồ sơ `construction` cần chiều
-cao của mọi ô cửa và cao bệ của cửa sổ; hồ sơ `scheme` và `permit` chỉ cần bề rộng.
+cao của mọi ô cửa và cao bệ của cửa sổ; hồ sơ `permit` cũng vậy, vì mặt đứng của bộ xin
+phép cần chúng; hồ sơ `scheme` chỉ cần bề rộng.
 Thang là `straight`, `u_turn` hay `l_turn`.
 
 ### Đối tượng trong một tầng
@@ -214,8 +216,10 @@ Cụm mang `kind` để phép kiểm luật biết nó là gì: `unit` (một c�
 
 Các khoá: `slab` bề dày sàn, `beam` [rộng, cao] của dầm, `parapet` cao tường
 chắn mái, `footing_depth` và `footing_width` của móng, `stair_waist` bề dày
-bản thang, `rail_height` cao lan can. Mọi số là ước để vẽ; kỹ sư tính. Thiếu
-khoá nào thì thư viện lấy mặc định và ghi vào danh sách giao.
+bản thang, `rail_height` cao tay vịn thang. Mọi số là ước để vẽ; bên làm kết cấu tính.
+Thiếu khoá nào thì thư viện lấy ô cùng tên của file dữ liệu theo loại công trình và ghi
+vào danh sách giao. Khi cải tạo, `slab` và `beam` là số đo, ghi `by: user`; ghi khác thì
+`params_check.py` báo lỗi, thiếu thì khâu dừng và xin.
 
 ### Tường theo giai đoạn
 

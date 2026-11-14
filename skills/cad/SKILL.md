@@ -21,8 +21,9 @@ out options worth choosing between, and do the heavy drawing — leaving
 taste, signature and whatever the tools cannot do to the human. Core
 invariant: **words live in the project file, geometry lives in the number
 table, and the work still to do is recomputed from those two after every
-user message** — never carried in conversational memory, never a fixed
-march through stages.
+user message** — never carried in conversational memory. The order of
+the stations is fixed (references/luat-hoi.md); where to start and what
+is redone follow the files.
 
 The model already knows architecture. This skill does not teach it; it
 fixes what must be put on the table before the next thing is built on it,
@@ -74,7 +75,8 @@ applies here?" — needs no project folder.
 ## After a compaction
 
 Before the next exchange, re-read `${CLAUDE_SKILL_DIR}/SKILL.md`,
-`project.md`, and the reference file of the product in work. The
+`references/luat-hoi.md`, `project.md`, and the reference file of the
+product in work. The
 compaction summary is a pointer, not a source of truth.
 
 ## The seven products
@@ -198,10 +200,10 @@ in the files, named by their full paths.
 Short form of [references/luat-hoi.md](references/luat-hoi.md).
 
 - Never ask what `project.md` already holds.
-- Ask for what the product in work needs, when its work starts — not
-  everything at the outset. Facts only the user holds go as plain
-  numbered questions in the message, the blocking ones first, each with
-  what stays stopped without it.
+- Requests (papers, measurements, facts only the user holds) go in one
+  block at the first station, the blocking ones first, each with what
+  stays stopped without it. A choice is asked when the product that needs
+  it is in work, not at the outset.
 - Two kinds of number, two rules. **A measurement of the real world is
   never estimated** — the plot, the existing building, the ground: the
   user supplies it or the work stops at rough diagrams. An order to
@@ -306,7 +308,7 @@ the label for what the library cannot draw.
 |---|---|---|
 | Facts | Finds, sources, classifies. | Supplies papers and site measurements; confirms. |
 | Ideas | Lays out options, does the arithmetic, names the price. | Chooses, mixes, brings their own. Taste is theirs. |
-| Structure, fire, services | Sizes by rule of thumb to draw, marked as an estimate. | An engineer calculates and answers for it. Removing a wall of an existing building needs eyes on site. |
+| Structure, fire, services | Sizes by rule of thumb to draw, marked as an estimate. | Whoever the user names for it calculates and answers for it. Removing a wall of an existing building needs eyes on site. |
 | Drawing | Geometry, dimensions, text, DXF. | Title block, plotting, large-scale details, line polish. |
 | Permit and signature | Says what was checked and what was not. | Signs and carries the legal responsibility. |
 

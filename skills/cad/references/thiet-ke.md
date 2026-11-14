@@ -117,7 +117,8 @@ Viết phép tính ra, không chỉ kết quả:
   Không có nguồn thì ghi là ước lượng và nói khoảng dao động.
 - Thời hạn, nếu người dùng có nêu.
 
-Kết luận là một trong ba: vừa, vừa sát (nói rõ sát ở đâu), không vừa.
+Kết luận là một trong ba mức của luật hỏi (`references/luat-hoi.md`, trạm 3): vừa,
+chưa chắc vừa (nói rõ chưa chắc ở đâu), không vừa.
 
 Không vừa thì dừng và hỏi ngay, trước khi nghĩ cách xếp nào. Bày các lối đi
 kèm cái giá: bớt phòng nào trong nhóm "muốn có", thêm tầng, thêm tiền, hoặc
@@ -142,7 +143,7 @@ tính kích thước trước khi chia phòng:
 - **Khu ướt.** Bếp và vệ sinh các tầng nên chồng thẳng nhau để ống đi một
   trục.
 - **Kết cấu.** Lưới cột hoặc tường chịu lực theo thông lệ nơi xây. Cỡ cột,
-  dầm, sàn là ước theo thông lệ để vẽ, ghi rõ là ước, kỹ sư sẽ tính.
+  dầm, sàn là ước theo thông lệ để vẽ, ghi rõ là ước, bên làm kết cấu sẽ tính.
 - **Nguồn sáng và gió.** Nhà sâu hoặc bị kẹp hai bên cần chỗ lấy sáng ở giữa.
 - **Lối vào.**
 

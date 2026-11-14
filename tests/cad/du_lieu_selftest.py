@@ -29,6 +29,7 @@ sys.path.insert(0, str(SKILL / "scripts"))
 sys.dont_write_bytecode = True
 import cua_vao  # noqa: E402
 import du_lieu  # noqa: E402
+import mat_cat  # noqa: E402
 from params_check import DEPTHS  # noqa: E402
 
 KIND_TO_TYPES = {"design_number": ("Suy",), "convention": ("Văn phòng",), "decision": ("Quyết",),
@@ -72,25 +73,33 @@ def main():
     check(du_lieu.lay(du_an("apartment", "renovation"), "wet_floor_drop") == 0, "căn hộ cải tạo không hạ cốt khu ướt")
     used = {}
     check(du_lieu.lay(du_an("hotel", "new"), "curtain_slot", used) == du_lieu.DATA["defaults"]["curtain_slot"]["model_pick"]
-          and "máy chọn" in used["curtain_slot"][2], "khách sạn chưa có dữ liệu thì dùng số máy chọn và nói ra")
+          and "AI chọn" in used["curtain_slot"][2], "khách sạn chưa có dữ liệu thì dùng số AI chọn và nói ra")
     used = {}
     du_lieu.lay(du_an("house", "renovation"), "ceiling_round_down", used)
     check(du_lieu.loai(du_an("house", "renovation")) is None and "dùng chung" in used["ceiling_round_down"][2],
           "cặp chưa có khoá (nhà ở cải tạo) dùng phần chung")
+    used, d = {}, {**du_an("hotel", "new"), "defaults": {"curtain_slot": {"value": 150, "by": "user"}}}
+    check(du_lieu.lay(d, "curtain_slot", used) == 150 and "bảng số của dự án" in used["curtain_slot"][2],
+          "số của chính dự án trong bảng số thắng mọi lớp của dữ liệu")
     used = {}
     check(du_lieu.lay(du_an("house", "renovation"), "wet_floor_drop", used) == 0
           and "mọi công trình cải tạo" in used["wet_floor_drop"][2],
           "nhà ở cải tạo nhận điều đúng cho mọi công trình cải tạo (sàn có sẵn không hạ được)")
     try:
         du_lieu.lay(du_an("hotel", "renovation"), "wet_ceiling_drop")
-        check(False, "cải tạo: trần khu ướt là số đo, không lấy số máy chọn")
+        check(False, "cải tạo: trần khu ướt là số đo, không lấy số AI chọn")
     except ValueError as e:
-        check("measure" in str(e), "cải tạo: trần khu ướt là số đo, không lấy số máy chọn")
+        check("measure" in str(e), "cải tạo: trần khu ướt là số đo, không lấy số AI chọn")
     try:
-        du_lieu.lay(du_an("hotel", "new"), "floor_height")
+        du_lieu.lay(du_an("hotel", "renovation"), "floor_height")
         check(False, "số đo trống không được đoán")
     except ValueError as e:
         check("measure" in str(e), "số đo trống thì dừng và bảo xin hay đo")
+    try:
+        du_lieu.lay(du_an("hotel", "new"), "floor_height")
+        check(False, "xây mới: cao tầng chưa định là câu hỏi")
+    except ValueError as e:
+        check("decision" in str(e), "xây mới: cao tầng chưa định là câu hỏi, không đoán")
 
     def de(origin):
         return {g for g, pat in (("biệt thự", r"\b(a2|b1)\b"), ("căn hộ cải tạo", r"\bb3")) if re.search(pat, origin)}
@@ -109,9 +118,10 @@ def main():
 
     data = du_lieu.DATA["defaults"]
     wrong = [k for k, row in data.items() if "model_pick" in row and row["kind"] not in ("design_number", "convention")]
-    check(not wrong, "số máy chọn chỉ có ở số thiết kế và quy ước" + (f": {wrong}" if wrong else ""))
+    check(not wrong, "số AI chọn chỉ có ở số thiết kế và quy ước" + (f": {wrong}" if wrong else ""))
 
     read = {k for p in (SKILL / "lib").glob("*.py") for k in re.findall(r'du_lieu\.lay\(d, ["\'](\w+)["\']', p.read_text())}
+    read |= set(mat_cat.KET_CAU)  # the section reads its structure sizes by name
     missing = sorted(read - set(data))
     check(read and not missing, f"{len(read)} khoá code đọc đều có trong dữ liệu" + (f"; thiếu: {missing}" if missing else ""))
 
@@ -126,6 +136,8 @@ def main():
                                      for r in v["value"].get("add", [])]
     bad = [r["sheet"] for r in rows if not r.get("stages") or not set(r["stages"]) <= set(DEPTHS)]
     check(not bad, f"{len(rows)} loại tờ của danh mục nháp đều có giai đoạn trong {DEPTHS}" + (f"; sai: {bad}" if bad else ""))
+    lost = [r["sheet"] for r in rows if "step" not in r or (r["step"] and not (SKILL / "lib" / f"{r['step']}.py").exists())]
+    check(not lost, "mỗi loại tờ ghi mô-đun vẽ nó, hay null khi thư viện chưa vẽ được" + (f"; sai: {lost}" if lost else ""))
     same = all(cua_vao.SHAPES["depth"][0](v) for v in DEPTHS) and not cua_vao.SHAPES["depth"][0]("TKKT")
     check(same, "phiếu và bảng số nhận cùng ba giai đoạn hồ sơ")
     permit = [r["sheet"] for r in rows if "permit" in r["stages"]]
