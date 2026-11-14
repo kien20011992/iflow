@@ -290,6 +290,7 @@ function; read the craft file before drawing that sheet.
 | Sheet | Craft file | Function |
 |---|---|---|
 | Floor finish plan and ceiling plan | [references/khau/hoan-thien.md](references/khau/hoan-thien.md) | `lib/hoan_thien.py` |
+| Door location plan, door schedule, door elevations | [references/khau/cua.md](references/khau/cua.md) | `lib/cua.py` |
 
 ## Who does what
 

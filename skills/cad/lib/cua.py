@@ -1,0 +1,145 @@
+"""Door and window sheets (references/khau/cua.md): the location plan of one
+floor, the schedule of opening types counted floor by floor, and the type
+elevations built from that schedule.
+
+`kiem` checks what these sheets read, `dem` counts the openings standing on
+each floor by type code (every cluster placement unrolled), and `ve_dinh_vi`,
+`ve_bang_cua`, `ve_chi_tiet` draw onto a `Lenh`, each returning (todo, extent).
+Codes, sizes and counts come from the table; what it leaves open takes a
+default named in MAC_DINH and listed in the todo with "mặc định:".
+"""
+from collections import Counter
+
+import build_mau
+from bang_so import Floor
+from mat_bang import bang, hang_kich_thuoc, tieu_de
+
+KIND = {"door": "Cửa đi", "window": "Cửa sổ", "shutter": "Cửa cuốn", "opening": "Ô trống"}
+MAC_DINH = {"leaves": 1}  # the plan library draws one leaf per door
+
+
+def kiem(d):
+    """Errors, each "path: what is wrong": an opening written with a size of its
+    own that differs from its type's (one code, two sizes), a malformed
+    `leaves` or `what` on a type."""
+    types = d["types"]["openings"]
+    errs = []
+    for code, t in types.items():
+        if "leaves" in t and not (isinstance(t["leaves"], int) and t["leaves"] > 0):
+            errs.append(f"types.openings.{code}.leaves: {t['leaves']!r} phải là số cánh nguyên dương")
+        if "what" in t and not (isinstance(t["what"], str) and t["what"].strip()):
+            errs.append(f"types.openings.{code}.what: cần chữ tả vật liệu, kiểu mở")
+    blocks = [(f"floors.{k}", b) for k, b in d["floors"].items()]
+    blocks += [(f"clusters.{k}", b) for k, b in d.get("clusters", {}).items()]
+    for path, b in blocks:
+        for i, o in enumerate(b.get("openings", [])):
+            t = types.get(o.get("type"), {})
+            for k in ("width", "height", "sill"):
+                if k in o and o[k] != t.get(k):
+                    errs.append(f"{path}.openings[{i}].{k}: cửa {o.get('id')} mang mã {o.get('type')} nhưng {k} "
+                                f"{o[k]}, loại đó ghi {t.get(k)}: đặt mã mới hay sửa cửa")
+    return errs
+
+
+def dem(d):
+    """{code: {level: count}}: codes in the table's order, only those used;
+    levels in order, only those with an opening."""
+    n = Counter((op.label, lv["name"]) for lv in d["levels"] for op in Floor(d, lv["name"]).openings)
+    levels = [lv["name"] for lv in d["levels"] if any(name == lv["name"] for _, name in n)]
+    return {c: {lv: n[(c, lv)] for lv in levels} for c in d["types"]["openings"] if any(k == c for k, _ in n)}
+
+
+def _dung(d):
+    errs = kiem(d)
+    if errs:
+        raise ValueError("; ".join(errs))
+
+
+def ve_dinh_vi(L, d, level, origin, floor=None):
+    """Location plan: the floor plan without furniture; each opening carries its
+    type code in the plan's own ring."""
+    _dung(d)
+    todo, ext, _ = build_mau.ve_tang(L, d, level, origin, floor=floor, noi_that=False,
+                                     title="MẶT BẰNG ĐỊNH VỊ CỬA {name} - TL 1:{scale}")
+    if ext is None:
+        return todo, None
+    y = ext[1] - L.size("title")
+    L.mtext((ext[0], y), "Chữ trong vòng tròn: mã loại cửa, xem bảng thống kê cửa.", L.size("text"), "A-TEXT", attach=4)
+    return todo, (ext[0], y - L.size("title"), ext[2], ext[3])
+
+
+def _bang(L, d, x0, y_top):
+    """The schedule table: one row per code, a column per floor, totals."""
+    counts, types = dem(d), d["types"]["openings"]
+    levels = next(iter(counts.values()), {})
+    todo, rows = [], []
+    for c, per in counts.items():
+        t = types[c]
+        leaf = t["kind"] in ("door", "window")  # a shutter rolls, an opening has nothing to make
+        leaves = t.get("leaves", MAC_DINH["leaves"]) if leaf else "—"
+        if leaf and "leaves" not in t:
+            todo.append(f"mặc định: {c} {leaves} cánh")
+        if leaf and "what" not in t and d["project"].get("depth") == "construction":
+            todo.append(f"chưa chọn: vật liệu, kiểu mở của {c}")
+        rows.append([c, KIND[t["kind"]], f"{t['width']}×{t.get('height', '—')}", str(t.get("sill", "—")),
+                     str(leaves), *map(str, per.values()), str(sum(per.values())),
+                     t.get("what", "chưa chọn" if leaf else "—")])
+    rows.append(["TỔNG", "—", "—", "—", "—", *(str(sum(p[lv] for p in counts.values())) for lv in levels),
+                 str(sum(sum(p.values()) for p in counts.values())), "—"])  # no empty cell: no empty text
+    cols = [("MÃ", 14), ("LOẠI", 20), ("RỘNG×CAO", 26), ("BỆ", 12), ("CÁNH", 14)]
+    cols += [(build_mau.level_title(d, lv), 16) for lv in levels] + [("TỔNG", 16), ("VẬT LIỆU, KIỂU MỞ", 50)]
+    box_ = bang(L, x0, y_top, "BẢNG THỐNG KÊ CỬA", cols, rows,
+                ["Kích thước lỗ mở thô (mm). Bệ: cao bệ cửa sổ tính từ mặt sàn. Số lượng đếm theo tầng và mã loại."])
+    return todo, box_
+
+
+def ve_bang_cua(L, d, origin):
+    """Schedule sheet: the table alone, its top-left corner at `origin`."""
+    _dung(d)
+    L.origin = origin
+    return _bang(L, d, 0, 0)
+
+
+def ve_chi_tiet(L, d, origin):
+    """Type elevations: each code used, side by side on its floor line, with its
+    leaves, the swing of door leaves (dashed, apex on the hinge side), width
+    and height dimensions and the code in a ring; the schedule table below."""
+    _dung(d)
+    L.origin = origin
+    types, todo, x = d["types"]["openings"], [], 0
+    first, r = L.size("first_dim"), L.size("tag") / 2
+    for c in dem(d):
+        t = types[c]
+        if "height" not in t:
+            todo.append(f"{c}: bảng chưa có chiều cao, chưa vẽ hình đứng")
+            continue
+        w, h, z = t["width"], t["height"], t.get("sill", 0)
+        x += 2.5 * first
+        layer = "A-GLAZ" if t["kind"] == "window" else "A-DOOR"
+        L.line((x - first / 2, 0), (x + w + first / 2, 0), "A-ELEV")
+        L.pline([(x, z), (x + w, z), (x + w, z + h), (x, z + h)], layer)
+        n = t.get("leaves", MAC_DINH["leaves"]) if t["kind"] in ("door", "window") else 1
+        for i in range(n):
+            a, b = x + w * i / n, x + w * (i + 1) / n
+            if i:
+                L.line((a, z), (a, z + h), layer)
+            if t["kind"] == "door":
+                hinge, free = (a, b) if i < n / 2 else (b, a)
+                L.pline([(free, z), (hinge, z + h / 2), (free, z + h)], layer, closed=False)
+                L.c("properties.set", handles=["{last}"], linetype="HIDDEN")
+        if t["kind"] == "shutter":
+            for k in range(1, 8):
+                L.line((x, z + h * k / 8), (x + w, z + h * k / 8), layer)
+        hang_kich_thuoc(L, "x", [x, x + w], -first, 0, [])
+        hang_kich_thuoc(L, "y", [0, z, z + h] if z else [0, h], x - first, x, [])
+        L.circle((x + w / 2, -first - 3 * r), r, "A-ANNO")
+        L.mtext((x + w / 2, -first - 3 * r), c, L.size("text"), "A-ANNO")
+        x += w
+    y = -first - 5 * r - 2 * L.size("title")
+    tieu_de(L, (x / 2, y), f"HÌNH ĐỨNG CÁC LOẠI CỬA - TL 1:{L.scale}")
+    more, (x0, y0, x1, _) = _bang(L, d, 0, y - 3 * L.size("title"))
+    top = max([t["height"] + t.get("sill", 0) for t in types.values() if "height" in t] + [0])
+    return todo + more, (min(x0, 0), y0, max(x1, x + first), top + first)
+
+
+__all__ = ["kiem", "dem", "ve_dinh_vi", "ve_bang_cua", "ve_chi_tiet", "KIND", "MAC_DINH"]
