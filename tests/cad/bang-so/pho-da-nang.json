@@ -3,6 +3,7 @@
  "project": {
   "name": "Nhà phố 3 tầng, Đà Nẵng",
   "type": "house",
+  "work": "new",
   "depth": "construction",
   "scale": 100,
   "note": "Từ đề tests/cad/loop/de/luyen/pho-5x20-3-tang.md và bảng số vòng 8, chép sang khuôn cad-params/1."

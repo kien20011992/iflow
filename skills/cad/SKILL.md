@@ -195,6 +195,8 @@ in the files, named by their full paths.
 
 ## Asking
 
+Short form of [references/luat-hoi.md](references/luat-hoi.md).
+
 - Never ask what `project.md` already holds.
 - Ask for what the product in work needs, when its work starts — not
   everything at the outset. Facts only the user holds go as plain
@@ -291,6 +293,12 @@ function; read the craft file before drawing that sheet.
 |---|---|---|
 | Floor finish plan and ceiling plan | [references/khau/hoan-thien.md](references/khau/hoan-thien.md) | `lib/hoan_thien.py` |
 | Door location plan, door schedule, door elevations | [references/khau/cua.md](references/khau/cua.md) | `lib/cua.py` |
+| Title block, revision table, sheet list | [references/khau/to.md](references/khau/to.md) | none yet |
+| Masonry wall plan | [references/khau/tuong-xay.md](references/khau/tuong-xay.md) | none yet |
+
+A craft file's "Ô quyết định" types each cell as in
+[references/luat-hoi.md](references/luat-hoi.md). A "none yet" sheet takes
+the label for what the library cannot draw.
 
 ## Who does what
 

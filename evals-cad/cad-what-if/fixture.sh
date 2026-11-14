@@ -91,6 +91,7 @@ cat > "$d/params.json" <<'JSON'
  "project": {
   "name": "Nhà phố Hải Châu",
   "type": "house",
+  "work": "new",
   "depth": "construction",
   "scale": 100
  },

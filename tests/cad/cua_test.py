@@ -16,7 +16,9 @@ floor placed on seven levels, itself placing twelve flats).
    opening is either tagged with its code or listed as having no spot; each
    row of the schedule holds the hand counts and the totals; the elevations
    draw one outline per code with a height. dxf_check.py fails nothing and
-   CADCraft's audit counts no error.
+   CADCraft's audit counts no error. The schedule of the B&B hotel and of the
+   flat under renovation (hoan_thien_test.cai_tao) builds too, and every
+   schedule carries the hardware note from the data by building type.
 
 Exit 77 (skipped) when cadcraft-cli is missing, once part 1 has passed. Run:
 uv run tests/cad/cua_test.py
@@ -37,6 +39,7 @@ import cua  # noqa: E402
 import dxf_check  # noqa: E402
 from chay import find_cli, run  # noqa: E402
 from lenh import Lenh  # noqa: E402
+from hoan_thien_test import cai_tao  # noqa: E402
 from lib_build_test import audit  # noqa: E402
 
 SKIP = 77
@@ -120,12 +123,15 @@ def build(cli, tmp, name, draw, scale, d):
 def part_two(cli):
     oks = []
     with tempfile.TemporaryDirectory() as tmp:
-        for name, levels in (("pho-da-nang", ("L1", "L2", "L3")), ("chung-cu-ktdd5", ("L2",))):
-            d, want = table(name), COUNTS[name]
+        for name, levels, d in (("pho-da-nang", ("L1", "L2", "L3"), table("pho-da-nang")),
+                                ("chung-cu-ktdd5", ("L2",), table("chung-cu-ktdd5")),
+                                ("bnb-ktdd5", (), table("bnb-ktdd5")), ("cai-tao", (), cai_tao())):
+            want = COUNTS.get(name)
             sheets = [(f"{name}-dinh-vi-{lv}", lambda L, d, lv=lv: cua.ve_dinh_vi(L, d, lv, (0, 0)), None, lv)
                       for lv in levels]
-            sheets += [(f"{name}-bang-cua", lambda L, d: cua.ve_bang_cua(L, d, (0, 0)), None, None),
-                       (f"{name}-chi-tiet", lambda L, d: cua.ve_chi_tiet(L, d, (0, 0)), 50, None)]
+            sheets += [(f"{name}-bang-cua", lambda L, d: cua.ve_bang_cua(L, d, (0, 0)), None, None)]
+            if want:
+                sheets += [(f"{name}-chi-tiet", lambda L, d: cua.ve_chi_tiet(L, d, (0, 0)), 50, None)]
             for sheet, draw, scale, lv in sheets:
                 msp, out, todo = build(cli, tmp, sheet, draw, scale, d)
                 if msp is None:
@@ -139,7 +145,10 @@ def part_two(cli):
                     oks.append(say(seen == {c: per[lv] for c, per in want.items()},
                                    f"{sheet}: mỗi cửa mang mã loại của nó ({sum(tagged.values())} nhãn, "
                                    f"{sum(missed.values())} báo không có chỗ)"))
-                if not lv:  # the schedule, alone or under the elevations
+                if "bang-cua" in sheet:
+                    oks.append(say(any(x.startswith("mặc định: Ghi chú phụ kiện") for x in todo),
+                                   f"{sheet}: ghi chú phụ kiện lấy từ dữ liệu theo loại công trình"))
+                if not lv and want:  # the schedule, alone or under the elevations
                     rows, bad = schedule_rows(msp), []
                     n = len(next(iter(want.values())))
                     for code, per in want.items():

@@ -3,6 +3,7 @@
  "project": {
   "name": "Chung cư độc lập nhiều tầng (đề KTDD5, khu đất 1)",
   "type": "apartment_building",
+  "work": "new",
   "depth": "scheme",
   "scale": 200,
   "note": "Bảng thử khuôn: bố cục do Claude phác để thử độ phủ của khuôn, không phải lời giải của đề và không ghi by trên từng đối tượng."

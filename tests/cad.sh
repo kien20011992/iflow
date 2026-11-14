@@ -17,6 +17,9 @@
 #      scores a sound drawing and docks each planted defect from its own item.
 #  10. each sheet step's own test, tests/cad/<step>_test.py, found by name:
 #      a new step adds its test file, not a line here.
+#  11. the data by building type: the lookup order, model picks only where
+#      the rules allow them, every key the steps read, and every "Loại"
+#      column of the rules and craft files matching the data's `kind`.
 # Prints one line per check. Exit 0 = nothing failed.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -157,6 +160,14 @@ if out=$(python3 "$root/tests/cad/params_check_selftest.py" 2>&1); then
 else
   printf '%s\n' "$out" | sed 's/^/      /'
   bad 'number-table checker self-test'
+fi
+
+# --- the data by building type against the rules and the steps
+if out=$(python3 "$root/tests/cad/du_lieu_selftest.py" 2>&1); then
+  ok "data by building type self-test: $(printf '%s\n' "$out" | tail -1)"
+else
+  printf '%s\n' "$out" | sed 's/^/      /'
+  bad 'data by building type self-test'
 fi
 
 printf '%d passed, %d failed, %d skipped\n' "$pass" "$fail" "$skipped"

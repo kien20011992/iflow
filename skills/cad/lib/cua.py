@@ -5,17 +5,20 @@ elevations built from that schedule.
 `kiem` checks what these sheets read, `dem` counts the openings standing on
 each floor by type code (every cluster placement unrolled), and `ve_dinh_vi`,
 `ve_bang_cua`, `ve_chi_tiet` draw onto a `Lenh`, each returning (todo, extent).
-Codes, sizes and counts come from the table; what it leaves open takes a
-default named in MAC_DINH and listed in the todo with "mặc định:".
+Codes, sizes and counts come from the table. A number of leaves it leaves
+open is read off the plan, which draws one leaf (CANH_MAT_BANG); the hardware
+note comes from the data by building type (du_lieu.lay). Both are listed in
+the todo with "mặc định:".
 """
 from collections import Counter
 
 import build_mau
+import du_lieu
 from bang_so import Floor
 from mat_bang import bang, hang_kich_thuoc, tieu_de
 
 KIND = {"door": "Cửa đi", "window": "Cửa sổ", "shutter": "Cửa cuốn", "opening": "Ô trống"}
-MAC_DINH = {"leaves": 1}  # the plan library draws one leaf per door
+CANH_MAT_BANG = 1  # the plan library draws one leaf per door
 
 
 def kiem(d):
@@ -76,9 +79,9 @@ def _bang(L, d, x0, y_top):
     for c, per in counts.items():
         t = types[c]
         leaf = t["kind"] in ("door", "window")  # a shutter rolls, an opening has nothing to make
-        leaves = t.get("leaves", MAC_DINH["leaves"]) if leaf else "—"
+        leaves = t.get("leaves", CANH_MAT_BANG) if leaf else "—"
         if leaf and "leaves" not in t:
-            todo.append(f"mặc định: {c} {leaves} cánh")
+            todo.append(f"mặc định: {c} {leaves} cánh, như mặt bằng")
         if leaf and "what" not in t and d["project"].get("depth") == "construction":
             todo.append(f"chưa chọn: vật liệu, kiểu mở của {c}")
         rows.append([c, KIND[t["kind"]], f"{t['width']}×{t.get('height', '—')}", str(t.get("sill", "—")),
@@ -88,9 +91,11 @@ def _bang(L, d, x0, y_top):
                  str(sum(sum(p.values()) for p in counts.values())), "—"])  # no empty cell: no empty text
     cols = [("MÃ", 14), ("LOẠI", 20), ("RỘNG×CAO", 26), ("BỆ", 12), ("CÁNH", 14)]
     cols += [(build_mau.level_title(d, lv), 16) for lv in levels] + [("TỔNG", 16), ("VẬT LIỆU, KIỂU MỞ", 50)]
+    used = {}
     box_ = bang(L, x0, y_top, "BẢNG THỐNG KÊ CỬA", cols, rows,
-                ["Kích thước lỗ mở thô (mm). Bệ: cao bệ cửa sổ tính từ mặt sàn. Số lượng đếm theo tầng và mã loại."])
-    return todo, box_
+                ["Kích thước lỗ mở thô (mm). Bệ: cao bệ cửa sổ tính từ mặt sàn. Số lượng đếm theo tầng và mã loại.",
+                 f"Phụ kiện: {du_lieu.lay(d, 'hardware_note', used)}."])
+    return todo + du_lieu.dong(used), box_
 
 
 def ve_bang_cua(L, d, origin):
@@ -118,7 +123,7 @@ def ve_chi_tiet(L, d, origin):
         layer = "A-GLAZ" if t["kind"] == "window" else "A-DOOR"
         L.line((x - first / 2, 0), (x + w + first / 2, 0), "A-ELEV")
         L.pline([(x, z), (x + w, z), (x + w, z + h), (x, z + h)], layer)
-        n = t.get("leaves", MAC_DINH["leaves"]) if t["kind"] in ("door", "window") else 1
+        n = t.get("leaves", CANH_MAT_BANG) if t["kind"] in ("door", "window") else 1
         for i in range(n):
             a, b = x + w * i / n, x + w * (i + 1) / n
             if i:
@@ -142,4 +147,4 @@ def ve_chi_tiet(L, d, origin):
     return todo + more, (min(x0, 0), y0, max(x1, x + first), top + first)
 
 
-__all__ = ["kiem", "dem", "ve_dinh_vi", "ve_bang_cua", "ve_chi_tiet", "KIND", "MAC_DINH"]
+__all__ = ["kiem", "dem", "ve_dinh_vi", "ve_bang_cua", "ve_chi_tiet", "KIND", "CANH_MAT_BANG"]

@@ -17,6 +17,7 @@ import sys
 
 SCHEMA = "cad-params/1"
 PROJECT_TYPES = ("house", "apartment", "hotel", "apartment_building")
+WORKS = ("new", "renovation")
 DEPTHS = ("construction", "scheme")
 LEVEL_KINDS = ("basement", "ground", "typical", "roof")
 PHASES = ("existing", "demolish", "new", "future")
@@ -293,6 +294,7 @@ def stage_shape(d, rep):
 
     proj = need(d, "project", "", rep, "dict") or {}
     one_of(proj, "type", PROJECT_TYPES, "project", rep)
+    one_of(proj, "work", WORKS, "project", rep)
     one_of(proj, "depth", DEPTHS, "project", rep)
     need(proj, "scale", "project", rep, "pos")
     if proj.get("type") in NEEDS_SITE and "site" not in d:

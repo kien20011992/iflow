@@ -52,7 +52,7 @@ Ranh đất là ngoại lệ: nó không nằm trên lưới, nên viết bằng
 | Phần | Bắt buộc | Chứa gì |
 |---|---|---|
 | `schema` | có | Luôn là `"cad-params/1"`. Script từ chối bản khác. |
-| `project` | có | `name`; `type` là `house`, `apartment`, `hotel` hay `apartment_building`; `depth` là `construction` (gần thi công) hay `scheme` (phương án); `scale`. |
+| `project` | có | `name`; `type` là `house`, `apartment`, `hotel` hay `apartment_building`; `work` là `new` (xây mới) hay `renovation` (cải tạo), chép từ phiếu, để chọn dữ liệu theo loại công trình; `depth` là `construction` (gần thi công) hay `scheme` (phương án); `scale`. |
 | `site` | trừ căn hộ | Khu đất. Xem dưới. |
 | `grid` | có | `x` và `y`, mỗi bên là bảng tên trục → tọa độ. |
 | `levels` | có | Danh sách tầng từ dưới lên. |

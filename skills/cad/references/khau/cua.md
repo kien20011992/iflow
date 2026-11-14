@@ -14,8 +14,10 @@ trả danh sách rỗng; hàm vẽ tự gọi lại và dừng nếu còn lỗi.
 cửa theo mã và theo tầng, để đọc ra khi trình tờ.
 
 Không con số, mã hay tên phòng nào nằm trong hàm vẽ. Kích thước, mã và số
-lượng đọc từ bảng số. Chỗ bảng để trống lấy mặc định có tên trong
-`MAC_DINH`, và mỗi lần dùng hiện trong danh sách trả về với chữ "mặc định:".
+lượng đọc từ bảng số. Số cánh bảng để trống thì đọc từ mặt bằng, nơi thư viện
+vẽ một cánh (`CANH_MAT_BANG`). Ghi chú phụ kiện lấy từ dữ liệu theo loại công
+trình qua `lib/du_lieu.py`. Cả hai hiện trong danh sách trả về với chữ "mặc
+định:".
 
 ## Bảng số cần gì
 
@@ -23,7 +25,7 @@ Không cần phần mới. Mỗi mã trong `types.openings` có thể ghi thêm 
 của khâu này:
 
 ```json
-"openings": {"Đ1": {"kind": "door", "width": 850, "height": 2100,
+"openings": {"Đ1": {"kind": "door", "width": 900, "height": 2100,
                     "leaves": 1, "what": "Cửa gỗ công nghiệp, mở quay", "by": "user"}}
 ```
 
@@ -36,19 +38,27 @@ bản vẽ chỉ hiện mã, nên hai cửa khác cỡ mang cùng mã sẽ bị 
 
 ## Ô quyết định
 
-Loại: ① có trong file, ② luật, ③ quy ước văn phòng hay thông lệ, ④ suy ra,
-⑤ quyết định thật. Chỉ ô ⑤ mới hỏi; ô ③ và ④ máy điền và đọc ra khi trình tờ.
+Loại theo sáu loại của [luat-hoi.md](../luat-hoi.md): Có sẵn, Luật, Văn phòng, Suy,
+Xin, Quyết. Chỉ ô Quyết mới hỏi. Ô Văn phòng và Suy máy điền: số của bảng số trước,
+rồi khoá dữ liệu ghi ở cột thứ ba.
 
-| Ô | Loại | Mặc định (tên trong `MAC_DINH`) | Hỏi lúc |
+| Ô | Loại | Bảng số, rồi khoá dữ liệu | Hỏi lúc |
 |---|---|---|---|
-| Mã, loại, rộng, cao, bệ của từng loại cửa | ① | Đọc từ `types.openings` | Không hỏi |
-| Số lượng mỗi mã trên mỗi tầng | ④ | Đếm từ ô cửa đứng sau khi xong việc, cụm đặt lặp tính đủ từng lần | Không hỏi |
-| Vật liệu, kiểu mở của mỗi mã (`what`) | ⑤ | Không có: bảng ghi "chưa chọn", danh sách giao nêu mã khi hồ sơ là `construction` | Trạm vật liệu |
-| Số cánh (`leaves`) | ⑤ | `leaves` 1, như mặt bằng vẽ cánh đơn | Khi vẽ hình đứng |
-| Một cửa khác cỡ với mã của nó | ⑤ | Không chọn thay: `kiem` báo lỗi; đặt mã mới hay sửa cửa | Khi phát hiện |
-| Cửa trên lối thoát nạn | ② | Không chọn ở tờ này: `luat_check.py` kiểm theo bảng luật | Theo phép kiểm luật |
-| Chiều cao cửa ở hồ sơ `scheme` | ④ | Không đoán: hình đứng bỏ mã thiếu chiều cao, ghi vào danh sách giao | Không hỏi |
-| Cửa có sẵn giữ lại (cải tạo) | ⑤ | Chưa tách: đếm chung với cửa mới | Khi dự án là cải tạo |
+| Vị trí, bề rộng, chiều mở từng ô cửa | Có sẵn | Bản vẽ KTS, đã vào `openings` của từng tầng; cải tạo mà giữ ô cũ thì số đo | Không hỏi |
+| Mã cửa | Văn phòng | File mẫu văn phòng; không có thì `door_codes` | Không hỏi |
+| Mã, loại, rộng, cao, bệ của từng loại cửa | Có sẵn | `types.openings` | Không hỏi |
+| Gom cửa thành loại | Suy | Cùng loại, rộng, cao, bệ, số cánh, vật liệu là một mã | Không hỏi |
+| Một ô cửa khác cỡ với mã của nó | Quyết | Không chọn thay: `kiem` báo lỗi; hỏi đặt mã mới hay sửa cửa | Khi phát hiện |
+| Số lượng mỗi mã trên mỗi tầng | Suy | Đếm ô cửa đứng sau khi xong việc, cụm đặt lặp tính đủ từng lần | Không hỏi |
+| Cao cửa | Quyết | `height` của mã. Đường đầu cửa chốt ở trạm 5 theo `door_head_interior`, `door_head_exterior` | Trạm 5 |
+| Cao cửa ở hồ sơ `scheme` | Suy | Không đoán: hình đứng bỏ mã thiếu chiều cao, ghi vào danh sách giao | Không hỏi |
+| Cao bệ cửa sổ; kính an toàn hay lan can khi bệ thấp | Luật, Quyết | `sill` của mã, chốt ở trạm 5 theo `window_sill` và `guard_height`; `luat_check.py` kiểm với bảng luật | Trạm 5 |
+| Vật liệu khung, kính, kiểu mở của mỗi mã (`what`) | Quyết | Nhóm cửa chốt ở trạm 5. Chưa có thì bảng ghi "chưa chọn", danh sách giao nêu mã khi hồ sơ là `construction` | Trạm 5 |
+| Số cánh (`leaves`), chia ô cố định và ô mở | Có sẵn, Suy | Bản vẽ nếu đã vẽ; trống thì một cánh như mặt bằng. Chia ô theo `window_opening`; hình đứng chưa vẽ chia ô | Không hỏi |
+| Phụ kiện | Văn phòng | `hardware_note`, ghi dưới bảng thống kê | Không hỏi |
+| Ngạch cửa | Văn phòng | `threshold`; tờ cửa chưa vẽ ngạch | Không hỏi |
+| Cửa trên lối thoát nạn | Luật | `luat_check.py` kiểm theo bảng luật | Theo phép kiểm luật |
+| Cửa có sẵn: giữ hay thay | Quyết | `phase` của ô cửa (`existing` giữ, `demolish` phá). Hàm vẽ còn đếm cửa giữ lại chung với cửa mới | Trạm 5, khi dự án là cải tạo |
 
 ## Chuẩn ký hiệu
 
@@ -70,9 +80,10 @@ Loại: ① có trong file, ② luật, ③ quy ước văn phòng hay thông l�
 
 ## Đọc kết quả
 
-Danh sách trả về có ba loại dòng: "không có chỗ" (một nhãn cửa không đặt
+Danh sách trả về có bốn loại dòng: "không có chỗ" (một nhãn cửa không đặt
 được; tờ định vị cần đủ nhãn, nên đọc từng dòng này ra khi trình tờ),
-"chưa chọn" (ô ⑤ còn mở), "mặc định:" (số máy điền). Trước khi trình, đọc
+"chưa chọn" (ô Quyết còn mở), "chưa vẽ" (mã thiếu chiều cao, không có hình
+đứng), "mặc định:" (số máy điền, kèm nguồn). Trước khi trình, đọc
 tổng của bảng và so với số ô cửa của bảng số: hai số phải bằng nhau. Trên
 tờ hình đứng, `dxf_check.py` báo "cần xem" hàng kích thước hở: kích thước
 rộng của mọi hình nằm cùng một cao độ nhưng không phải một hàng.

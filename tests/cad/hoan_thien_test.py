@@ -16,6 +16,15 @@ room set by hand with a stepped ceiling, the rest coded by room use.
    the ceiling sheet its height), every code in the legend, no code the table
    does not hold; dxf_check.py and plan_check.py fail nothing; CADCraft's
    audit counts no error.
+3. The same step on two other kinds of project, with one code covering every
+   room use: the B&B hotel (bnb-ktdd5.json) and a flat under renovation made
+   from the townhouse (walls and openings kept as `existing`, one wall
+   `demolish`). Numbers the table leaves open come from the data by building
+   type: the renovated flat lowers no wet floor and draws no drain; the hotel,
+   whose data is still empty, uses the model's picks and says so. Both sheets
+   of each build through CADCraft with dxf_check.py failing nothing and no
+   audit error (plan_check.py runs on the renovation; the B&B's own floor
+   plans fail it, as a sample layout).
 
 Exit 77 (skipped) when cadcraft-cli is missing, once part 1 has passed. Run:
 uv run tests/cad/hoan_thien_test.py
@@ -38,6 +47,7 @@ from bang_so import Floor  # noqa: E402
 from chay import find_cli, run  # noqa: E402
 from lenh import Lenh  # noqa: E402
 from lib_build_test import audit  # noqa: E402
+from params_check import ROOM_USES  # noqa: E402
 
 SKIP = 77
 LEVEL = "L1"
@@ -74,6 +84,24 @@ def table():
     d = json.loads((ROOT / "tests/cad/bang-so/pho-da-nang.json").read_text(encoding="utf-8"))
     d["drawings"] = [x for x in d["drawings"] if x["id"] == f"plan:{LEVEL}"]
     d["finishes"] = copy.deepcopy(FINISHES)
+    return d
+
+
+ALL_USES = {"floor": {"S1": {"what": "Gạch", "pattern": "tile", "uses": list(ROOM_USES)}},
+            "ceiling": {"T1": {"what": "Thạch cao", "pattern": "dots", "uses": list(ROOM_USES)}}}
+
+
+def cai_tao():
+    """A flat under renovation made from the townhouse's ground floor: the shell and
+    its openings kept, the WC walls and door new, one partition knocked down."""
+    d = table()
+    d["project"].update(type="apartment", work="renovation")
+    fl = d["floors"][LEVEL]
+    for o in fl["walls"] + fl["openings"]:
+        if not o["id"].startswith(("wWC", "o4")):
+            o["phase"] = "existing"
+    fl["walls"].append({"id": "wX", "from": [["1", 2000], ["A", 1000]], "to": [["1", 2000], ["A", 3000]],
+                        "type": "int", "align": "center", "phase": "demolish"})
     return d
 
 
@@ -172,6 +200,46 @@ def part_two(cli):
     return passed, failed
 
 
+def part_three(cli):
+    passed = failed = 0
+    bnb = json.loads((ROOT / "tests/cad/bang-so/bnb-ktdd5.json").read_text(encoding="utf-8"))
+    flat = cai_tao()
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, d, lv in (("khách sạn", bnb, "L2"), ("căn hộ cải tạo", flat, LEVEL)):
+            d["finishes"] = copy.deepcopy(ALL_USES)
+            d["drawings"] = [x for x in d["drawings"] if x["id"] == f"plan:{lv}"]
+            f = Floor(d, lv)
+            wet = [r["id"] for r in f.rooms if r["use"] == "wet"]
+            for sheet, draw, fam in (("lát sàn", hoan_thien.ve_lat_san, "floor"), ("trần", hoan_thien.ve_tran, "ceiling")):
+                L = Lenh(d["project"]["scale"])
+                L.setup()
+                todo, _ = draw(L, d, lv, (0, 0), f)
+                out = pathlib.Path(tmp) / f"{name}-{fam}.dxf"
+                code, _, err = run(L.cmds, out, cli=cli)
+                ok = say(code == 0 and out.exists(), f"{name}, tờ {sheet} dựng qua CADCraft" + (f": {err[-300:]}" if code else ""))
+                if ok:
+                    msp = ezdxf.readfile(str(out)).modelspace()
+                    drains = len(msp.query('CIRCLE[layer=="A-FLOR"]'))
+                    if d is flat and fam == "floor":
+                        ok &= say(drains == 0 and any("cải tạo" in t and "= 0" in t for t in todo),
+                                  f"{name}: khu ướt không hạ cốt, không phễu ({drains} phễu), số lấy từ dữ liệu căn hộ cải tạo")
+                        ok &= say(len(msp.query('*[layer=="A-DEMO"]')) > 0, f"{name}: tường phá hiện trên nền")
+                    if d is bnb and fam == "ceiling":
+                        picks = [t for t in todo if "máy chọn" in t]
+                        ok &= say(bool(wet) and any("khe rèm" in t for t in picks) and any("cửa thăm" in t for t in picks),
+                                  f"{name}: dữ liệu trống thì dùng số máy chọn và nói ra ({len(picks)} dòng)")
+                    checks = dxf_check.check(str(out), "X-AREA", "A-WALL", "AC1032")
+                    if d is flat:
+                        checks += plan_check.check(str(out), d)
+                    fails = [r["title"] for r in checks if r["status"] == "fail"]
+                    n = audit(cli, out)
+                    ok &= say(not fails and n == 0, f"{name}, tờ {sheet}: không phép kiểm nào trượt, audit {n} lỗi"
+                              + (f": {fails}" if fails else ""))
+                passed += ok
+                failed += not ok
+    return passed, failed
+
+
 def main():
     p1, f1 = part_one()
     cli = find_cli()
@@ -182,8 +250,9 @@ def main():
         print("skipped: cadcraft-cli không có trên máy, chưa dựng tờ")
         return SKIP
     p2, f2 = part_two(cli)
-    print(f"{p1 + p2} passed, {f1 + f2} failed")
-    return 1 if f1 + f2 else 0
+    p3, f3 = part_three(cli)
+    print(f"{p1 + p2 + p3} passed, {f1 + f2 + f3} failed")
+    return 1 if f1 + f2 + f3 else 0
 
 
 if __name__ == "__main__":

@@ -53,7 +53,7 @@ def table():
     wc_place = {"cluster": "wc", "at": P("3", -1700, "C", -2000)}
     return {
         "schema": "cad-params/1",
-        "project": {"name": "Nhà thử", "type": "house", "depth": "construction", "scale": 100},
+        "project": {"name": "Nhà thử", "type": "house", "work": "new", "depth": "construction", "scale": 100},
         "site": {"outline": [[-2000, -2000], [8000, -2000], [8000, 10000], [-2000, 10000]]},
         "grid": {"x": {"1": 0, "2": 3000, "3": 6000}, "y": {"A": 0, "B": 4000, "C": 8000}},
         "levels": [{"name": "L1", "elevation": 0, "height": 3000, "kind": "ground"},

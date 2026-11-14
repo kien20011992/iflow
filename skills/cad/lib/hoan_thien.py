@@ -4,12 +4,14 @@ table's `finishes` part (references/khau/hoan-thien.md).
 `kiem` checks that part, `gan` gives every room its floor code, ceiling code
 and ceiling height, and `ve_lat_san` / `ve_tran` draw the two sheets onto a
 `Lenh`. Codes, materials, tile sizes and heights come from the table; what it
-leaves open takes a default named in MAC_DINH, and each default used is listed
-in what the drawing functions return, for the handover.
+leaves open comes from the data by building type (du_lieu.lay, the craft file
+names each key), and each default used is listed in what the drawing functions
+return, for the handover.
 """
 import math
 
 import build_mau  # noqa: F401  (puts scripts/ on the path, as for a project's build.py)
+import du_lieu
 from bang_so import Floor
 from hinh import area, bbox, inside
 from ky_hieu import _arrow
@@ -20,16 +22,8 @@ from params_check import ROOM_USES, SOURCES
 
 PATTERNS = ("tile", "plank", "lines", "dots", "sand", "none")
 MODULE_LEN = {"tile": 2, "plank": 2, "lines": 1}
-# Defaults for what the table leaves open; the craft file names each one.
-MAC_DINH = {
-    "module": {"tile": [600, 600], "plank": [1200, 190], "lines": [150]},
-    "drop": {"wet": 50, "outdoor": 50},   # mm below the floor's level
-    "slope": "i=1%",                      # fall toward the drain
-    "drain_inset": 400,                   # mm from the room's corner
-    "ceiling_gap": 100, "ceiling_round": 50, "wet_lower": 300,
-    "curtain_slot": 200, "curtain_uses": ("private", "shared"),
-    "access_hatch": 600, "access_uses": ("wet",),
-}
+# Room uses each default applies to; the numbers come from du_lieu.lay.
+DROP_USES, CURTAIN_USES, ACCESS_USES = ("wet", "outdoor"), ("private", "shared"), ("wet",)
 DOT_PAPER, SAND_PAPER = 2.0, 0.8  # mm on paper between dots
 
 
@@ -40,7 +34,7 @@ def kiem(d):
     errs = []
     fin = d.get("finishes")
     if not isinstance(fin, dict):
-        return ["finishes: thiếu bảng mã hoàn thiện (quyết định ở trạm vật liệu)"]
+        return ["finishes: thiếu bảng mã hoàn thiện (quyết định ở trạm 5)"]
     levels = {lv["name"]: lv for lv in d["levels"]}
     for fam in ("floor", "ceiling"):
         codes = fin.get(fam)
@@ -112,18 +106,19 @@ def _ket_cau(d):
     return slab, beam[1]
 
 
-def tran_mac_dinh(d, level):
+def tran_mac_dinh(d, level, mac=None):
     """Flat ceiling height under the lowest beam: the floor height less slab,
     beam and the gap, rounded down."""
     lv = next(x for x in d["levels"] if x["name"] == level)
     slab, beam = _ket_cau(d)
-    r = MAC_DINH["ceiling_round"]
-    return (lv["height"] - slab - beam - MAC_DINH["ceiling_gap"]) // r * r
+    r = du_lieu.lay(d, "ceiling_round_down", mac)
+    return (lv["height"] - slab - beam - du_lieu.lay(d, "ceiling_service_gap", mac)) // r * r
 
 
-def gan(d, f):
+def gan(d, f, mac=None):
     """{room id: {floor, ceiling, ceiling_height, step, drop}} for floor `f`,
-    and the notes saying which value came from where when not from the table."""
+    and the notes saying which value came from where when not from the table;
+    data defaults go into `mac` (du_lieu.lay)."""
     fin = d["finishes"]
     by_use = {fam: {u: c for c, x in fin[fam].items() for u in x.get("uses", [])} for fam in ("floor", "ceiling")}
     explicit = {}
@@ -132,7 +127,10 @@ def gan(d, f):
             for rid in e.get("rooms", [e.get("room")]):
                 explicit.setdefault(rid, {}).update({k: v for k, v in e.items() if k not in ("level", "room", "rooms")})
     out, notes, by_rule = {}, [], {}
-    flat = tran_mac_dinh(d, f.level)
+    flat = tran_mac_dinh(d, f.level, mac)
+    if not all(k in d.get("structure", {}) for k in ("slab", "beam")):
+        slab, beam = _ket_cau(d)
+        notes.append(f"{f.level}: sàn dày {slab}, dầm cao {beam} như mặt cắt, khi bảng số chưa có phần kết cấu")
     for r in f.rooms:
         x = explicit.get(r["id"], {})
         a = {fam: x.get(fam, by_use[fam].get(r["use"])) for fam in ("floor", "ceiling")}
@@ -140,15 +138,17 @@ def gan(d, f):
             if fam not in x and a[fam]:
                 by_rule.setdefault(a[fam], []).append(r["name"])
         a["step"], a["cove"] = x.get("step"), x.get("cove")
-        a["drop"] = x.get("drop", MAC_DINH["drop"].get(r["use"], 0))
+        a["drop"] = x["drop"] if "drop" in x else (
+            du_lieu.lay(d, "wet_floor_drop", mac) if r["use"] in DROP_USES else 0)
         a["ceiling_height"] = x.get("ceiling_height")
+        a["ceiling_user"] = "ceiling_height" in x and x.get("by", "user") == "user"
         out[r["id"]] = a
     dry = [a["ceiling_height"] or flat for rid, a in out.items()
            if next(r for r in f.rooms if r["id"] == rid)["use"] != "wet"]
     for r in f.rooms:
         a = out[r["id"]]
         if a["ceiling_height"] is None:
-            h = (min(dry + [flat]) - MAC_DINH["wet_lower"]) if r["use"] == "wet" else flat
+            h = (min(dry + [flat]) - du_lieu.lay(d, "wet_ceiling_drop", mac)) if r["use"] == "wet" else flat
             a["ceiling_height"] = h
             notes.append(f"{f.level} {r['name']}: trần +{h / 1000:.3f} theo mặc định")
     notes[:0] = [f"{f.level}: {code} theo công năng phòng: {', '.join(names)}" for code, names in by_rule.items()]
@@ -167,7 +167,7 @@ def _nen(L, d, level, origin, floor, title):
 
 # ---- patterns and tags --------------------------------------------------------
 
-def _mau(L, c, outline, room_centre):
+def _mau(L, d, c, outline, room_centre, mac):
     """Hatch the room outline just drawn ({last}) with the code's pattern, on A-PATT.
     Joints are set out from the room's centre; planks and long tiles run along
     the room's long side. Returns the module used and whether it was the default."""
@@ -176,7 +176,7 @@ def _mau(L, c, outline, room_centre):
         return None, False
     x0, y0, x1, y1 = bbox(outline)
     turn = 90 if (y1 - y0) > (x1 - x0) else 0
-    mod = c.get("module") or MAC_DINH["module"].get(pat)
+    mod = c.get("module") or (du_lieu.lay(d, "tile_sizes", mac).get(pat) if pat in MODULE_LEN else None)
     if pat == "tile":
         a, b = mod
         name, text = f"VIEN{a}X{b}", f"*VIEN{a}X{b}\n0, 0,0, 0,{b}\n90, 0,0, 0,{a}"
@@ -240,12 +240,12 @@ def _nhan(L, room, info, lines, obstacles, soft=()):
     return b
 
 
-def _phieu(L, f, room, info, obstacles):
+def _phieu(L, d, f, room, info, obstacles, label, mac):
     """The floor drain at the corner furthest from the room's doors, and an
     arrow with the fall toward it from a clear point of the room. Returns
     (drain drawn, arrow drawn)."""
     doors = [op.hinge_point for op in f.openings if op.kind in ("door", "shutter", "opening")]
-    poly, k = info["outline"], MAC_DINH["drain_inset"]
+    poly, k = info["outline"], du_lieu.lay(d, "drain_inset", mac)
     cands = []
     for i, p in enumerate(poly):
         a, b = poly[i - 1], poly[(i + 1) % len(poly)]
@@ -262,7 +262,6 @@ def _phieu(L, f, room, info, obstacles):
     L.line((q[0], q[1] - r), (q[0], q[1] + r), "A-FLOR")
     obstacles.append(box(q[0], q[1], 2.4 * r, 2.4 * r))
     h = L.size("text")
-    label = MAC_DINH["slope"]
     for a in sorted(info["centres"] + [room["at"]], key=lambda c: abs(math.dist(c, q) - 6 * h)):
         dist = math.dist(a, q)
         if not 4 * h <= dist <= 12 * h:
@@ -325,7 +324,9 @@ def ve_lat_san(L, d, level, origin, floor=None):
         raise ValueError("; ".join(errs))
     f, rooms, todo, ext, obstacles, soft = _nen(L, d, level, origin, floor,
                                                 "MẶT BẰNG LÁT SÀN {name} - TL 1:{scale}")
-    codes, notes = gan(d, f)
+    mac = {}
+    codes, notes = gan(d, f, mac)
+    slope = du_lieu.lay(d, "floor_slope", mac)
     fl = d["finishes"]["floor"]
     used = {}
     for rid, (r, info) in rooms.items():
@@ -335,7 +336,7 @@ def ve_lat_san(L, d, level, origin, floor=None):
             todo.append(f"{level}: {r['name']} chưa có mã sàn")
             continue
         x0, y0, x1, y1 = bbox(info["outline"])
-        mod, dflt = _mau(L, fl[code], info["outline"], ((x0 + x1) / 2, (y0 + y1) / 2))
+        mod, dflt = _mau(L, d, fl[code], info["outline"], ((x0 + x1) / 2, (y0 + y1) / 2), mac)
         used[code] = (mod, dflt)
     z = next(lv["elevation"] for lv in d["levels"] if lv["name"] == level)
     for rid, (r, info) in rooms.items():
@@ -346,12 +347,12 @@ def ve_lat_san(L, d, level, origin, floor=None):
     for rid, (r, info) in rooms.items():
         drop = codes[rid]["drop"]
         if drop:
-            drain, arrow = _phieu(L, f, r, info, obstacles)
+            drain, arrow = _phieu(L, d, f, r, info, obstacles, slope, mac)
             if not drain:
                 todo.append(f"{level}: phễu thu của {r['name']} không có chỗ")
             elif not arrow:
                 todo.append(f"{level}: mũi tên dốc của {r['name']} không có chỗ")
-            notes.append(f"{level} {r['name']}: hạ {drop}, dốc {MAC_DINH['slope']} về phễu (mặc định)")
+            notes.append(f"{level} {r['name']}: hạ {drop}, dốc {slope} về phễu")
     rows = []
     for code, c in fl.items():
         mod, dflt = used.get(code, (c.get("module"), False))
@@ -362,8 +363,9 @@ def ve_lat_san(L, d, level, origin, floor=None):
     leg = bang(L, ext[0], ext[1] - 2 * L.size("title"), "BẢNG MÃ VẬT LIỆU SÀN",
                [("MÃ", 20), ("VẬT LIỆU", 95), ("KHỔ VIÊN", 40)], rows,
                [f"Số dưới mã: cốt hoàn thiện của phòng hạ cốt (m). Vòng chữ thập: phễu thu; mũi tên "
-                f"{MAC_DINH['slope']}: dốc về phễu.", "Mẫu tô chia từ tâm phòng; ván gỗ lát theo chiều dài phòng."])
-    return todo + [f"mặc định: {n}" for n in notes], (ext[0], leg[1], max(ext[2], leg[2]), ext[3])
+                f"{slope}: dốc về phễu.", "Mẫu tô chia từ tâm phòng; ván gỗ lát theo chiều dài phòng."])
+    todo.append(f"{level}: chưa vẽ len chân tường, nẹp chuyển vật liệu, ngạch cửa")
+    return todo + [f"mặc định: {n}" for n in notes] + du_lieu.dong(mac), (ext[0], leg[1], max(ext[2], leg[2]), ext[3])
 
 
 def ve_tran(L, d, level, origin, floor=None):
@@ -376,7 +378,8 @@ def ve_tran(L, d, level, origin, floor=None):
         raise ValueError("; ".join(errs))
     f, rooms, todo, ext, obstacles, soft = _nen(L, d, level, origin, floor,
                                                 "MẶT BẰNG TRẦN {name} - TL 1:{scale}")
-    codes, notes = gan(d, f)
+    mac = {}
+    codes, notes = gan(d, f, mac)
     cl = d["finishes"]["ceiling"]
     for rid, (r, info) in rooms.items():
         L.pline(info["outline"], "X-AREA")
@@ -385,7 +388,7 @@ def ve_tran(L, d, level, origin, floor=None):
             todo.append(f"{level}: {r['name']} chưa có mã trần")
             continue
         x0, y0, x1, y1 = bbox(info["outline"])
-        _mau(L, cl[code], info["outline"], ((x0 + x1) / 2, (y0 + y1) / 2))
+        _mau(L, d, cl[code], info["outline"], ((x0 + x1) / 2, (y0 + y1) / 2), mac)
     # Steps and coves first: tags keep off their lines.
     thin = L.size("text") / 10
     for rid, (r, info) in rooms.items():
@@ -405,13 +408,14 @@ def ve_tran(L, d, level, origin, floor=None):
                 L.pline(outer, "A-OVHD")
                 obstacles += [grow([a, b], thin) for a, b in zip(outer, outer[1:] + outer[:1])]
     # Curtain slots: a hidden line at the slot's width off the inner face, along each window of a dry room.
-    slot = d["finishes"].get("curtain_slot", MAC_DINH["curtain_slot"])
+    slot = d["finishes"].get("curtain_slot")
     n_slot = 0
     for op in f.openings:
         if op.kind != "window":
             continue
         for s, rid in _hai_ben(op, rooms):
-            if rid and rooms[rid][0]["use"] in MAC_DINH["curtain_uses"]:
+            if rid and rooms[rid][0]["use"] in CURTAIN_USES:
+                slot = slot or du_lieu.lay(d, "curtain_slot", mac)
                 w = op.wall
                 across = (w.hi + slot) if s > 0 else (w.lo - slot)
                 a, b = w.at(op.offset - 100, across), w.at(op.offset + op.width + 100, across)
@@ -419,7 +423,7 @@ def ve_tran(L, d, level, origin, floor=None):
                 obstacles.append(grow([a, b], thin))
                 n_slot += 1
     # Tags with code and heights; access hatches in wet rooms.
-    k = MAC_DINH["access_hatch"]
+    k = None
     for rid, (r, info) in rooms.items():
         a = codes[rid]
         if not a["ceiling"]:
@@ -429,7 +433,8 @@ def ve_tran(L, d, level, origin, floor=None):
             lines.append(f"+{(a['ceiling_height'] + a['step']['rise']) / 1000:.3f}")
         if _nhan(L, r, info, lines, obstacles, soft) is None:
             todo.append(f"{level}: nhãn trần của {r['name']} không có chỗ")
-        if r["use"] in MAC_DINH["access_uses"]:
+        if r["use"] in ACCESS_USES:
+            k = k or du_lieu.lay(d, "access_panel", mac)
             spot = _cho(info["outline"], k + 200, k + 200, obstacles, r["at"], 100)
             if spot is None:
                 todo.append(f"{level}: cửa thăm trần {r['name']} không có chỗ")
@@ -439,27 +444,30 @@ def ve_tran(L, d, level, origin, floor=None):
             L.line(sq[0], sq[2], "A-OVHD")
             L.line(sq[1], sq[3], "A-OVHD")
             obstacles.append(grow(sq, 100))
-    # Doors and windows taller than the ceiling of a room they open into: a question, not a choice.
+    # Doors and windows taller than the ceiling of a room they open into: a question when both
+    # numbers are the user's; otherwise the model's own number moves first (references/luat-hoi.md).
     for op in f.openings:
         t = d["types"]["openings"][op.label]
         top = t.get("height", 0) + t.get("sill", 0)
         for _, rid in _hai_ben(op, rooms):
             if rid and top > codes[rid]["ceiling_height"]:
-                todo.append(f"{level}: thắc mắc: {op.id} cao tới {top}, trên trần {codes[rid]['ceiling_height']} "
-                            f"của {rooms[rid][0]['name']} — hạ cửa hay giật trần quanh cửa")
+                ask = codes[rid]["ceiling_user"] and t.get("by", "user") == "user"
+                todo.append(f"{level}: {'thắc mắc' if ask else 'kiểm chéo'}: {op.id} cao tới {top}, trên trần "
+                            f"{codes[rid]['ceiling_height']} của {rooms[rid][0]['name']} — "
+                            + ("hạ cửa hay giật trần quanh cửa" if ask else "sửa số máy chọn trước khi trình, không hỏi"))
     rows = [[code, c["what"]] for code, c in cl.items()]
     foot = ["Số dưới mã: cao độ hoàn thiện trần (CHT), tính từ mặt sàn hoàn thiện của tầng."]
     if n_slot:
         foot.append(f"Nét đứt cách mặt tường {slot} dọc cửa sổ: khe rèm.")
-    if any(r["use"] in MAC_DINH["access_uses"] for r, _ in rooms.values()):
+    if k:
         foot.append(f"Ô {k}×{k} gạch chéo: cửa thăm trần.")
     if any(codes[rid]["step"] for rid in rooms):
         foot.append("Nét đứt khép kín trong phòng: mép giật cấp trần; số dưới cùng: cao độ phần giữa.")
     leg = bang(L, ext[0], ext[1] - 2 * L.size("title"), "BẢNG MÃ VẬT LIỆU TRẦN",
                [("MÃ", 20), ("VẬT LIỆU", 135)], rows, foot)
     if n_slot:
-        notes.append(f"{level}: {n_slot} khe rèm rộng {slot} (mặc định)")
-    return todo + [f"mặc định: {n}" for n in notes], (ext[0], leg[1], max(ext[2], leg[2]), ext[3])
+        notes.append(f"{level}: {n_slot} khe rèm rộng {slot}")
+    return todo + [f"mặc định: {n}" for n in notes] + du_lieu.dong(mac), (ext[0], leg[1], max(ext[2], leg[2]), ext[3])
 
 
-__all__ = ["kiem", "gan", "tran_mac_dinh", "ve_lat_san", "ve_tran", "MAC_DINH", "PATTERNS"]
+__all__ = ["kiem", "gan", "tran_mac_dinh", "ve_lat_san", "ve_tran", "PATTERNS"]
