@@ -1,6 +1,6 @@
 {
   "name": "iflow",
-  "description": "Personal Claude Code skills: i:flow, i:lite, i:debug, i:test, i:explore, i:gamify, i:how",
+  "description": "Personal Claude Code skills: i:flow, i:lite, i:debug, i:test, i:explore, i:gamify, i:how; and the cad plugin (cad:project, cad:draw)",
   "owner": {
     "name": "kiennt"
   },
@@ -9,6 +9,11 @@
       "name": "i",
       "source": "./",
       "description": "i:flow, i:lite, i:debug, i:test, i:explore, i:gamify, i:how"
+    },
+    {
+      "name": "cad",
+      "source": "./plugins/cad",
+      "description": "cad:project, cad:draw — architectural drafting from a brief to DXF sheets through CADCraft"
     }
   ]
 }

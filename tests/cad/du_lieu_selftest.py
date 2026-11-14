@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Self-test of the data by building type (skills/cad/assets/du-lieu-theo-loai.json,
-read through skills/cad/lib/du_lieu.py) and of what the rules say about it.
+"""Self-test of the data by building type (plugins/cad/assets/du-lieu-theo-loai.json,
+read through plugins/cad/lib/du_lieu.py) and of what the rules say about it.
 
 1. The lookup follows the order of references/luat-hoi.md: the project's own
    type, then its kind of work, then `common`, then the model's pick; a
@@ -23,7 +23,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SKILL = ROOT / "skills/cad"
+SKILL = ROOT / "plugins/cad"
 sys.path.insert(0, str(SKILL / "lib"))
 sys.path.insert(0, str(SKILL / "scripts"))
 sys.dont_write_bytecode = True

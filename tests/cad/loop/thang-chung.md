@@ -39,7 +39,7 @@ mục của nó 0 điểm. File đầu vào không đọc được thì script d
 cho điểm.
 
 Script còn báo **tỷ lệ dòng `build.py` vẽ ngoài thư viện**: số dòng của
-`build.py` dự án không có trong `skills/cad/lib/build_mau.py`, kèm số dòng của
+`build.py` dự án không có trong `plugins/cad/lib/build_mau.py`, kèm số dòng của
 thư viện bị bỏ đi. Con số này báo
 riêng, không cộng vào điểm: nó cho biết thư viện đủ dùng tới đâu cho đề đó.
 

@@ -3,7 +3,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["ezdxf>=1.3"]
 # ///
-"""Test of the finish step (skills/cad/lib/hoan_thien.py) on a sample table
+"""Test of the finish step (plugins/cad/lib/hoan_thien.py) on a sample table
 that was never written for it: the townhouse, tests/cad/bang-so/pho-da-nang.json,
 given a `finishes` part whose codes are named its own way (S1, TR1…), one
 room set by hand with a stepped ceiling, the rest coded by room use.
@@ -45,8 +45,8 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills/cad/lib"))
-sys.path.insert(0, str(ROOT / "skills/cad/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/cad/lib"))
+sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True
 import ezdxf  # noqa: E402
 import dxf_check  # noqa: E402

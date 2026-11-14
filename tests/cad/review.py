@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """review.py RESULT.json [-o review.html] — one page a person can review after
 
-    claude plugin eval . --case 'cad-*' --keep-temp --json RESULT.json ...
+    tests/cad/run-evals.sh --runs 1   (claude plugin eval plugins/cad … --keep-temp)
 
 The built-in report shows the graders' verdicts. This page adds what each run
 produced — the whole reply, every file written, every edit made — read from
@@ -225,13 +225,13 @@ def page(result, checks):
                            checks[1].splitlines()[-1] if checks[1] else "không có kết quả")
         free_body = f"<pre>{esc(checks[1])}</pre>"
     minutes = result.get("durationSeconds", 0) / 60
-    return f"""<title>Kết quả thử i:cad</title>
+    return f"""<title>Kết quả thử plugin cad</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
 <style>{STYLE}</style>
 <div class="wrap">
 <header>
-  <h1>Kết quả thử i:cad</h1>
+  <h1>Kết quả thử plugin cad</h1>
   <p class="muted">Chạy lúc {esc(str(result.get("startedAt", "?"))[:16].replace("T", " "))} UTC ·
   Claude Code {esc(str(result.get("claudeVersion", "?")))} ·
   {len(cases)} ca, mỗi ca {max((len(c.get("arms", {}).get("with", [])) for c in cases), default=0)} lần chạy</p>

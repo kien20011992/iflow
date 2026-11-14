@@ -11,7 +11,6 @@ Claude Code plugin `i` — eight skills, invoked as `/i:<name>`:
 | `i:explore` | Understand an unfamiliar topic layer by layer before deciding anything. |
 | `i:gamify` | Turn a months-long pursuit into a game a Claude session runs. User-invoked only. |
 | `i:how` | Learn how this repo's code works or what a recent change did, part by part with the reason behind each part, then answer its questions until you can explain it yourself; draws a page when a picture explains better. Call it by name: `/i:how vừa làm gì vậy?`, `/i:how luồng đăng ký chạy thế nào?`. Reads only. User-invoked only. |
-| `i:cad` | Work beside an architect from a brief to a clean DXF: gather the facts a design rests on with sources, lay out options that already fit them, then draw the chosen one through CADCraft and list what is left for AutoCAD. Starts from whatever you bring (a brief, a site plan, your own sketch) and recomputes the work whenever you add information; state lives in `docs/iflow/<project>-<id>/cad/`. Needs CADCraft installed only for the drawing itself. User-invoked only. |
 
 A `SessionStart` hook prints resume pointers for unfinished `i:flow` dossiers in the current project, and stays silent when there are none. A `PostToolUse` hook runs the dossier checker after every `Edit` or `Write` to a `docs/iflow/*/iflow.md` and hands any violation back to Claude; it ignores every other file.
 
@@ -43,17 +42,26 @@ claude plugin eval . --scaffold --allow-tools Write --ablation none --no-publish
 
 Each case runs three times by default (`--runs 1` while iterating); one full run is about twelve sessions. Results land in `evals/results/`, which is gitignored. `Bash` is not granted: the OS sandbox it needs is refused on a machine without `socat`, and none of the cases needs it.
 
-## Testing i:cad
+## The cad plugin
 
-`i:cad` has its own tests, kept apart from the cases above so that the command above still costs what it says. Three layers, cheapest first:
+The marketplace also carries a second plugin, `cad` (`plugins/cad/`, install with `claude plugin install cad@iflow`), for architectural drafting beside an architect. It has two skills, both user-invoked only, sharing one drawing library, its checkers and its data in the plugin folder; a project's state lives in `docs/iflow/<project>-<id>/cad/`.
+
+| Skill | What it does |
+|---|---|
+| `cad:project` | From a brief to an approved number table and list of drawings: gather the facts a design rests on with sources, lay out options that already fit them, turn the chosen one into numbers and a walk-through, along a fixed route that asks only what must be decided. Starts from whatever you bring (a brief, a site plan, your own sketch) and recomputes the work whenever you add information. |
+| `cad:draw` | From that approved table to sheets: plan the sheets in groups, draw each group through CADCraft, run the checkers, and show each group for approval and edits. Needs CADCraft installed. |
+
+### Testing the cad plugin
+
+The cad plugin has its own tests, kept apart from the cases above so that the command above still costs what it says. Three layers, cheapest first:
 
 | Layer | Command | Cost | What it tells you |
 |---|---|---|---|
-| Free checks | `tests/cad.sh` | seconds, no API call | The skill's files keep the contracts its fixtures and `CLAUDE.md` rely on, every pointer resolves, and the DXF checker still names each of seven planted defects. |
-| Behaviour cases | `tests/cad/run-evals.sh` | six sessions per run of the suite | What Claude does with six kinds of opening message, graded by what it wrote and by a judge model; then one page to review. |
-| A delivered drawing | `uv run skills/cad/scripts/dxf_check.py FILE.dxf`, then the sheet in `skills/cad/references/phieu-duyet.md` | free, plus fifteen minutes of an architect | Whether the file is sound when read by something that is not CADCraft, and whether an architect could use it in AutoCAD. |
+| Free checks | `tests/cad.sh` | seconds, no API call | The two skills' files and the plugin's manifest entry keep the contracts the fixtures and `CLAUDE.md` rely on, every pointer resolves, and each checker still names its planted defects. |
+| Behaviour cases | `tests/cad/run-evals.sh` | eight sessions per run of the suite, about 4.5–5 USD | What Claude does with eight kinds of opening message, graded by what it wrote and by a judge model; then one page to review. |
+| A delivered drawing | `uv run plugins/cad/scripts/dxf_check.py FILE.dxf`, then the sheet in `plugins/cad/references/phieu-duyet.md` | free, plus fifteen minutes of an architect | Whether the file is sound when read by something that is not CADCraft, and whether an architect could use it in AutoCAD. |
 
-The behaviour cases live in `evals-cad/`:
+The behaviour cases live in `plugins/cad/evals/`; the first six open with `/cad:project`, the last two with `/cad:draw`:
 
 | Case | What must happen |
 |---|---|
@@ -63,10 +71,12 @@ The behaviour cases live in `evals-cad/`:
 | `cad-late-fact` | On a fixture project, a planning paper arriving after the layout was chosen is recorded, its consequence is given in numbers, the number table loses its approval, and the user's decisions stand until they choose. |
 | `cad-what-if` | On the same fixture, "what if we add a floor?" is answered with what would have to be redone, and nothing is written or edited. |
 | `cad-quick-fact` | A one-turn factual question gets a direct answer that states how sure it is, and opens no project folder. |
+| `cad-draw-not-ready` | On the same fixture, whose plot limits and walk-through are not yet approved, `/cad:draw` says what is still open, points to `/cad:project`, and writes nothing. |
+| `cad-draw-ready` | On a copy of the fixture with products 1–6 approved, `/cad:draw` writes a drawing plan into the project file, asks nothing the files hold, and claims no drawing while the tool is missing. |
 
-`tests/cad/run-evals.sh` passes its arguments on to `claude plugin eval` (`--runs 1` while iterating, `--case cad-brief` for one case), then builds `review.html` beside the run's `report.html` in `evals-cad/results/<timestamp>/`. The built-in report shows the graders' verdicts; the review page adds what each run produced — the whole reply, every file written and every edit — read from the run's trace, which is why the script keeps the sandbox directories (`--keep-temp`, left under `/tmp/claude-eval-*` for you to delete).
+`tests/cad/run-evals.sh` passes its arguments on to `claude plugin eval` (`--runs 1` while iterating, `--case cad-brief` for one case), then builds `review.html` beside the run's `report.html` in `plugins/cad/evals/results/<timestamp>/`. The built-in report shows the graders' verdicts; the review page adds what each run produced — the whole reply, every file written and every edit — read from the run's trace, which is why the script keeps the sandbox directories (`--keep-temp`, left under `/tmp/claude-eval-*` for you to delete).
 
-Three things the cases cannot reach, by construction: they run with no shell and no web (so no script is run and no DXF is made), they are one turn each (the two fixture cases stand in for later turns), and nothing here opens a file in AutoCAD. A case's `allowed_tools` must list `Write` and `Edit` as well as the operator's `--allow-tools`: without both, the write is refused and a "file exists" grader fails for the wrong reason.
+Three things the cases cannot reach, by construction: they run with no shell and no web (so no script is run and no DXF is made), they are one turn each (the four fixture cases stand in for later turns), and nothing here opens a file in AutoCAD. A case's `allowed_tools` must list `Write` and `Edit` as well as the operator's `--allow-tools`: without both, the write is refused and a "file exists" grader fails for the wrong reason.
 
 ## Trigger eval
 

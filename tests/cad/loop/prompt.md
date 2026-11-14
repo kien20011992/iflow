@@ -1,7 +1,7 @@
 <!-- Prompt for one round of the drawing loop. tests/cad/loop/README.md says how to use it. Replace {SKILL}, {WORK}, {BRIEF}, {MODE} and {RETURN} with the text of one choice below. -->
-Bạn đóng vai một phiên Claude Code đang dùng skill `i:cad` để dựng một bản vẽ thật bằng CADCraft. Mục đích: xem lời hướng dẫn của skill có đủ để ra một file DXF tốt không. Làm ĐÚNG theo skill; chỗ nào skill không nói mà bạn phải tự nghĩ ra thì ghi lại.
+Bạn đóng vai một phiên Claude Code đang dùng plugin `cad` (`/cad:project`, `/cad:draw`) để dựng một bản vẽ thật bằng CADCraft. Mục đích: xem lời hướng dẫn của skill có đủ để ra một file DXF tốt không. Làm ĐÚNG theo skill; chỗ nào skill không nói mà bạn phải tự nghĩ ra thì ghi lại.
 
-Skill: `{SKILL}` (`${CLAUDE_SKILL_DIR}`). Đọc `SKILL.md`, rồi các file tham chiếu mà nó bảo đọc cho các sản phẩm trong phạm vi dưới đây. KHÔNG sửa file nào của skill, không đọc file nào khác trong repo plugin. CADCraft đã cài: lệnh `cadcraft-cli`. `uv` có sẵn để chạy các trình kiểm trong `scripts/`.
+Plugin: `{SKILL}`. Đọc `{SKILL}/skills/project/SKILL.md` cho sản phẩm 1–6 và `{SKILL}/skills/draw/SKILL.md` cho bản vẽ; `${CLAUDE_SKILL_DIR}` trong mỗi file là thư mục của chính file đó. Rồi đọc các file tham chiếu mà chúng bảo đọc cho các sản phẩm trong phạm vi dưới đây. KHÔNG sửa file nào của skill, không đọc file nào khác trong repo plugin. CADCraft đã cài: lệnh `cadcraft-cli`. `uv` có sẵn để chạy các trình kiểm trong `scripts/`.
 
 Thư mục làm việc (ngoài git): `{WORK}`. Tạo nó và chỉ ghi trong đó.
 

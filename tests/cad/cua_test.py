@@ -3,7 +3,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["ezdxf>=1.3"]
 # ///
-"""Test of the door step (skills/cad/lib/cua.py) on two sample tables never
+"""Test of the door step (plugins/cad/lib/cua.py) on two sample tables never
 written for it: the townhouse (tests/cad/bang-so/pho-da-nang.json, one set of
 openings per floor) and the apartment block (chung-cu-ktdd5.json, a typical
 floor placed on seven levels, itself placing twelve flats).
@@ -31,8 +31,8 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills/cad/lib"))
-sys.path.insert(0, str(ROOT / "skills/cad/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/cad/lib"))
+sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True
 import ezdxf  # noqa: E402
 import cua  # noqa: E402

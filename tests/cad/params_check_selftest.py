@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test of skills/cad/scripts/params_check.py: the three sample number
+"""Self-test of plugins/cad/scripts/params_check.py: the three sample number
 tables in tests/cad/bang-so/ must come out with no error, and each copy with
 one planted defect must come out with exactly one error, at the planted spot.
 
@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills/cad/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 from params_check import check, load as load_file  # noqa: E402
 

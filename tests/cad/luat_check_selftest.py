@@ -3,7 +3,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["ezdxf>=1.3"]
 # ///
-"""Self-test of skills/cad/scripts/luat_check.py: the small two-storey house of
+"""Self-test of plugins/cad/scripts/luat_check.py: the small two-storey house of
 plan_check_selftest.py, its upper floor turned into one flat (a cluster of
 kind "unit"), drawn here with ezdxf. The sound pair passes every law check;
 each planted defect makes its own check fail, or ask for a look when the rule
@@ -19,13 +19,13 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/cad"))
-sys.path.insert(0, str(ROOT / "skills/cad/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 import params_check  # noqa: E402
 from luat_check import Law, check, hotel_one_exit, lifts_needed, rules_errors, travel_limits  # noqa: E402
 from plan_check_selftest import P, R, build, outlines, table  # noqa: E402
 
-RULES = json.loads((ROOT / "skills/cad/assets/luat/vn.json").read_text(encoding="utf-8"))
+RULES = json.loads((ROOT / "plugins/cad/assets/luat/vn.json").read_text(encoding="utf-8"))
 INPUTS = {"fire_resistance": "II", "s_class": "S0", "fire_height_mm": 7000, "people_per_floor": 20,
           "area_kind": "new", "road_area_level_or_above": False, "submit_date": "2026-11-13"}
 

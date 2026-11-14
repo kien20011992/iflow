@@ -28,8 +28,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-SCRIPTS = ROOT / "skills/cad/scripts"
-BUILD_MAU = ROOT / "skills/cad/lib/build_mau.py"
+SCRIPTS = ROOT / "plugins/cad/scripts"
+BUILD_MAU = ROOT / "plugins/cad/lib/build_mau.py"
 TIMEOUT = 900  # seconds for one checker; a hung tool scores 0, not forever
 
 # id: (title, points). The rules for each live in score_item.
@@ -59,7 +59,7 @@ def run_checker(args):
 def run_audit(dxf):
     """CADCraft audit error count; "none" when CADCraft is not installed;
     None when it ran but gave no count."""
-    for d in ("skills/cad/lib", "tests/cad"):
+    for d in ("plugins/cad/lib", "tests/cad"):
         if str(ROOT / d) not in sys.path:
             sys.path.insert(0, str(ROOT / d))
     sys.dont_write_bytecode = True

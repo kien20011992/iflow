@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test of the drawing library (skills/cad/lib/) without CADCraft: draw
+"""Self-test of the drawing library (plugins/cad/lib/) without CADCraft: draw
 the ground floor of tests/cad/bang-so/pho-da-nang.json into a command list,
 then compare it with numbers worked out by hand from the brief.
 
@@ -11,7 +11,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills/cad/lib"))
+sys.path.insert(0, str(ROOT / "plugins/cad/lib"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 import bang_so  # noqa: E402
 import hinh  # noqa: E402

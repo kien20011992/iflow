@@ -1,0 +1,8 @@
+{
+  "name": "cad",
+  "version": "1.0.0",
+  "description": "Architectural drafting beside an architect, in two skills: /cad:project walks a fixed route from a brief to an approved number table and list of drawings, asking only what must be decided; /cad:draw plans the sheets from that list and draws them group by group through CADCraft, each group shown for approval.",
+  "author": { "name": "kiennt" },
+  "repository": "https://github.com/kien20011992/iflow",
+  "keywords": ["architecture", "cad", "dxf", "cadcraft", "drafting"]
+}

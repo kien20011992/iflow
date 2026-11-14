@@ -3,7 +3,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["ezdxf>=1.3"]
 # ///
-"""Self-test of skills/cad/scripts/plan_check.py: a small two-storey house as a
+"""Self-test of plugins/cad/scripts/plan_check.py: a small two-storey house as a
 number table, a drawing of it built here with ezdxf (never by the skill's
 drawing library), and one copy per planted defect. The sound pair must pass
 every check; each defect must make its own check fail (or ask for a look,
@@ -20,7 +20,7 @@ import tempfile
 import ezdxf
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills/cad/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 import params_check  # noqa: E402
 from plan_check import check, flatten, resolve  # noqa: E402

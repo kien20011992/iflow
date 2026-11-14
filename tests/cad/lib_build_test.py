@@ -23,8 +23,8 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills/cad/lib"))
-sys.path.insert(0, str(ROOT / "skills/cad/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/cad/lib"))
+sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 import build_mau  # noqa: E402
 import dxf_check  # noqa: E402
@@ -99,12 +99,12 @@ def main():
         # A project keeps a copy of build_mau.py as build.py and runs it from its own folder.
         proj = pathlib.Path(tmp) / "du-an"
         (proj / "out").mkdir(parents=True)
-        (proj / "build.py").write_text((ROOT / "skills/cad/lib/build_mau.py").read_text(encoding="utf-8"),
+        (proj / "build.py").write_text((ROOT / "plugins/cad/lib/build_mau.py").read_text(encoding="utf-8"),
                                        encoding="utf-8")
         d = json.loads((ROOT / "tests/cad/bang-so/pho-da-nang.json").read_text(encoding="utf-8"))
         d["drawings"] = [x for x in d["drawings"] if x["id"] == "plan:L1"]
         (proj / "params.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-        env = dict(os.environ, CAD_SKILL_DIR=str(ROOT / "skills/cad"))
+        env = dict(os.environ, CAD_SKILL_DIR=str(ROOT / "plugins/cad"))
         r = subprocess.run([sys.executable, "build.py", "params.json", "out/a-01.dxf"], cwd=proj, env=env,
                            capture_output=True, text=True)
         ok = r.returncode == 0 and (proj / "out/a-01.dxf").exists() and not list(proj.rglob("*.bak"))

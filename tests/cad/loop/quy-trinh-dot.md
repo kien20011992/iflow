@@ -36,7 +36,7 @@ không được: lỗi đó sửa một mình, thành một đợt riêng.
 
 ## Thứ tự ưu tiên khi đưa một lỗi về lớp
 
-1. Lỗi đo được trên file thì thành **phép kiểm** trong `skills/cad/scripts/`.
+1. Lỗi đo được trên file thì thành **phép kiểm** trong `plugins/cad/scripts/`.
 2. Lỗi cách vẽ thì sửa **hàm thư viện**, **block** hay **file mẫu**.
 3. Lỗi vì bảng số thiếu một trường thì sửa **khuôn bảng số**.
 4. Chỉ khi ba cách trên không làm được mới thành **chữ** trong `references/`.

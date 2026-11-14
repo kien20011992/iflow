@@ -5,7 +5,7 @@ Bắt đầu từ [quy trình đợt](quy-trinh-dot.md): nó nói khi nào chạ
 sửa, khi nào giữ hay bỏ một đợt sửa.
 
 - [prompt.md](prompt.md): prompt cho agent dựng bản vẽ. Thay `{SKILL}` bằng
-  đường dẫn `skills/cad`, `{WORK}` bằng một thư mục tạm mới, `{BRIEF}` bằng
+  đường dẫn `plugins/cad`, `{WORK}` bằng một thư mục tạm mới, `{BRIEF}` bằng
   nội dung một file đề, `{MODE}` bằng một trong hai câu chế độ ghi trong file:
   `ve` đi thẳng tới bản vẽ, `du` đi đủ bảy sản phẩm (cần cho đề giữ riêng,
   vì phần C và D chấm cả phương án); `{RETURN}` bằng `luyen` hay `giu-rieng`,

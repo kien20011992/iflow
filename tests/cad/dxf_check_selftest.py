@@ -3,7 +3,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["ezdxf>=1.3"]
 # ///
-"""Self-test of skills/cad/scripts/dxf_check.py: build one sound drawing and
+"""Self-test of plugins/cad/scripts/dxf_check.py: build one sound drawing and
 one copy per planted defect, and require the checker to stay quiet on the
 first and to name exactly the planted defect on each of the others.
 
@@ -16,7 +16,7 @@ import tempfile
 import ezdxf
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills/cad/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 from dxf_check import check  # noqa: E402
 

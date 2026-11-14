@@ -3,7 +3,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["ezdxf>=1.3"]
 # ///
-"""Self-test of skills/cad/scripts/cua_vao.py, the skill's one door for input:
+"""Self-test of plugins/cad/scripts/cua_vao.py, the skill's one door for input:
 the townhouse brief is accepted; the two studio briefs are turned away at the
 plot (it exists only on the brief's map); each planted defect is turned away
 for its own reason; DXF files built here with ezdxf are judged by units,
@@ -20,7 +20,7 @@ import tempfile
 import ezdxf
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills/cad/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 from cua_vao import check_brief, check_dxf, main  # noqa: E402
 
