@@ -81,20 +81,19 @@ def kiem(d):
         for fam in ("floor", "ceiling"):
             if fam in e and e[fam] not in fin.get(fam, {}):
                 errs.append(f"{p}.{fam}: không có mã {e[fam]!r} trong finishes.{fam}")
-        try:
-            top = lv["height"] - _ket_cau(d)[0]  # the underside of the slab above
-        except ValueError as e:  # a renovation's slab not measured yet
-            errs.append(f"{p}: {e}")
-            continue
-        h = e.get("ceiling_height")
-        if h is not None and not (isinstance(h, int) and 0 < h < top):
-            errs.append(f"{p}.ceiling_height: {h!r} phải dưới đáy sàn trên ({top})")
-        st = e.get("step")
+        h, st, top = e.get("ceiling_height"), e.get("step"), None
+        if h is not None or st is not None:
+            try:
+                top = lv["height"] - _ket_cau(d)[0]  # the underside of the slab above
+            except ValueError:  # a renovation's slab not measured yet: the ceiling sheet asks for it
+                pass
+        if h is not None and not (isinstance(h, int) and 0 < h and (top is None or h < top)):
+            errs.append(f"{p}.ceiling_height: {h!r} phải là milimét dương, dưới đáy sàn trên ({top})")
         if st is not None:
             ok = isinstance(st, dict) and all(isinstance(st.get(k), int) and st[k] > 0 for k in ("inset", "rise"))
             if not ok:
                 errs.append(f"{p}.step: cần inset và rise là milimét dương")
-            elif h is not None and h + st["rise"] >= top:
+            elif h is not None and top is not None and h + st["rise"] >= top:
                 errs.append(f"{p}.step.rise: trần giữa {h + st['rise']} chạm đáy sàn trên ({top})")
         if "drop" in e and not (isinstance(e["drop"], int) and e["drop"] >= 0):
             errs.append(f"{p}.drop: phải là milimét không âm")
@@ -114,7 +113,7 @@ def tran_mac_dinh(d, level, mac=None):
     """Flat ceiling height under the lowest beam: the floor height less slab,
     beam and the gap, rounded down."""
     lv = next(x for x in d["levels"] if x["name"] == level)
-    s = d.get("structure", {})
+    s = {**d.get("defaults", {}), **d.get("structure", {})}
     if d["project"]["work"] == "renovation" and not all(s.get(k, {}).get("by") == "user" for k in ("slab", "beam")):
         raise ValueError(f"{level}: cải tạo: trần phẳng cần bề dày sàn và cao dầm đo tại chỗ (structure, by: user), "
                          "hay ceiling_height đo được của từng phòng")
@@ -370,7 +369,7 @@ def ve_lat_san(L, d, level, origin, floor=None):
             elif not arrow:
                 todo.append(f"{level}: mũi tên dốc của {r['name']} không có chỗ")
             if at is None and d["project"]["work"] == "renovation":
-                todo.append(f"{level}: phễu {r['name']} do máy đặt chỗ; phễu có sẵn thì đo, ghi `drain` của dòng phòng, không dời")
+                todo.append(f"{level}: phễu {r['name']} do AI đặt chỗ; phễu có sẵn thì đo, ghi `drain` của dòng phòng, không dời")
             notes.append(f"{level} {r['name']}: " + (f"hạ {drop}, " if drop else "sàn không hạ, ") + f"dốc {slope} về phễu")
     rows = []
     for code, c in fl.items():

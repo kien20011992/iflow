@@ -319,6 +319,9 @@ def stage_shape(d, rep):
                 rep.err(f"defaults.{k}", 'cần {"value": …, "by": …}')
             else:
                 check_provenance(v, f"defaults.{k}", rep)
+                kind = keys[k].get(proj.get("work"), {}).get("kind", keys[k]["kind"])
+                if kind in ("measure", "decision") and v.get("by") != "user":
+                    rep.err(f"defaults.{k}.by", f"ô này là {kind} với dự án này: số KTS đưa hay đo được, ghi by: user")
 
     site = d.get("site")
     if site is not None:

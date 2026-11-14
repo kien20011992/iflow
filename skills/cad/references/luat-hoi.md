@@ -232,10 +232,10 @@ Khoá chỉ dùng để kiểm chéo (nằm trong `check_against` của khoá kh
 tính.
 
 Chỉ ô Quyết còn trống mới vào bảng quyết định, và chỉ khi vẽ tới nhóm tờ cần nó. Ô Quyết
-đã chốt ở trạm 5 thì khâu không hỏi lại. Ô Văn phòng và Suy máy tự điền: số của bảng số
+đã chốt ở trạm 5 thì khâu không hỏi lại. Ô Văn phòng và Suy tự điền: số của bảng số
 trước (ô riêng của khâu, hay phần `defaults` cho mọi khoá dữ liệu), rồi dữ liệu theo loại
 công trình. Quy ước riêng của một văn phòng ghi vào `defaults` của bảng số, không sửa file
-dữ liệu chung. Mỗi số máy điền hiện trong danh sách hàm vẽ trả về,
+dữ liệu chung. Mỗi số tự điền hiện trong danh sách hàm vẽ trả về,
 với chữ "mặc định:" kèm nguồn, để đọc ra khi trình tờ. Trước khi trình tờ của một khâu, kiểm
 chéo theo mục trên.
 

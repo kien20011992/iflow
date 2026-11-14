@@ -48,7 +48,7 @@ tờ báo "chưa có mã", không mượn mã khác.
 ## Ô quyết định
 
 Loại theo sáu loại của [luat-hoi.md](../luat-hoi.md): Có sẵn, Luật, Văn phòng, Suy,
-Xin, Quyết. Chỉ ô Quyết mới hỏi. Ô Văn phòng và Suy máy điền: số của bảng số trước,
+Xin, Quyết. Chỉ ô Quyết mới hỏi. Ô Văn phòng và Suy tự điền: số của bảng số trước,
 rồi khoá dữ liệu ghi ở cột thứ ba.
 
 | Ô | Loại | Bảng số, rồi khoá dữ liệu | Hỏi lúc |
@@ -65,7 +65,7 @@ rồi khoá dữ liệu ghi ở cột thứ ba.
 | Giật cấp, khe đèn hắt | Quyết | Không tự thêm. Đề nghị theo `ceiling_feature` của loại, chỉ khi cao trần còn dư đủ một bậc; ghi thành `step`, `cove` của dòng `rooms` | Khi vẽ tờ trần |
 | Khe rèm | Suy | `curtain_slot`. Dọc mọi cửa sổ của phòng `private` và `shared` | Không hỏi |
 | Cửa thăm trần | Suy | Một ô vuông cạnh `access_panel` ở mỗi phòng `wet`, vì bảng số chưa có vị trí van và thiết bị | Không hỏi |
-| Cửa cao hơn trần | Quyết | Không chọn thay: tờ trần ghi "thắc mắc" kèm số hiệu cửa; hỏi hạ cửa hay giật trần quanh cửa. Vướng giữa hai số máy điền thì sửa trước khi trình, theo mục kiểm chéo của luật hỏi | Khi phát hiện |
+| Cửa cao hơn trần | Quyết | Không chọn thay: tờ trần ghi "thắc mắc" kèm số hiệu cửa; hỏi hạ cửa hay giật trần quanh cửa. Vướng giữa hai số tự điền thì sửa trước khi trình, theo mục kiểm chéo của luật hỏi | Khi phát hiện |
 | Len chân tường, nẹp chuyển vật liệu, ngạch | Văn phòng, Suy | `skirting`, `transition_strip`, `threshold`. Chưa vẽ: danh sách trả về ghi một dòng "chưa vẽ" | Không hỏi |
 
 ## Chuẩn ký hiệu
@@ -95,8 +95,8 @@ rồi khoá dữ liệu ghi ở cột thứ ba.
 Danh sách trả về có sáu loại dòng: "không có chỗ" (một nhãn, phễu hay ký
 hiệu không đặt được); "thắc mắc" (cửa cao hơn trần, cả hai số do KTS đưa: hỏi);
 "kiểm chéo" (vướng do một số AI chọn: sửa số đó trước khi trình, không hỏi); "chưa
-vẽ" (phần tờ chưa có); "phễu … do máy đặt chỗ" (cải tạo: thành một dòng Xin số đo);
-"mặc định:" (số máy điền, kèm nguồn: loại công trình, kiểu việc, dùng chung, hay máy
+vẽ" (phần tờ chưa có); "phễu … do AI đặt chỗ" (cải tạo: thành một dòng Xin số đo);
+"mặc định:" (số tự điền, kèm nguồn: bảng số, loại công trình, kiểu việc, dùng chung, hay AI
 chọn). Thiếu một số đo mà khâu cần thì hàm vẽ dừng, và lời báo nói phải đo gì. Hai dòng "cần xem" của `dxf_check.py` là bình thường với hai
 tờ này: phòng không ghi diện tích, và hàng kích thước tổng dài hơn hàng trục
 khi ban công nhô ra ngoài trục. `plan_check.py` trên một tầng trên đứng riêng

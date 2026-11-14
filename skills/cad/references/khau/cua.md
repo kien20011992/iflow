@@ -39,7 +39,7 @@ bản vẽ chỉ hiện mã, nên hai cửa khác cỡ mang cùng mã sẽ bị 
 ## Ô quyết định
 
 Loại theo sáu loại của [luat-hoi.md](../luat-hoi.md): Có sẵn, Luật, Văn phòng, Suy,
-Xin, Quyết. Chỉ ô Quyết mới hỏi. Ô Văn phòng và Suy máy điền: số của bảng số trước,
+Xin, Quyết. Chỉ ô Quyết mới hỏi. Ô Văn phòng và Suy tự điền: số của bảng số trước,
 rồi khoá dữ liệu ghi ở cột thứ ba.
 
 | Ô | Loại | Bảng số, rồi khoá dữ liệu | Hỏi lúc |
@@ -83,7 +83,7 @@ rồi khoá dữ liệu ghi ở cột thứ ba.
 Danh sách trả về có bốn loại dòng: "không có chỗ" (một nhãn cửa không đặt
 được; tờ định vị cần đủ nhãn, nên đọc từng dòng này ra khi trình tờ),
 "chưa chọn" (ô Quyết còn mở), "chưa vẽ" (mã thiếu chiều cao, không có hình
-đứng), "mặc định:" (số máy điền, kèm nguồn). Trước khi trình, đọc
+đứng), "mặc định:" (số tự điền, kèm nguồn). Trước khi trình, đọc
 tổng của bảng và so với số ô cửa của bảng số: hai số phải bằng nhau. Trên
 tờ hình đứng, `dxf_check.py` báo "cần xem" hàng kích thước hở: kích thước
 rộng của mọi hình nằm cùng một cao độ nhưng không phải một hàng.

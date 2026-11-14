@@ -32,6 +32,9 @@ def lay(d, key, used=None):
     w = row.get(work, {})
     kind = w.get("kind", row["kind"])
     own = d.get("defaults", {}).get(key)
+    if own is not None and kind in ("measure", "decision") and own.get("by") != "user":
+        raise ValueError(f"{key} ({row['what']}): là {kind} nên ghi by: user (KTS đưa hay đo được), "
+                         f"không ghi số của AI ở defaults")
     if own is not None:
         value, src = own["value"], f"bảng số của dự án, by: {own.get('by', 'user')}"
     elif k and row.get(k, {}).get("value") is not None:

@@ -210,7 +210,11 @@ def part_three(cli):
     passed = failed = 0
     bnb = json.loads((ROOT / "tests/cad/bang-so/bnb-ktdd5.json").read_text(encoding="utf-8"))
     for name, change, word in (("trần khu ướt chưa đo", lambda d: None, "measure"),
-                               ("sàn và dầm chưa đo", lambda d: d["structure"]["beam"].update(by="default"), "cải tạo")):
+                               ("dầm chưa đo", lambda d: d["structure"]["beam"].update(by="default"), "cải tạo"),
+                               ("chưa có số kết cấu nào, một phòng có trần đo được",
+                                lambda d: (d.pop("structure"), d["finishes"].update(
+                                    rooms=[{"level": LEVEL, "room": "r1", "ceiling_height": 2700, "by": "user"}])),
+                                "cải tạo")):
         d = cai_tao()
         d["finishes"] = copy.deepcopy(ALL_USES)
         change(d)
