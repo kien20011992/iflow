@@ -132,8 +132,8 @@ def check_brief(d):
         if "value" not in cell:
             out.append((key, f"ô {LABELS[key]}: thiếu value"))
             continue
-        if cell.get("by", "user") not in ("user", "model"):
-            out.append((key, f"ô {LABELS[key]}: by phải là user hoặc model"))
+        if cell.get("by", "user") not in ("user", "owner", "discipline", "model"):
+            out.append((key, f"ô {LABELS[key]}: by phải là user, owner, discipline hoặc model"))
         if key in MEASURED and "by" not in cell:
             out.append((key, f"ô {LABELS[key]} là số đo thế giới thật: ghi rõ \"by\": \"user\" và nguồn"))
         if key in MEASURED and cell.get("by") == "model":

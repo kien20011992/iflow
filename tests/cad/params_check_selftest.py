@@ -74,13 +74,13 @@ def duplicate_id(d):
 
 def cluster_contains_itself(d):
     d["clusters"]["can-2N"]["placements"] = [
-        {"cluster": "tang-dien-hinh", "at": [["a", 0], ["m", 0]]}]
+        {"cluster": "tang-dien-hinh", "at": [["a", 0], ["m", 0]], "by": "user"}]
     # The loop is reported from whichever cluster the search starts at.
     return ("clusters.can-2N.placements", "clusters.tang-dien-hinh.placements"), "tự chứa"
 
 
 def setback_on_missing_edge(d):
-    d["site"]["setbacks"].append({"edge": 9, "mm": 100})
+    d["site"]["setbacks"].append({"edge": 9, "mm": 100, "by": "user"})
     return "site.setbacks[4].edge"
 
 
@@ -155,6 +155,54 @@ def work_not_a_word(d):
     return "project.work"
 
 
+def object_without_by(d):
+    del d["floors"]["L1"]["walls"][0]["by"]
+    return "floors.L1.walls[0].by"
+
+
+def unknown_by(d):
+    d["floors"]["L1"]["walls"][0]["by"] = "kts"
+    return "floors.L1.walls[0].by"
+
+
+def level_without_by(d):
+    del d["levels"][0]["by"]
+    return "levels[0].by"
+
+
+def renovation_slab_by_model(d):
+    d["project"]["work"] = "renovation"
+    d["structure"]["slab"]["by"] = "model"
+    d["structure"]["beam"].update(by="discipline", discipline="kết cấu")
+    return "structure.slab.by"
+
+
+def discipline_without_name(d):
+    d["floors"]["L1"]["walls"][0]["by"] = "discipline"
+    return "floors.L1.walls[0].discipline"
+
+
+def discipline_as_prefix(d):
+    d["floors"]["L1"]["walls"][0]["by"] = "discipline:kết cấu"  # the name goes in its own field
+    return "floors.L1.walls[0].by"
+
+
+def by_a_discipline(d):
+    """Sound: a discipline is a person who gives numbers, even a renovation's measured slab."""
+    d["floors"]["L1"]["walls"][0].update(by="discipline", discipline="kết cấu")
+    d["project"]["work"] = "renovation"
+    for k in ("slab", "beam"):
+        d["structure"][k].update(by="discipline", discipline="kết cấu")
+
+
+def by_the_owner(d):
+    """Sound: the owner is a person too."""
+    d["types"]["openings"][next(iter(d["types"]["openings"]))]["by"] = "owner"
+
+
+SOUND = [("pho-da-nang.json", by_a_discipline), ("pho-da-nang.json", by_the_owner)]
+
+
 def drawing_twice(d):
     d["drawings"].append({"id": "plan:L1", "origin": [0, 90000]})
     return "drawings[4].id"
@@ -186,6 +234,12 @@ DEFECTS = [
     ("pho-da-nang.json", renovation_default_guessed),
     ("pho-da-nang.json", renovation_structure_not_a_table),
     ("pho-da-nang.json", work_not_a_word),
+    ("pho-da-nang.json", object_without_by),
+    ("pho-da-nang.json", unknown_by),
+    ("pho-da-nang.json", level_without_by),
+    ("pho-da-nang.json", renovation_slab_by_model),
+    ("pho-da-nang.json", discipline_without_name),
+    ("pho-da-nang.json", discipline_as_prefix),
 ]
 
 
@@ -228,6 +282,15 @@ def main():
         else:
             print(f"FAIL  {plant.__name__}: expected one error at {where}, got {errs}")
             failed += 1
+    for sample, change in SOUND:
+        d = copy.deepcopy(load(sample))
+        change(d)
+        errs = check(d).errors
+        if errs:
+            print(f"FAIL  {change.__name__}: expected no error, got {errs}")
+            failed += 1
+        else:
+            passed += 1
     with tempfile.TemporaryDirectory() as tmp:
         errs = duplicate_key(tmp)
     if len(errs) == 1 and errs[0]["path"] == "2" and "hai lần" in errs[0]["msg"]:

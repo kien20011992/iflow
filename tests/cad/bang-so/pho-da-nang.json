@@ -30,19 +30,23 @@
   "setbacks": [
    {
     "edge": 0,
-    "mm": 3000
+    "mm": 3000,
+    "by": "user"
    },
    {
     "edge": 1,
-    "mm": 0
+    "mm": 0,
+    "by": "user"
    },
    {
     "edge": 2,
-    "mm": 2000
+    "mm": 2000,
+    "by": "user"
    },
    {
     "edge": 3,
-    "mm": 0
+    "mm": 0,
+    "by": "user"
    }
   ],
   "front_edge": 0,
@@ -68,61 +72,72 @@
    "name": "L1",
    "elevation": 0,
    "height": 3600,
-   "kind": "ground"
+   "kind": "ground",
+   "by": "user"
   },
   {
    "name": "L2",
    "elevation": 3600,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L3",
    "elevation": 6900,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "Mai",
    "elevation": 10200,
    "height": 0,
-   "kind": "roof"
+   "kind": "roof",
+   "by": "user"
   }
  ],
  "types": {
   "walls": {
    "ext": {
     "thickness": 200,
-    "material": "gạch"
+    "material": "gạch",
+    "by": "user"
    },
    "int": {
     "thickness": 100,
-    "material": "gạch"
+    "material": "gạch",
+    "by": "user"
    },
    "virtual": {
-    "thickness": 0
+    "thickness": 0,
+    "by": "user"
    }
   },
   "openings": {
    "P1": {
     "kind": "door",
     "width": 800,
-    "height": 2200
+    "height": 2200,
+    "by": "user"
    },
    "P2": {
     "kind": "door",
     "width": 700,
-    "height": 2200
+    "height": 2200,
+    "by": "user"
    },
    "P3": {
     "kind": "door",
     "width": 900,
-    "height": 2200
+    "height": 2200,
+    "by": "user"
    },
    "P4": {
     "kind": "shutter",
     "width": 4000,
-    "height": 2800
+    "height": 2800,
+    "by": "user"
    },
    "V1": {
     "kind": "window",
@@ -152,7 +167,8 @@
     "flight_width": 900,
     "tread": 260,
     "gap": 100,
-    "landing": 1560
+    "landing": 1560,
+    "by": "user"
    }
   },
   "columns": {
@@ -160,7 +176,8 @@
     "size": [
      200,
      300
-    ]
+    ],
+    "by": "user"
    }
   }
  },
@@ -186,7 +203,8 @@
        "A"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wE",
@@ -207,7 +225,8 @@
        "E"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w1",
@@ -228,7 +247,8 @@
        "E"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w2",
@@ -249,7 +269,8 @@
        "E"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wB",
@@ -270,7 +291,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wC",
@@ -320,7 +342,8 @@
       ]
      ],
      "align": "center",
-     "note": "ranh ảo giữa lối đi và phía sau, không in"
+     "note": "ranh ảo giữa lối đi và phía sau, không in",
+     "by": "user"
     },
     {
      "id": "wWCy",
@@ -350,7 +373,8 @@
        -50
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wWCx",
@@ -380,7 +404,8 @@
        "E"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "columns": [
@@ -396,7 +421,8 @@
        "A",
        150
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1B",
@@ -409,7 +435,8 @@
       [
        "B"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1C",
@@ -422,7 +449,8 @@
       [
        "C"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1D",
@@ -435,7 +463,8 @@
       [
        "D"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1E",
@@ -449,7 +478,8 @@
        "E",
        -150
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2A",
@@ -463,7 +493,8 @@
        "A",
        150
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2B",
@@ -476,7 +507,8 @@
       [
        "B"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2C",
@@ -489,7 +521,8 @@
       [
        "C"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2D",
@@ -502,7 +535,8 @@
       [
        "D"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2E",
@@ -516,7 +550,8 @@
        "E",
        -150
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "openings": [
@@ -524,7 +559,8 @@
      "id": "o1",
      "wall": "wA",
      "type": "P4",
-     "offset": 500
+     "offset": 500,
+     "by": "user"
     },
     {
      "id": "o2",
@@ -572,7 +608,8 @@
      "dir": "+y",
      "turn": "left",
      "up_to": "L2",
-     "risers": 20
+     "risers": 20,
+     "by": "user"
     }
    ],
    "rooms": [
@@ -589,7 +626,8 @@
        2000
       ]
      ],
-     "use": "shared"
+     "use": "shared",
+     "by": "user"
     },
     {
      "id": "r2",
@@ -604,7 +642,8 @@
        2000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "r3",
@@ -619,7 +658,8 @@
        1000
       ]
      ],
-     "use": "shared"
+     "use": "shared",
+     "by": "user"
     },
     {
      "id": "r4",
@@ -634,7 +674,8 @@
        -1100
       ]
      ],
-     "use": "wet"
+     "use": "wet",
+     "by": "user"
     }
    ],
    "voids": [
@@ -658,7 +699,8 @@
        "D"
       ]
      ],
-     "floor": "glass"
+     "floor": "glass",
+     "by": "user"
     }
    ],
    "furniture": [
@@ -674,7 +716,8 @@
        "D",
        -900
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "f2",
@@ -689,7 +732,8 @@
        -525
       ]
      ],
-     "rotate": 0
+     "rotate": 0,
+     "by": "user"
     },
     {
      "id": "f3",
@@ -704,7 +748,8 @@
        1800
       ]
      ],
-     "rotate": 270
+     "rotate": 270,
+     "by": "user"
     }
    ]
   },
@@ -729,7 +774,8 @@
        "A"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wE",
@@ -750,7 +796,8 @@
        "E"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w1",
@@ -771,7 +818,8 @@
        "E"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w2",
@@ -792,7 +840,8 @@
        "E"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wB",
@@ -813,7 +862,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wD",
@@ -836,7 +886,8 @@
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wC",
@@ -886,7 +937,8 @@
       ]
      ],
      "align": "center",
-     "note": "ranh ảo giữa lối đi và phía sau, không in"
+     "note": "ranh ảo giữa lối đi và phía sau, không in",
+     "by": "user"
     },
     {
      "id": "wWCy",
@@ -916,7 +968,8 @@
        -50
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wWCx",
@@ -946,7 +999,8 @@
        "E"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "columns": [
@@ -962,7 +1016,8 @@
        "A",
        150
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1B",
@@ -975,7 +1030,8 @@
       [
        "B"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1C",
@@ -988,7 +1044,8 @@
       [
        "C"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1D",
@@ -1001,7 +1058,8 @@
       [
        "D"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1E",
@@ -1015,7 +1073,8 @@
        "E",
        -150
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2A",
@@ -1029,7 +1088,8 @@
        "A",
        150
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2B",
@@ -1042,7 +1102,8 @@
       [
        "B"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2C",
@@ -1055,7 +1116,8 @@
       [
        "C"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2D",
@@ -1068,7 +1130,8 @@
       [
        "D"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2E",
@@ -1082,7 +1145,8 @@
        "E",
        -150
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "openings": [
@@ -1090,7 +1154,8 @@
      "id": "o1",
      "wall": "wA",
      "type": "V1",
-     "offset": 1000
+     "offset": 1000,
+     "by": "user"
     },
     {
      "id": "o2",
@@ -1114,7 +1179,8 @@
      "id": "o4",
      "wall": "wE",
      "type": "V2",
-     "offset": 1000
+     "offset": 1000,
+     "by": "user"
     },
     {
      "id": "o5",
@@ -1143,7 +1209,8 @@
      "dir": "+y",
      "turn": "left",
      "up_to": "L3",
-     "risers": 20
+     "risers": 20,
+     "by": "user"
     }
    ],
    "rooms": [
@@ -1160,7 +1227,8 @@
        2000
       ]
      ],
-     "use": "shared"
+     "use": "shared",
+     "by": "user"
     },
     {
      "id": "r2",
@@ -1175,7 +1243,8 @@
        2000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "r3",
@@ -1190,7 +1259,8 @@
        1500
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "r4",
@@ -1205,7 +1275,8 @@
        2000
       ]
      ],
-     "use": "private"
+     "use": "private",
+     "by": "user"
     },
     {
      "id": "r5",
@@ -1220,7 +1291,8 @@
        -1100
       ]
      ],
-     "use": "wet"
+     "use": "wet",
+     "by": "user"
     }
    ],
    "voids": [
@@ -1244,7 +1316,8 @@
        "D"
       ]
      ],
-     "floor": "none"
+     "floor": "none",
+     "by": "user"
     }
    ],
    "railings": [
@@ -1269,7 +1342,8 @@
         "D"
        ]
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "furniture": [
@@ -1286,7 +1360,8 @@
        -525
       ]
      ],
-     "rotate": 0
+     "rotate": 0,
+     "by": "user"
     },
     {
      "id": "giuong",
@@ -1326,7 +1401,8 @@
        "A"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wE",
@@ -1347,7 +1423,8 @@
        "E"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w1",
@@ -1368,7 +1445,8 @@
        "E"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w2",
@@ -1389,7 +1467,8 @@
        "E"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wB",
@@ -1410,7 +1489,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wD",
@@ -1433,7 +1513,8 @@
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wC",
@@ -1483,7 +1564,8 @@
       ]
      ],
      "align": "center",
-     "note": "ranh ảo giữa lối đi và phía sau, không in"
+     "note": "ranh ảo giữa lối đi và phía sau, không in",
+     "by": "user"
     },
     {
      "id": "wWCy",
@@ -1513,7 +1595,8 @@
        -50
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wWCx",
@@ -1543,7 +1626,8 @@
        "E"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "columns": [
@@ -1559,7 +1643,8 @@
        "A",
        150
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1B",
@@ -1572,7 +1657,8 @@
       [
        "B"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1C",
@@ -1585,7 +1671,8 @@
       [
        "C"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1D",
@@ -1598,7 +1685,8 @@
       [
        "D"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c1E",
@@ -1612,7 +1700,8 @@
        "E",
        -150
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2A",
@@ -1626,7 +1715,8 @@
        "A",
        150
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2B",
@@ -1639,7 +1729,8 @@
       [
        "B"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2C",
@@ -1652,7 +1743,8 @@
       [
        "C"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2D",
@@ -1665,7 +1757,8 @@
       [
        "D"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "c2E",
@@ -1679,7 +1772,8 @@
        "E",
        -150
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "openings": [
@@ -1687,7 +1781,8 @@
      "id": "o1",
      "wall": "wA",
      "type": "V3",
-     "offset": 1300
+     "offset": 1300,
+     "by": "user"
     },
     {
      "id": "o2",
@@ -1711,7 +1806,8 @@
      "id": "o4",
      "wall": "wE",
      "type": "V2",
-     "offset": 1000
+     "offset": 1000,
+     "by": "user"
     },
     {
      "id": "o5",
@@ -1738,7 +1834,8 @@
        2000
       ]
      ],
-     "use": "private"
+     "use": "private",
+     "by": "user"
     },
     {
      "id": "r2",
@@ -1753,7 +1850,8 @@
        2000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "r3",
@@ -1768,7 +1866,8 @@
        1500
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "r4",
@@ -1783,7 +1882,8 @@
        2000
       ]
      ],
-     "use": "shared"
+     "use": "shared",
+     "by": "user"
     },
     {
      "id": "r5",
@@ -1798,7 +1898,8 @@
        -1100
       ]
      ],
-     "use": "wet"
+     "use": "wet",
+     "by": "user"
     }
    ],
    "voids": [
@@ -1822,7 +1923,8 @@
        "D"
       ]
      ],
-     "floor": "none"
+     "floor": "none",
+     "by": "user"
     }
    ],
    "railings": [
@@ -1847,7 +1949,8 @@
         "D"
        ]
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "furniture": [
@@ -1864,7 +1967,8 @@
        -525
       ]
      ],
-     "rotate": 0
+     "rotate": 0,
+     "by": "user"
     },
     {
      "id": "giuong",

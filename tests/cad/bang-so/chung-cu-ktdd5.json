@@ -100,102 +100,122 @@
    "name": "B1",
    "elevation": -3300,
    "height": 3300,
-   "kind": "basement"
+   "kind": "basement",
+   "by": "user"
   },
   {
    "name": "L1",
    "elevation": 0,
    "height": 4200,
-   "kind": "ground"
+   "kind": "ground",
+   "by": "user"
   },
   {
    "name": "L2",
    "elevation": 4200,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L3",
    "elevation": 7500,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L4",
    "elevation": 10800,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L5",
    "elevation": 14100,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L6",
    "elevation": 17400,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L7",
    "elevation": 20700,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L8",
    "elevation": 24000,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "Mai",
    "elevation": 27300,
    "height": 0,
-   "kind": "roof"
+   "kind": "roof",
+   "by": "user"
   }
  ],
  "types": {
   "walls": {
    "ext": {
-    "thickness": 220
+    "thickness": 220,
+    "by": "user"
    },
    "corr": {
-    "thickness": 200
+    "thickness": 200,
+    "by": "user"
    },
    "party": {
-    "thickness": 200
+    "thickness": 200,
+    "by": "user"
    },
    "int": {
-    "thickness": 100
+    "thickness": 100,
+    "by": "user"
    }
   },
   "openings": {
    "D7": {
     "kind": "door",
-    "width": 700
+    "width": 700,
+    "by": "user"
    },
    "D8": {
     "kind": "door",
-    "width": 800
+    "width": 800,
+    "by": "user"
    },
    "D10": {
     "kind": "door",
-    "width": 1000
+    "width": 1000,
+    "by": "user"
    },
    "DS": {
     "kind": "opening",
-    "width": 3000
+    "width": 3000,
+    "by": "user"
    },
    "V12": {
     "kind": "window",
-    "width": 1200
+    "width": 1200,
+    "by": "user"
    },
    "V18": {
     "kind": "window",
-    "width": 1800
+    "width": 1800,
+    "by": "user"
    }
   },
   "stairs": {
@@ -203,13 +223,15 @@
     "kind": "u_turn",
     "flight_width": 1200,
     "tread": 280,
-    "gap": 200
+    "gap": 200,
+    "by": "user"
    },
    "TT": {
     "kind": "u_turn",
     "flight_width": 1200,
     "tread": 280,
-    "gap": 200
+    "gap": 200,
+    "by": "user"
    }
   }
  },
@@ -247,7 +269,8 @@
        3600
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w2",
@@ -271,7 +294,8 @@
        3600
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w3",
@@ -295,7 +319,8 @@
        6000
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w4",
@@ -319,7 +344,8 @@
        "h"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "openings": [
@@ -327,19 +353,22 @@
      "id": "d1",
      "wall": "w1",
      "type": "D8",
-     "offset": 2400
+     "offset": 2400,
+     "by": "user"
     },
     {
      "id": "d2",
      "wall": "w1",
      "type": "D8",
-     "offset": 4000
+     "offset": 4000,
+     "by": "user"
     },
     {
      "id": "d3",
      "wall": "w4",
      "type": "D7",
-     "offset": 300
+     "offset": 300,
+     "by": "user"
     }
    ],
    "rooms": [
@@ -357,7 +386,8 @@
       ]
      ],
      "use": "private",
-     "need_area": 9
+     "need_area": 9,
+     "by": "user"
     },
     {
      "id": "n2",
@@ -373,7 +403,8 @@
       ]
      ],
      "use": "private",
-     "need_area": 9
+     "need_area": 9,
+     "by": "user"
     },
     {
      "id": "k",
@@ -388,7 +419,8 @@
        6000
       ]
      ],
-     "use": "shared"
+     "use": "shared",
+     "by": "user"
     },
     {
      "id": "wc",
@@ -403,7 +435,8 @@
        7200
       ]
      ],
-     "use": "wet"
+     "use": "wet",
+     "by": "user"
     }
    ],
    "furniture": [],
@@ -444,7 +477,8 @@
        3600
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w3",
@@ -468,7 +502,8 @@
        6000
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w4",
@@ -492,7 +527,8 @@
        "h"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "openings": [
@@ -500,13 +536,15 @@
      "id": "d1",
      "wall": "w1",
      "type": "D8",
-     "offset": 1800
+     "offset": 1800,
+     "by": "user"
     },
     {
      "id": "d3",
      "wall": "w4",
      "type": "D7",
-     "offset": 300
+     "offset": 300,
+     "by": "user"
     }
    ],
    "rooms": [
@@ -524,7 +562,8 @@
       ]
      ],
      "use": "private",
-     "need_area": 9
+     "need_area": 9,
+     "by": "user"
     },
     {
      "id": "k",
@@ -539,7 +578,8 @@
        6000
       ]
      ],
-     "use": "shared"
+     "use": "shared",
+     "by": "user"
     },
     {
      "id": "wc",
@@ -554,7 +594,8 @@
        7200
       ]
      ],
-     "use": "wet"
+     "use": "wet",
+     "by": "user"
     }
    ],
    "furniture": [],
@@ -602,7 +643,8 @@
        "A"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wD",
@@ -623,7 +665,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w1",
@@ -644,7 +687,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w9",
@@ -665,7 +709,8 @@
        "D"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wB",
@@ -686,7 +731,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wC",
@@ -707,7 +753,8 @@
        "C"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p2s",
@@ -728,7 +775,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p2n",
@@ -749,7 +797,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p3s",
@@ -770,7 +819,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p3n",
@@ -791,7 +841,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p4s",
@@ -812,7 +863,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p4n",
@@ -833,7 +885,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p7s",
@@ -854,7 +907,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p7n",
@@ -875,7 +929,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p8s",
@@ -896,7 +951,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p8n",
@@ -917,7 +973,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p5s",
@@ -938,7 +995,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p6s",
@@ -959,7 +1017,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p5n",
@@ -980,7 +1039,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p6n",
@@ -1001,7 +1061,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w2",
@@ -1026,7 +1087,8 @@
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "openings": [
@@ -1034,73 +1096,85 @@
      "id": "cs0",
      "wall": "wB",
      "type": "D10",
-     "offset": 5700
+     "offset": 5700,
+     "by": "user"
     },
     {
      "id": "cn0",
      "wall": "wC",
      "type": "D10",
-     "offset": 5700
+     "offset": 5700,
+     "by": "user"
     },
     {
      "id": "cs1",
      "wall": "wB",
      "type": "D10",
-     "offset": 12900
+     "offset": 12900,
+     "by": "user"
     },
     {
      "id": "cn1",
      "wall": "wC",
      "type": "D10",
-     "offset": 12900
+     "offset": 12900,
+     "by": "user"
     },
     {
      "id": "cs2",
      "wall": "wB",
      "type": "D10",
-     "offset": 17700
+     "offset": 17700,
+     "by": "user"
     },
     {
      "id": "cn2",
      "wall": "wC",
      "type": "D10",
-     "offset": 17700
+     "offset": 17700,
+     "by": "user"
     },
     {
      "id": "cs3",
      "wall": "wB",
      "type": "D10",
-     "offset": 29700
+     "offset": 29700,
+     "by": "user"
     },
     {
      "id": "cn3",
      "wall": "wC",
      "type": "D10",
-     "offset": 29700
+     "offset": 29700,
+     "by": "user"
     },
     {
      "id": "cs4",
      "wall": "wB",
      "type": "D10",
-     "offset": 36900
+     "offset": 36900,
+     "by": "user"
     },
     {
      "id": "cn4",
      "wall": "wC",
      "type": "D10",
-     "offset": 36900
+     "offset": 36900,
+     "by": "user"
     },
     {
      "id": "cs5",
      "wall": "wB",
      "type": "D10",
-     "offset": 44100
+     "offset": 44100,
+     "by": "user"
     },
     {
      "id": "cn5",
      "wall": "wC",
      "type": "D10",
-     "offset": 44100
+     "offset": 44100,
+     "by": "user"
     },
     {
      "id": "v-thang",
@@ -1113,73 +1187,85 @@
      "id": "vs0",
      "wall": "wA",
      "type": "V18",
-     "offset": 6300
+     "offset": 6300,
+     "by": "user"
     },
     {
      "id": "vn0",
      "wall": "wD",
      "type": "V18",
-     "offset": 6300
+     "offset": 6300,
+     "by": "user"
     },
     {
      "id": "vs1",
      "wall": "wA",
      "type": "V18",
-     "offset": 13500
+     "offset": 13500,
+     "by": "user"
     },
     {
      "id": "vn1",
      "wall": "wD",
      "type": "V18",
-     "offset": 13500
+     "offset": 13500,
+     "by": "user"
     },
     {
      "id": "vs2",
      "wall": "wA",
      "type": "V18",
-     "offset": 19500
+     "offset": 19500,
+     "by": "user"
     },
     {
      "id": "vn2",
      "wall": "wD",
      "type": "V18",
-     "offset": 19500
+     "offset": 19500,
+     "by": "user"
     },
     {
      "id": "vs3",
      "wall": "wA",
      "type": "V18",
-     "offset": 31500
+     "offset": 31500,
+     "by": "user"
     },
     {
      "id": "vn3",
      "wall": "wD",
      "type": "V18",
-     "offset": 31500
+     "offset": 31500,
+     "by": "user"
     },
     {
      "id": "vs4",
      "wall": "wA",
      "type": "V18",
-     "offset": 37500
+     "offset": 37500,
+     "by": "user"
     },
     {
      "id": "vn4",
      "wall": "wD",
      "type": "V18",
-     "offset": 37500
+     "offset": 37500,
+     "by": "user"
     },
     {
      "id": "vs5",
      "wall": "wA",
      "type": "V18",
-     "offset": 44700
+     "offset": 44700,
+     "by": "user"
     },
     {
      "id": "vn5",
      "wall": "wD",
      "type": "V18",
-     "offset": 44700
+     "offset": 44700,
+     "by": "user"
     },
     {
      "id": "d-tt",
@@ -1187,7 +1273,8 @@
      "type": "D10",
      "offset": 9000,
      "hinge": "start",
-     "swing": "right"
+     "swing": "right",
+     "by": "user"
     },
     {
      "id": "d-tc",
@@ -1195,7 +1282,8 @@
      "type": "D10",
      "offset": 19900,
      "hinge": "start",
-     "swing": "left"
+     "swing": "left",
+     "by": "user"
     },
     {
      "id": "d-st",
@@ -1203,7 +1291,8 @@
      "type": "D10",
      "offset": 19900,
      "hinge": "start",
-     "swing": "right"
+     "swing": "right",
+     "by": "user"
     }
    ],
    "stairs": [
@@ -1222,7 +1311,8 @@
      ],
      "dir": "+y",
      "turn": "right",
-     "up_to": "next"
+     "up_to": "next",
+     "by": "user"
     },
     {
      "id": "tt",
@@ -1239,7 +1329,8 @@
      ],
      "dir": "+y",
      "turn": "right",
-     "up_to": "next"
+     "up_to": "next",
+     "by": "user"
     }
    ],
    "shafts": [
@@ -1265,7 +1356,8 @@
        "A",
        2500
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "tm2",
@@ -1289,7 +1381,8 @@
        "A",
        2500
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "rac",
@@ -1313,7 +1406,8 @@
        "A",
        1500
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "kt",
@@ -1337,7 +1431,8 @@
        "A",
        3000
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "rooms": [
@@ -1353,7 +1448,8 @@
        1000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "st",
@@ -1368,7 +1464,8 @@
        5000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "tht",
@@ -1383,7 +1480,8 @@
        4000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "tc-room",
@@ -1398,7 +1496,8 @@
        4000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     }
    ],
    "placements": [
@@ -1411,7 +1510,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "can-2N",
@@ -1423,7 +1523,8 @@
        "D"
       ]
      ],
-     "mirror": "y"
+     "mirror": "y",
+     "by": "user"
     },
     {
      "cluster": "can-2N",
@@ -1434,7 +1535,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "can-2N",
@@ -1446,7 +1548,8 @@
        "D"
       ]
      ],
-     "mirror": "y"
+     "mirror": "y",
+     "by": "user"
     },
     {
      "cluster": "can-1N",
@@ -1457,7 +1560,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "can-1N",
@@ -1469,7 +1573,8 @@
        "D"
       ]
      ],
-     "mirror": "y"
+     "mirror": "y",
+     "by": "user"
     },
     {
      "cluster": "can-1N",
@@ -1480,7 +1585,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "can-1N",
@@ -1492,7 +1598,8 @@
        "D"
       ]
      ],
-     "mirror": "y"
+     "mirror": "y",
+     "by": "user"
     },
     {
      "cluster": "can-2N",
@@ -1503,7 +1610,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "can-2N",
@@ -1515,7 +1623,8 @@
        "D"
       ]
      ],
-     "mirror": "y"
+     "mirror": "y",
+     "by": "user"
     },
     {
      "cluster": "can-2N",
@@ -1526,7 +1635,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "can-2N",
@@ -1538,7 +1648,8 @@
        "D"
       ]
      ],
-     "mirror": "y"
+     "mirror": "y",
+     "by": "user"
     }
    ],
    "kind": "floor"
@@ -1566,7 +1677,8 @@
        "A"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wD",
@@ -1587,7 +1699,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w1",
@@ -1608,7 +1721,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w9",
@@ -1629,7 +1743,8 @@
        "D"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     }
    ],
    "stairs": [
@@ -1648,7 +1763,8 @@
      ],
      "dir": "+y",
      "turn": "right",
-     "up_to": "L1"
+     "up_to": "L1",
+     "by": "user"
     },
     {
      "id": "tt",
@@ -1665,7 +1781,8 @@
      ],
      "dir": "+y",
      "turn": "right",
-     "up_to": "L1"
+     "up_to": "L1",
+     "by": "user"
     }
    ],
    "shafts": [
@@ -1691,7 +1808,8 @@
        "A",
        2500
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "tm2",
@@ -1715,7 +1833,8 @@
        "A",
        2500
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "rac",
@@ -1739,7 +1858,8 @@
        "A",
        1500
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "kt",
@@ -1763,7 +1883,8 @@
        "A",
        3000
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "parking": [
@@ -1833,7 +1954,8 @@
        1000
       ]
      ],
-     "use": "service"
+     "use": "service",
+     "by": "user"
     }
    ]
   },
@@ -1858,7 +1980,8 @@
        "A"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wD",
@@ -1879,7 +2002,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w1",
@@ -1900,7 +2024,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w9",
@@ -1921,7 +2046,8 @@
        "D"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wL",
@@ -1942,7 +2068,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wS",
@@ -1963,7 +2090,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wB1",
@@ -1988,7 +2116,8 @@
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w3",
@@ -2013,7 +2142,8 @@
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w4",
@@ -2038,7 +2168,8 @@
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w5",
@@ -2063,7 +2194,8 @@
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wB2",
@@ -2088,7 +2220,8 @@
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "openings": [
@@ -2114,7 +2247,8 @@
      "type": "D10",
      "offset": 8000,
      "hinge": "start",
-     "swing": "left"
+     "swing": "left",
+     "by": "user"
     },
     {
      "id": "d-sh",
@@ -2122,7 +2256,8 @@
      "type": "D10",
      "offset": 15500,
      "hinge": "start",
-     "swing": "left"
+     "swing": "left",
+     "by": "user"
     },
     {
      "id": "d-tc",
@@ -2130,7 +2265,8 @@
      "type": "D10",
      "offset": 11000,
      "hinge": "start",
-     "swing": "right"
+     "swing": "right",
+     "by": "user"
     },
     {
      "id": "d-tt",
@@ -2138,7 +2274,8 @@
      "type": "D10",
      "offset": 1500,
      "hinge": "start",
-     "swing": "left"
+     "swing": "left",
+     "by": "user"
     },
     {
      "id": "d-ch",
@@ -2146,7 +2283,8 @@
      "type": "D10",
      "offset": 3000,
      "hinge": "start",
-     "swing": "right"
+     "swing": "right",
+     "by": "user"
     },
     {
      "id": "d-ham",
@@ -2154,7 +2292,8 @@
      "type": "D10",
      "offset": 3000,
      "hinge": "start",
-     "swing": "left"
+     "swing": "left",
+     "by": "user"
     },
     {
      "id": "d-giat",
@@ -2162,7 +2301,8 @@
      "type": "D10",
      "offset": 2000,
      "hinge": "start",
-     "swing": "left"
+     "swing": "left",
+     "by": "user"
     },
     {
      "id": "d-kt",
@@ -2170,7 +2310,8 @@
      "type": "D10",
      "offset": 8000,
      "hinge": "start",
-     "swing": "left"
+     "swing": "left",
+     "by": "user"
     }
    ],
    "stairs": [
@@ -2189,7 +2330,8 @@
      ],
      "dir": "+y",
      "turn": "right",
-     "up_to": "L2"
+     "up_to": "L2",
+     "by": "user"
     },
     {
      "id": "tt",
@@ -2206,7 +2348,8 @@
      ],
      "dir": "+y",
      "turn": "right",
-     "up_to": "L2"
+     "up_to": "L2",
+     "by": "user"
     }
    ],
    "shafts": [
@@ -2232,7 +2375,8 @@
        "A",
        2500
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "tm2",
@@ -2256,7 +2400,8 @@
        "A",
        2500
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "rac",
@@ -2280,7 +2425,8 @@
        "A",
        1500
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "kt",
@@ -2304,7 +2450,8 @@
        "A",
        3000
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "rooms": [
@@ -2321,7 +2468,8 @@
        4000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "ql",
@@ -2337,7 +2485,8 @@
       ]
      ],
      "use": "service",
-     "need_area": 70
+     "need_area": 70,
+     "by": "user"
     },
     {
      "id": "sh",
@@ -2353,7 +2502,8 @@
       ]
      ],
      "use": "shared",
-     "need_area": 45
+     "need_area": 45,
+     "by": "user"
     },
     {
      "id": "cht",
@@ -2368,7 +2518,8 @@
        4000
       ]
      ],
-     "use": "shared"
+     "use": "shared",
+     "by": "user"
     },
     {
      "id": "tht",
@@ -2383,7 +2534,8 @@
        4000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "sanh-thang",
@@ -2398,7 +2550,8 @@
        6000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "giat",
@@ -2413,7 +2566,8 @@
        4000
       ]
      ],
-     "use": "service"
+     "use": "service",
+     "by": "user"
     },
     {
      "id": "kt-kho",
@@ -2428,7 +2582,8 @@
        4000
       ]
      ],
-     "use": "service"
+     "use": "service",
+     "by": "user"
     }
    ],
    "outside": [
@@ -2444,7 +2599,8 @@
        "A",
        -3000
       ]
-     ]
+     ],
+     "by": "user"
     }
    ]
   }

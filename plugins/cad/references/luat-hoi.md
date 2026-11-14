@@ -7,7 +7,8 @@ danh mục nháp và giấy tờ cần xin nằm trong [du-lieu-theo-loai.json](
 theo loại công trình. Ô của từng khâu vẽ nằm trong file nghề của khâu đó, theo mục "Ô quyết
 định của khâu vẽ" dưới đây.
 
-Trong file này, KTS là người partner làm việc cùng, và `by: user` là số KTS đưa. "Người
+Trong file này, KTS là người partner làm việc cùng, và `by: user` là số người dùng skill đưa,
+tức KTS ở đây; số chủ nhà chốt là `by: owner`, số bên làm bộ môn chốt là `by: discipline`. "Người
 dùng công trình" là người ở hay dùng công trình. Ở các file khác của skill, "người dùng"
 trơn là người dùng skill, tức KTS hay chủ nhà.
 
@@ -76,6 +77,9 @@ Dòng của bảng luật `assets/luat/vn.json` mang nhãn riêng ở trường 
 thì đổi như sau: `goc` là "văn bản gốc", kèm văn bản, điều khoản và ngày đọc của dòng;
 `thuat_lai` là "nguồn thuật lại"; `cach_hieu` là "AI ước lượng", kèm tên văn bản gốc mà cách
 hiểu dựa vào; `dia_phuong` theo nguồn ghi ở chính dòng đó.
+
+Trên tờ, mức chắc đi theo `by` của bảng số: số `model` hay `default` mang dấu `*` ở tờ lát
+sàn, tờ trần và bảng cửa, để KTS thấy số nào AI chọn khi duyệt.
 
 ## Sáu loại thông tin
 

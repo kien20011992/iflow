@@ -63,12 +63,12 @@ SKIP = 77
 LEVEL = "L1"
 FINISHES = {
     "floor": {"S1": {"what": "Gạch porcelain", "pattern": "tile", "module": [600, 600],
-                     "uses": ["shared", "circulation"]},
-              "S2": {"what": "Gạch nhám chống trượt", "pattern": "tile", "module": [300, 300], "uses": ["wet"]},
-              "S3": {"what": "Đá granite", "pattern": "sand", "uses": []}},
-    "ceiling": {"TR1": {"what": "Thạch cao khung chìm", "pattern": "dots", "uses": ["shared", "circulation"]},
-                "TR2": {"what": "Thạch cao chịu ẩm", "pattern": "dots", "uses": ["wet"]},
-                "TR3": {"what": "Bê tông sơn", "pattern": "none", "uses": []}},
+                     "uses": ["shared", "circulation"], "by": "user"},
+              "S2": {"what": "Gạch nhám chống trượt", "pattern": "tile", "module": [300, 300], "uses": ["wet"], "by": "user"},
+              "S3": {"what": "Đá granite", "pattern": "sand", "uses": [], "by": "user"}},
+    "ceiling": {"TR1": {"what": "Thạch cao khung chìm", "pattern": "dots", "uses": ["shared", "circulation"], "by": "user"},
+                "TR2": {"what": "Thạch cao chịu ẩm", "pattern": "dots", "uses": ["wet"], "by": "user"},
+                "TR3": {"what": "Bê tông sơn", "pattern": "none", "uses": [], "by": "user"}},
     "rooms": [{"level": LEVEL, "room": "r1", "ceiling_height": 3000, "step": {"inset": 600, "rise": 200},
                "cove": 150, "by": "user"},
               {"level": LEVEL, "room": "r2", "floor": "S3", "ceiling": "TR3", "by": "user"}],
@@ -79,6 +79,9 @@ FINISHES = {
 # under the lowest dry ceiling (r1's 3000) = 2700.
 EXPECT = {"r1": ("S1", "TR1", 3000), "r2": ("S3", "TR3", 3100), "r3": ("S1", "TR1", 3100),
           "r4": ("S2", "TR2", 2700)}
+# r1's ceiling is the user's own number; the others come from the defaults, so
+# their labels carry the star for "chosen by the model or taken from a default".
+STAR = {"r1": "", "r2": " *", "r3": " *", "r4": " *"}
 # Each planted defect and a word its error line must hold.
 DEFECTS = [
     ("mã sàn không có trong bảng", lambda f: f["rooms"][1].update(floor="S9"), "S9"),
@@ -100,8 +103,8 @@ def table():
     return d
 
 
-ALL_USES = {"floor": {"S1": {"what": "Gạch", "pattern": "tile", "uses": list(ROOM_USES)}},
-            "ceiling": {"T1": {"what": "Thạch cao", "pattern": "dots", "uses": list(ROOM_USES)}}}
+ALL_USES = {"floor": {"S1": {"what": "Gạch", "pattern": "tile", "uses": list(ROOM_USES), "by": "user"}},
+            "ceiling": {"T1": {"what": "Thạch cao", "pattern": "dots", "uses": list(ROOM_USES), "by": "user"}}}
 
 
 def cai_tao():
@@ -117,6 +120,11 @@ def cai_tao():
     fl["walls"].append({"id": "wX", "from": [["1", 2000], ["A", 1000]], "to": [["1", 2000], ["A", 3000]],
                         "type": "int", "align": "center", "phase": "demolish"})
     return d
+
+
+def chu(L):
+    """Every text the command list writes."""
+    return [json.loads(c.partition(" ")[2]).get("text", "") for c in L.cmds if c.startswith("mtext ")]
 
 
 def say(ok, text):
@@ -151,6 +159,50 @@ def part_one():
     del d["finishes"]["rooms"][0]["step"], d["finishes"]["rooms"][0]["cove"]  # a cove needs its step
     todo, _ = hoan_thien.ve_tran(Lenh(100), d, LEVEL, (0, 0))
     tally(say(any("thắc mắc" in t for t in todo), "cửa cao hơn trần thành câu hỏi"))
+    # Who chose each number (by): only two people's numbers make a question; a model's number moves first.
+    for t in d["types"]["openings"].values():
+        t["by"] = "model"
+    todo, _ = hoan_thien.ve_tran(Lenh(100), d, LEVEL, (0, 0))
+    tally(say(any("kiểm chéo" in t for t in todo) and not any("thắc mắc" in t for t in todo),
+              "cửa do AI chọn cao hơn trần: kiểm chéo, sửa số AI, không hỏi KTS"))
+    for t in d["types"]["openings"].values():
+        del t["by"]  # a number nobody claimed is not a person's number
+    todo, _ = hoan_thien.ve_tran(Lenh(100), d, LEVEL, (0, 0))
+    tally(say(any("kiểm chéo" in t for t in todo) and not any("thắc mắc" in t for t in todo),
+              "cửa không ghi ai chốt cao hơn trần: kiểm chéo, không coi là số KTS đưa"))
+    L = Lenh(100)
+    hoan_thien.ve_tran(L, table(), LEVEL, (0, 0))
+    words = chu(L)
+    tally(say("+3.000" in words and "+3.000 *" not in words and "+3.100 *" in words,
+              "nhãn trần: số KTS đưa không dấu, số lấy mặc định mang dấu *"))
+    tally(say(any(w.startswith("Số có dấu *") for w in words), "bảng chú thích trần giải thích dấu *"))
+    L = Lenh(100)
+    hoan_thien.ve_lat_san(L, table(), LEVEL, (0, 0))
+    words = chu(L)
+    tally(say(any(w.endswith(" *") and w.startswith("-") for w in words) and any(w.startswith("Số có dấu *") for w in words),
+              "cốt hạ khu ướt lấy mặc định mang dấu * trên tờ lát sàn, kèm dòng giải thích"))
+    # Two rows naming one room: each number keeps the by of the row that gave it.
+    d = table()
+    d["finishes"]["rooms"] = [{"level": LEVEL, "rooms": ["r1", "r3"], "ceiling_height": 2900, "by": "model"},
+                              {"level": LEVEL, "room": "r1", "floor": "S3", "by": "user"}]
+    words = []
+    L = Lenh(100)
+    hoan_thien.ve_tran(L, d, LEVEL, (0, 0))
+    words = chu(L)
+    tally(say(words.count("+2.900 *") == 2 and "+2.900" not in words,
+              "hai dòng cùng phòng: cao trần do AI chọn giữ dấu *, dù dòng sau của phòng do KTS ghi"))
+    d = table()
+    d["finishes"]["floor"]["S2"]["uses"] = []  # the WC has no floor code: no starred label, so no note
+    L = Lenh(100)
+    hoan_thien.ve_lat_san(L, d, LEVEL, (0, 0))
+    tally(say(not any(w.startswith("Số có dấu *") for w in chu(L)),
+              "tờ lát sàn không có nhãn mang dấu * thì không có dòng giải thích dấu *"))
+    d = cai_tao()
+    d["defaults"] = {"slab": d["structure"].pop("slab"), "beam": d["structure"].pop("beam")}
+    d["finishes"]["rooms"].append({"level": LEVEL, "room": "r4", "ceiling_height": 2500, "by": "user"})  # the WC measured
+    _, notes = hoan_thien.gan(d, Floor(d, LEVEL))
+    tally(say(not any("chưa đo" in n for n in notes),
+              "sàn, dầm đo được ghi ở defaults: không còn ghi chú \"chưa đo\""))
     # Edges the review of the patches found.
     d = table()
     d["defaults"] = {"tile_sizes": {"value": {"tile": [800, 800]}, "by": "user"}}
@@ -206,8 +258,9 @@ def part_two(cli):
                 inside = [t for t, at in tags if poly and dxf_check.inside(at, poly)]
                 if want not in inside:
                     bad.append(f"{r['name']}: thiếu mã {want}")
-                if fam == "ceiling" and f"+{height / 1000:.3f}" not in inside:
-                    bad.append(f"{r['name']}: thiếu cao độ trần +{height / 1000:.3f}")
+                label = f"+{height / 1000:.3f}{STAR[r['id']]}"
+                if fam == "ceiling" and label not in inside:
+                    bad.append(f"{r['name']}: thiếu cao độ trần {label!r} (có: {inside})")
             ok = say(not bad, f"tờ {sheet}: mỗi phòng mang đúng mã của bảng" + (f": {bad}" if bad else ""))
             hatches = len(msp.query('HATCH[layer=="A-PATT"]'))
             want_h = sum(fin[EXPECT[r["id"]][fam == "ceiling"]]["pattern"] != "none" for r in f.rooms)

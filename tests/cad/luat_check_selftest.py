@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 import params_check  # noqa: E402
 from luat_check import Law, check, hotel_one_exit, lifts_needed, rules_errors, travel_limits  # noqa: E402
-from plan_check_selftest import P, R, build, outlines, table  # noqa: E402
+from plan_check_selftest import P, R, build, outlines, table, with_by  # noqa: E402
 
 RULES = json.loads((ROOT / "plugins/cad/assets/luat/vn.json").read_text(encoding="utf-8"))
 INPUTS = {"fire_resistance": "II", "s_class": "S0", "fire_height_mm": 7000, "people_per_floor": 20,
@@ -43,11 +43,11 @@ def flat_table():
         {"id": "oto", "vehicle": "car", "count": 1, "from": P("1", -2000, "A", -3000), "to": P("1", 1000, "A", -200)},
         {"id": "xm", "vehicle": "motorbike", "count": 4, "from": P("2", 0, "A", -3000), "to": P("3", 0, "A", -200)}]
     d["law_inputs"] = {k: {"value": v, "by": "model"} for k, v in INPUTS.items()}
-    return d
+    return with_by(d)
 
 
 def run(d, o, tmp, name, rules=RULES):
-    rep = params_check.check(d)
+    rep = params_check.check(with_by(d))  # a planted object is hand-written too
     assert not rep.errors, f"{name}: the test table is not valid: {rep.errors}"
     path = str(pathlib.Path(tmp) / f"{name}.dxf")
     build(d, o, path)

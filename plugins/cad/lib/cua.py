@@ -75,7 +75,7 @@ def _bang(L, d, x0, y_top):
     """The schedule table: one row per code, a column per floor, totals."""
     counts, types = dem(d), d["types"]["openings"]
     levels = next(iter(counts.values()), {})
-    todo, rows = [], []
+    todo, rows, marked = [], [], False
     for c, per in counts.items():
         t = types[c]
         leaf = t["kind"] in ("door", "window")  # a shutter rolls, an opening has nothing to make
@@ -84,7 +84,10 @@ def _bang(L, d, x0, y_top):
             todo.append(f"mặc định: {c} {leaves} cánh, như mặt bằng")
         if leaf and "what" not in t and d["project"].get("depth") == "construction":
             todo.append(f"chưa chọn: vật liệu, kiểu mở của {c}")
-        rows.append([c, KIND[t["kind"]], f"{t['width']}×{t.get('height', '—')}", str(t.get("sill", "—")),
+        star = "" if du_lieu.nguoi_dua(t.get("by")) else "*"  # no space: the table wraps at spaces
+        marked = marked or bool(star)
+        rows.append([c, KIND[t["kind"]], f"{t['width']}×{t.get('height', '—')}{star}",
+                     f"{t['sill']}{star}" if "sill" in t else "—",
                      str(leaves), *map(str, per.values()), str(sum(per.values())),
                      t.get("what", "chưa chọn" if leaf else "—")])
     rows.append(["TỔNG", "—", "—", "—", "—", *(str(sum(p[lv] for p in counts.values())) for lv in levels),
@@ -94,7 +97,8 @@ def _bang(L, d, x0, y_top):
     used = {}
     box_ = bang(L, x0, y_top, "BẢNG THỐNG KÊ CỬA", cols, rows,
                 ["Kích thước lỗ mở thô (mm). Bệ: cao bệ cửa sổ tính từ mặt sàn. Số lượng đếm theo tầng và mã loại.",
-                 f"Phụ kiện: {du_lieu.lay(d, 'hardware_note', used)}."])
+                 f"Phụ kiện: {du_lieu.lay(d, 'hardware_note', used)}."]
+                + (["Số có dấu *: AI chọn hay lấy mặc định, chưa có nguồn; KTS xem khi duyệt."] if marked else []))
     return todo + du_lieu.dong(used), box_
 
 

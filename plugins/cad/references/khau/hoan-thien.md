@@ -22,10 +22,12 @@ Một phần `finishes` ở gốc bảng số, ba mục:
 "finishes": {
   "floor":   {"S1": {"what": "Gạch men", "pattern": "tile", "module": [600, 600],
                      "uses": ["shared", "circulation"], "by": "user"},
-              "S2": {"what": "Sàn gỗ công nghiệp", "pattern": "plank", "uses": ["private"]}},
-  "ceiling": {"T1": {"what": "Thạch cao khung chìm", "pattern": "dots", "uses": ["private", "shared"]}},
-  "rooms": [{"level": "L2", "rooms": ["r1", "r4"], "ceiling_height": 2900},
-            {"level": "L2", "room": "r2", "floor": "S3", "step": {"inset": 600, "rise": 250}, "cove": 150}]
+              "S2": {"what": "Sàn gỗ công nghiệp", "pattern": "plank", "uses": ["private"], "by": "model"}},
+  "ceiling": {"T1": {"what": "Thạch cao khung chìm", "pattern": "dots", "uses": ["private", "shared"],
+                     "by": "user"}},
+  "rooms": [{"level": "L2", "rooms": ["r1", "r4"], "ceiling_height": 2900, "by": "user"},
+            {"level": "L2", "room": "r2", "floor": "S3", "step": {"inset": 600, "rise": 250}, "cove": 150,
+             "by": "model"}]
 }
 ```
 
@@ -40,7 +42,10 @@ Một phần `finishes` ở gốc bảng số, ba mục:
   tính từ mặt sàn tầng, mm), `step` (giật cấp: lùi `inset` vào từ mép phòng,
   phần giữa cao thêm `rise`), `cove` (khe đèn hắt rộng bao nhiêu, nằm ngoài
   mép giật cấp), `drop` (hạ cốt so với sàn tầng, mm), `drain` ([x, y] mm của phễu đo được, cùng hệ toạ
-  độ với `at` của phòng).
+  độ với `at` của phòng), `by`.
+- Mỗi mã và mỗi dòng `rooms` phải có `by`. Cao trần hay cốt hạ không do người
+  đưa (`user`, `owner`, `discipline`), kể cả khi lấy mặc định, mang dấu `*`
+  trên nhãn, và bảng chú thích có một dòng giải thích dấu đó.
 
 Phòng không có dòng riêng và không mã nào phủ công năng của nó thì để trống:
 tờ báo "chưa có mã", không mượn mã khác.
@@ -60,7 +65,7 @@ rồi khoá dữ liệu ghi ở cột thứ ba.
 | Điểm khởi chia, hướng lát | Văn phòng | Hàm vẽ luôn chia từ tâm phòng, ván và viên chữ nhật theo chiều dài phòng, là một cách trong `tile_layout`; chưa đọc cách khác. Văn phòng chia khác thì ghi chú trên tờ | Không hỏi |
 | Hạ cốt khu ướt, ban công, sân | Suy | `drop` của dòng `rooms`; trống thì `wet_floor_drop` cho phòng `wet` và `outdoor`. Cải tạo, mọi loại công trình: dữ liệu ghi 0, vì sàn có sẵn không hạ được | Không hỏi |
 | Dốc và phễu thu | Có sẵn, Văn phòng, Suy | Mọi phòng `wet` và `outdoor` có phễu, kể cả khi sàn không hạ. Phễu ở `drain` của dòng `rooms` khi đã đo; không thì ở góc xa cửa nhất, cách góc `drain_inset`, và khi cải tạo thì danh sách trả về xin số đo nếu phễu có sẵn. Nhãn dốc theo `floor_slope`. Vị trí cuối do bên làm cấp thoát nước | Không hỏi |
-| Cao độ trần phẳng | Có sẵn, Suy | `ceiling_height` của dòng `rooms`; trống thì cao tầng trừ sàn, trừ dầm (`structure`, thiếu thì như mặt cắt), trừ `ceiling_service_gap`, làm tròn xuống theo `ceiling_round_down`. Cải tạo: sàn và dầm phải là số đo (`structure` với `by: user`), hay mỗi phòng có `ceiling_height` đo được; thiếu thì khâu dừng và xin số đo | Không hỏi |
+| Cao độ trần phẳng | Có sẵn, Suy | `ceiling_height` của dòng `rooms`; trống thì cao tầng trừ sàn, trừ dầm (`structure`, thiếu thì như mặt cắt), trừ `ceiling_service_gap`, làm tròn xuống theo `ceiling_round_down`. Cải tạo: sàn và dầm phải là số đo (`structure` hay `defaults` với `by` của người đo), hay mỗi phòng có `ceiling_height` đo được; thiếu thì khâu dừng và xin số đo | Không hỏi |
 | Trần khu ướt | Suy | Thấp hơn trần khô thấp nhất của tầng theo `wet_ceiling_drop`. Cải tạo: đây là số đo (`kind` của ô `renovation`); khu ướt thiếu `ceiling_height` thì tờ trần dừng và xin số đo, tờ lát sàn vẫn vẽ | Không hỏi |
 | Giật cấp, khe đèn hắt | Quyết | Không tự thêm. Đề nghị theo `ceiling_feature` của loại, chỉ khi cao trần còn dư đủ một bậc; ghi thành `step`, `cove` của dòng `rooms` | Khi vẽ tờ trần |
 | Khe rèm | Suy | `curtain_slot`. Dọc mọi cửa sổ của phòng `private` và `shared` | Không hỏi |

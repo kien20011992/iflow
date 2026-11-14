@@ -81,11 +81,17 @@ def main():
     used, d = {}, {**du_an("hotel", "new"), "defaults": {"curtain_slot": {"value": 150, "by": "user"}}}
     check(du_lieu.lay(d, "curtain_slot", used) == 150 and "bảng số của dự án" in used["curtain_slot"][2],
           "số của chính dự án trong bảng số thắng mọi lớp của dữ liệu")
+    import params_check  # the checker's own copy of the rule
+    vals = ["user", "owner", "discipline", "discipline:kết cấu", "model", "default", None, "kts", 3]
+    people = [v for v in vals if du_lieu.nguoi_dua(v)]
+    check(all(du_lieu.nguoi_dua(v) == params_check.is_person(v) for v in vals)
+          and people == ["user", "owner", "discipline"],
+          f"thư viện và trình kiểm cùng một luật người đưa: {people}")
     try:
         du_lieu.lay({**du_an("hotel", "renovation"), "defaults": {"slab": {"value": 100, "by": "model"}}}, "slab")
         check(False, "cải tạo: số AI ghi ở defaults không thay được số đo")
     except ValueError as e:
-        check("by: user" in str(e), "cải tạo: số AI ghi ở defaults không thay được số đo")
+        check("by của người" in str(e), "cải tạo: số AI ghi ở defaults không thay được số đo")
     used = {}
     check(du_lieu.lay(du_an("house", "renovation"), "wet_floor_drop", used) == 0
           and "mọi công trình cải tạo" in used["wet_floor_drop"][2],

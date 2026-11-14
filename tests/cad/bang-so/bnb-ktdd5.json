@@ -87,86 +87,103 @@
    "name": "L1",
    "elevation": 0,
    "height": 4500,
-   "kind": "ground"
+   "kind": "ground",
+   "by": "user"
   },
   {
    "name": "L2",
    "elevation": 4500,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L3",
    "elevation": 7800,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L4",
    "elevation": 11100,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L5",
    "elevation": 14400,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L6",
    "elevation": 17700,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L7",
    "elevation": 21000,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "Mai",
    "elevation": 24300,
    "height": 0,
-   "kind": "roof"
+   "kind": "roof",
+   "by": "user"
   }
  ],
  "types": {
   "walls": {
    "ext": {
-    "thickness": 220
+    "thickness": 220,
+    "by": "user"
    },
    "corr": {
-    "thickness": 200
+    "thickness": 200,
+    "by": "user"
    },
    "party": {
-    "thickness": 150
+    "thickness": 150,
+    "by": "user"
    },
    "int": {
-    "thickness": 100
+    "thickness": 100,
+    "by": "user"
    }
   },
   "openings": {
    "D7": {
     "kind": "door",
-    "width": 700
+    "width": 700,
+    "by": "user"
    },
    "D8": {
     "kind": "door",
-    "width": 800
+    "width": 800,
+    "by": "user"
    },
    "D9": {
     "kind": "door",
-    "width": 900
+    "width": 900,
+    "by": "user"
    },
    "DS": {
     "kind": "door",
-    "width": 3000
+    "width": 3000,
+    "by": "user"
    },
    "V15": {
     "kind": "window",
-    "width": 1500
+    "width": 1500,
+    "by": "user"
    }
   },
   "stairs": {
@@ -174,7 +191,8 @@
     "kind": "u_turn",
     "flight_width": 1200,
     "tread": 280,
-    "gap": 200
+    "gap": 200,
+    "by": "user"
    }
   }
  },
@@ -213,7 +231,8 @@
        3900
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w2",
@@ -237,7 +256,8 @@
        "h"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "openings": [
@@ -265,7 +285,8 @@
        2000
       ]
      ],
-     "use": "private"
+     "use": "private",
+     "by": "user"
     },
     {
      "id": "wc",
@@ -280,7 +301,8 @@
        5000
       ]
      ],
-     "use": "wet"
+     "use": "wet",
+     "by": "user"
     }
    ],
    "furniture": [
@@ -296,7 +318,8 @@
        "m",
        1800
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "note": "y=0 là mặt ngoài; tường bao phòng nằm ở tầng điển hình",
@@ -336,7 +359,8 @@
        3400
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w2",
@@ -360,7 +384,8 @@
        3400
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w3",
@@ -384,7 +409,8 @@
        4200
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w4",
@@ -408,7 +434,8 @@
        "h"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "openings": [
@@ -416,19 +443,22 @@
      "id": "d1",
      "wall": "w1",
      "type": "D8",
-     "offset": 2600
+     "offset": 2600,
+     "by": "user"
     },
     {
      "id": "d2",
      "wall": "w1",
      "type": "D8",
-     "offset": 4600
+     "offset": 4600,
+     "by": "user"
     },
     {
      "id": "d3",
      "wall": "w4",
      "type": "D7",
-     "offset": 400
+     "offset": 400,
+     "by": "user"
     }
    ],
    "rooms": [
@@ -445,7 +475,8 @@
        1700
       ]
      ],
-     "use": "private"
+     "use": "private",
+     "by": "user"
     },
     {
      "id": "n2",
@@ -460,7 +491,8 @@
        1700
       ]
      ],
-     "use": "private"
+     "use": "private",
+     "by": "user"
     },
     {
      "id": "sh",
@@ -475,7 +507,8 @@
        5000
       ]
      ],
-     "use": "shared"
+     "use": "shared",
+     "by": "user"
     },
     {
      "id": "wc",
@@ -490,7 +523,8 @@
        5300
       ]
      ],
-     "use": "wet"
+     "use": "wet",
+     "by": "user"
     }
    ],
    "note": "phòng gia đình hai ngủ dùng chung một WC; y=0 là mặt ngoài",
@@ -537,7 +571,8 @@
        "A"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wD",
@@ -558,7 +593,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w1",
@@ -579,7 +615,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w9",
@@ -600,7 +637,8 @@
        "D"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wB",
@@ -621,7 +659,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wC",
@@ -642,7 +681,8 @@
        "C"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "w8",
@@ -663,7 +703,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p2s",
@@ -684,7 +725,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p3s",
@@ -705,7 +747,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p4s",
@@ -726,7 +769,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p5s",
@@ -747,7 +791,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p6s",
@@ -768,7 +813,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p7s",
@@ -789,7 +835,8 @@
        "B"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p3n",
@@ -810,7 +857,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p5n",
@@ -831,7 +879,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "p6n",
@@ -852,7 +901,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "openings": [
@@ -860,134 +910,156 @@
      "id": "cs0",
      "wall": "wB",
      "type": "D9",
-     "offset": 2400
+     "offset": 2400,
+     "by": "user"
     },
     {
      "id": "vs0",
      "wall": "wA",
      "type": "V15",
-     "offset": 1250
+     "offset": 1250,
+     "by": "user"
     },
     {
      "id": "cs1",
      "wall": "wB",
      "type": "D9",
-     "offset": 6400
+     "offset": 6400,
+     "by": "user"
     },
     {
      "id": "vs1",
      "wall": "wA",
      "type": "V15",
-     "offset": 5250
+     "offset": 5250,
+     "by": "user"
     },
     {
      "id": "cs2",
      "wall": "wB",
      "type": "D9",
-     "offset": 10400
+     "offset": 10400,
+     "by": "user"
     },
     {
      "id": "vs2",
      "wall": "wA",
      "type": "V15",
-     "offset": 9250
+     "offset": 9250,
+     "by": "user"
     },
     {
      "id": "cs3",
      "wall": "wB",
      "type": "D9",
-     "offset": 14400
+     "offset": 14400,
+     "by": "user"
     },
     {
      "id": "vs3",
      "wall": "wA",
      "type": "V15",
-     "offset": 13250
+     "offset": 13250,
+     "by": "user"
     },
     {
      "id": "cs4",
      "wall": "wB",
      "type": "D9",
-     "offset": 24400
+     "offset": 24400,
+     "by": "user"
     },
     {
      "id": "vs4",
      "wall": "wA",
      "type": "V15",
-     "offset": 23250
+     "offset": 23250,
+     "by": "user"
     },
     {
      "id": "cs5",
      "wall": "wB",
      "type": "D9",
-     "offset": 28400
+     "offset": 28400,
+     "by": "user"
     },
     {
      "id": "vs5",
      "wall": "wA",
      "type": "V15",
-     "offset": 27250
+     "offset": 27250,
+     "by": "user"
     },
     {
      "id": "cn0",
      "wall": "wC",
      "type": "D9",
-     "offset": 5000
+     "offset": 5000,
+     "by": "user"
     },
     {
      "id": "vn0a",
      "wall": "wD",
      "type": "V15",
-     "offset": 1250
+     "offset": 1250,
+     "by": "user"
     },
     {
      "id": "vn0b",
      "wall": "wD",
      "type": "V15",
-     "offset": 5250
+     "offset": 5250,
+     "by": "user"
     },
     {
      "id": "cn1",
      "wall": "wC",
      "type": "D9",
-     "offset": 13000
+     "offset": 13000,
+     "by": "user"
     },
     {
      "id": "vn1a",
      "wall": "wD",
      "type": "V15",
-     "offset": 9250
+     "offset": 9250,
+     "by": "user"
     },
     {
      "id": "vn1b",
      "wall": "wD",
      "type": "V15",
-     "offset": 13250
+     "offset": 13250,
+     "by": "user"
     },
     {
      "id": "cn2",
      "wall": "wC",
      "type": "D9",
-     "offset": 27000
+     "offset": 27000,
+     "by": "user"
     },
     {
      "id": "vn2a",
      "wall": "wD",
      "type": "V15",
-     "offset": 23250
+     "offset": 23250,
+     "by": "user"
     },
     {
      "id": "vn2b",
      "wall": "wD",
      "type": "V15",
-     "offset": 27250
+     "offset": 27250,
+     "by": "user"
     },
     {
      "id": "cth",
      "wall": "w8",
      "type": "D9",
      "offset": 6800,
-     "note": "cửa từ hành lang vào thang thoát hiểm"
+     "note": "cửa từ hành lang vào thang thoát hiểm",
+     "by": "user"
     }
    ],
    "placements": [
@@ -1000,7 +1072,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "phong-don",
@@ -1011,7 +1084,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "phong-don",
@@ -1022,7 +1096,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "phong-don",
@@ -1033,7 +1108,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "phong-don",
@@ -1044,7 +1120,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "phong-don",
@@ -1055,7 +1132,8 @@
       [
        "A"
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "cluster": "phong-gia-dinh",
@@ -1067,7 +1145,8 @@
        "D"
       ]
      ],
-     "mirror": "y"
+     "mirror": "y",
+     "by": "user"
     },
     {
      "cluster": "phong-gia-dinh",
@@ -1079,7 +1158,8 @@
        "D"
       ]
      ],
-     "mirror": "y"
+     "mirror": "y",
+     "by": "user"
     },
     {
      "cluster": "phong-gia-dinh",
@@ -1091,7 +1171,8 @@
        "D"
       ]
      ],
-     "mirror": "y"
+     "mirror": "y",
+     "by": "user"
     }
    ],
    "shafts": [
@@ -1117,7 +1198,8 @@
        "C",
        2300
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "tm2",
@@ -1141,7 +1223,8 @@
        "C",
        2300
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "kt",
@@ -1165,7 +1248,8 @@
        "C",
        2300
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "stairs": [
@@ -1184,7 +1268,8 @@
      ],
      "dir": "+x",
      "turn": "left",
-     "up_to": "next"
+     "up_to": "next",
+     "by": "user"
     },
     {
      "id": "tt",
@@ -1201,7 +1286,8 @@
      ],
      "dir": "+y",
      "turn": "right",
-     "up_to": "next"
+     "up_to": "next",
+     "by": "user"
     }
    ],
    "rooms": [
@@ -1217,7 +1303,8 @@
        1000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "tht",
@@ -1231,7 +1318,8 @@
        "B"
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     }
    ],
    "kind": "floor"
@@ -1259,7 +1347,8 @@
        "A"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wD",
@@ -1280,7 +1369,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w1",
@@ -1301,7 +1391,8 @@
        "D"
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w9",
@@ -1322,7 +1413,8 @@
        "D"
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "w8",
@@ -1343,7 +1435,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wR",
@@ -1364,7 +1457,8 @@
        "D"
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "openings": [
@@ -1380,7 +1474,8 @@
      "id": "cth",
      "wall": "w8",
      "type": "D9",
-     "offset": 6800
+     "offset": 6800,
+     "by": "user"
     }
    ],
    "shafts": [
@@ -1406,7 +1501,8 @@
        "C",
        2300
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "tm2",
@@ -1430,7 +1526,8 @@
        "C",
        2300
       ]
-     ]
+     ],
+     "by": "user"
     },
     {
      "id": "kt",
@@ -1454,7 +1551,8 @@
        "C",
        2300
       ]
-     ]
+     ],
+     "by": "user"
     }
    ],
    "stairs": [
@@ -1473,7 +1571,8 @@
      ],
      "dir": "+x",
      "turn": "left",
-     "up_to": "L2"
+     "up_to": "L2",
+     "by": "user"
     },
     {
      "id": "tt",
@@ -1490,7 +1589,8 @@
      ],
      "dir": "+y",
      "turn": "right",
-     "up_to": "L2"
+     "up_to": "L2",
+     "by": "user"
     }
    ],
    "rooms": [
@@ -1506,7 +1606,8 @@
        2000
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "an",
@@ -1520,7 +1621,8 @@
        1000
       ]
      ],
-     "use": "shared"
+     "use": "shared",
+     "by": "user"
     },
     {
      "id": "tht",
@@ -1534,7 +1636,8 @@
        "B"
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     }
    ],
    "parking": [
@@ -1600,7 +1703,8 @@
        "D",
        5000
       ]
-     ]
+     ],
+     "by": "user"
     }
    ]
   }

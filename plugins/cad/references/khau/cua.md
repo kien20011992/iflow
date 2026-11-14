@@ -17,7 +17,8 @@ Không con số, mã hay tên phòng nào nằm trong hàm vẽ. Kích thước,
 lượng đọc từ bảng số. Số cánh bảng để trống thì đọc từ mặt bằng, nơi thư viện
 vẽ một cánh (`CANH_MAT_BANG`). Ghi chú phụ kiện lấy từ dữ liệu theo loại công
 trình qua `lib/du_lieu.py`. Cả hai hiện trong danh sách trả về với chữ "mặc
-định:".
+định:". Cỡ và cao bệ của một mã không do người đưa (`by` là `model` hay `default`)
+mang dấu `*` trong bảng thống kê, kèm một dòng giải thích dưới bảng.
 
 ## Bảng số cần gì
 

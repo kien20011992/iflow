@@ -23,6 +23,20 @@ def loai(d):
                  if t["phieu"] == {"type": p.get("type"), "work": p.get("work")}), None)
 
 
+def nguoi_dua(by):
+    """True when `by` names a person: the skill's user, the owner, or a discipline
+    (whose name is in the object's own `discipline` field). A number the model chose
+    or took from data is not, and neither is a missing `by`.
+    scripts/params_check.is_person is the checker's copy."""
+    return by in ("user", "owner", "discipline")
+
+
+def ket_cau_do(d):
+    """Slab and beam both given by a person, in `structure` or the table's own `defaults`."""
+    s = {**d.get("defaults", {}), **d.get("structure", {})}
+    return all(isinstance(s.get(k), dict) and nguoi_dua(s[k].get("by")) for k in ("slab", "beam"))
+
+
 def lay(d, key, used=None):
     """The value of data key `key` for this project: the table's own `defaults`
     first, then the data. When `used` is a dict, it records {key: (what,
@@ -32,11 +46,11 @@ def lay(d, key, used=None):
     w = row.get(work, {})
     kind = w.get("kind", row["kind"])
     own = d.get("defaults", {}).get(key)
-    if own is not None and kind in ("measure", "decision") and own.get("by") != "user":
-        raise ValueError(f"{key} ({row['what']}): là {kind} nên ghi by: user (KTS đưa hay đo được), "
+    if own is not None and kind in ("measure", "decision") and not nguoi_dua(own.get("by")):
+        raise ValueError(f"{key} ({row['what']}): là {kind} nên ghi by của người đưa hay đo (user, owner, discipline), "
                          f"không ghi số của AI ở defaults")
     if own is not None:
-        value, src = own["value"], f"bảng số của dự án, by: {own.get('by', 'user')}"
+        value, src = own["value"], f"bảng số của dự án, by: {own.get('by')}"
     elif k and row.get(k, {}).get("value") is not None:
         value, src = row[k]["value"], f"{DATA['types'][k]['name'].lower()}, {row[k]['certainty']}"
     elif w.get("value") is not None:
@@ -65,4 +79,4 @@ def dong(used):
     return [f"mặc định: {what} = {chu(value)} ({src})" for what, value, src in used.values()]
 
 
-__all__ = ["DATA", "loai", "lay", "chu", "dong"]
+__all__ = ["DATA", "loai", "nguoi_dua", "ket_cau_do", "lay", "chu", "dong"]

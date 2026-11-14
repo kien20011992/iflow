@@ -22,10 +22,15 @@ plugin: nhà phố ba tầng, chung cư chín tầng, khách sạn B&B.
   cột, tỷ lệ phải lớn hơn 0. Chỉ ba khoá được có số lẻ:
   `need_area` (m²), `value` (chỉ tiêu khu đất) và `north_deg` (độ).
 - Số suy ra bằng phép chia, như chiều cao một bậc thang, không ghi vào bảng.
-- Mỗi đối tượng được mang `by` để nói số do ai đưa: `user`, `model` (AI
-  chọn) hoặc `default` (lấy mặc định). Không có `by` nghĩa là người dùng
-  đưa. Mục đang chờ người dùng chọn mang `"pending": true`. `note` là ghi
-  chú tự do.
+- Mỗi đối tượng mang số phải có `by`, nói ai chốt số đó: `user` (người dùng
+  skill, KTS hay chủ nhà đang làm việc với skill), `owner` (chủ nhà, khi người
+  dùng skill là KTS), `discipline` (bên làm một bộ môn; tên bên ghi ở trường
+  `discipline` của chính đối tượng, ví dụ `"by": "discipline", "discipline":
+  "kết cấu"`), `model` (AI chọn) hoặc `default` (lấy mặc định của dữ liệu).
+  Thiếu `by` là lỗi, `params_check.py` nêu đúng đường dẫn. Ba loại đầu là người
+  đưa; hai loại sau mang dấu `*` trên tờ lát sàn, tờ trần và bảng cửa. `grid` và
+  `drawings` không mang `by`. Mục đang chờ người dùng chọn mang
+  `"pending": true`. `note` là ghi chú tự do.
 - Một khoá không được viết hai lần trong cùng một bảng: JSON chỉ giữ lần
   sau, nên script báo lỗi thay vì im lặng bỏ lần trước.
 - Tên khoá viết tiếng Anh. Tên phòng và ghi chú viết bằng ngôn ngữ của
@@ -73,7 +78,7 @@ Ranh đất là ngoại lệ: nó không nằm trên lưới, nên viết bằng
 ```json
 "site": {
   "outline": [[0, -3000], [5000, -3000], [5000, 17000], [0, 17000]],
-  "setbacks": [{"edge": 0, "mm": 3000}, {"edge": 2, "mm": 2000}],
+  "setbacks": [{"edge": 0, "mm": 3000, "by": "user"}, {"edge": 2, "mm": 2000, "by": "user"}],
   "front_edge": 0, "north_deg": 0, "ground_elevation": -300,
   "limits": [{"name": "density_max_pct", "value": 60, "by": "user"}]
 }
@@ -88,8 +93,8 @@ một file DXF thì thay `outline` bằng `"from_dxf": "<đường dẫn>"`.
 
 ```json
 "levels": [
-  {"name": "L1", "elevation": 0, "height": 3600, "kind": "ground"},
-  {"name": "L2", "elevation": 3600, "height": 3300, "kind": "typical"}
+  {"name": "L1", "elevation": 0, "height": 3600, "kind": "ground", "by": "user"},
+  {"name": "L2", "elevation": 3600, "height": 3300, "kind": "typical", "by": "user"}
 ]
 ```
 
@@ -101,11 +106,11 @@ dưới. Script báo lỗi khi hai số lệch nhau.
 
 ```json
 "types": {
-  "walls": {"ext": {"thickness": 200}, "virtual": {"thickness": 0}},
-  "openings": {"P1": {"kind": "door", "width": 800, "height": 2200},
-               "V1": {"kind": "window", "width": 1200, "height": 1400, "sill": 900}},
-  "stairs": {"T1": {"kind": "u_turn", "flight_width": 900, "tread": 260, "gap": 100}},
-  "columns": {"C1": {"size": [200, 300]}}
+  "walls": {"ext": {"thickness": 200, "by": "user"}, "virtual": {"thickness": 0, "by": "user"}},
+  "openings": {"P1": {"kind": "door", "width": 800, "height": 2200, "by": "user"},
+               "V1": {"kind": "window", "width": 1200, "height": 1400, "sill": 900, "by": "model"}},
+  "stairs": {"T1": {"kind": "u_turn", "flight_width": 900, "tread": 260, "gap": 100, "by": "model"}},
+  "columns": {"C1": {"size": [200, 300], "by": "discipline", "discipline": "kết cấu"}}
 }
 ```
 
@@ -218,8 +223,9 @@ Các khoá: `slab` bề dày sàn, `beam` [rộng, cao] của dầm, `parapet` c
 chắn mái, `footing_depth` và `footing_width` của móng, `stair_waist` bề dày
 bản thang, `rail_height` cao tay vịn thang. Mọi số là ước để vẽ; bên làm kết cấu tính.
 Thiếu khoá nào thì thư viện lấy ô cùng tên của file dữ liệu theo loại công trình và ghi
-vào danh sách giao. Khi cải tạo, `slab` và `beam` là số đo, ghi `by: user`; ghi khác thì
-`params_check.py` báo lỗi, thiếu thì khâu dừng và xin.
+vào danh sách giao. Khi cải tạo, `slab` và `beam` là số đo, ghi `by` của người đo (`user`,
+`owner` hay `discipline`); ghi khác thì `params_check.py` báo lỗi, thiếu thì khâu dừng và
+xin.
 
 ### Tường theo giai đoạn
 

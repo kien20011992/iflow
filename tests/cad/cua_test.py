@@ -36,6 +36,7 @@ sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True
 import ezdxf  # noqa: E402
 import cua  # noqa: E402
+import du_lieu  # noqa: E402
 import dxf_check  # noqa: E402
 from chay import find_cli, run  # noqa: E402
 from lenh import Lenh  # noqa: E402
@@ -93,6 +94,17 @@ def part_one():
         total = sum(sum(p.values()) for p in want.values())
         oks.append(say(got == want, f"{name}: đếm theo mã và tầng khớp số tính tay, tổng {total}"
                        + ("" if got == want else f": {got}")))
+    # Who chose a size (by): a code the model sized carries a star in the schedule, with its footnote.
+    d = table("pho-da-nang")
+    d["types"]["openings"]["P1"]["by"] = "model"
+    L = Lenh(100)
+    cua.ve_bang_cua(L, d, (0, 0))
+    words = [json.loads(c.partition(" ")[2]).get("text", "") for c in L.cmds if c.startswith("mtext ")]
+    want = {c: f"{t['width']}×{t.get('height', '—')}" + ("" if du_lieu.nguoi_dua(t["by"]) else "*")
+            for c, t in d["types"]["openings"].items()}  # the sample's own model-chosen windows carry it too
+    oks.append(say(want["P1"].endswith("*") and all(w in words for w in want.values())
+                   and any(w.startswith("Số có dấu *") for w in words),
+                   f"bảng cửa: cỡ không do người đưa mang dấu *, cỡ người đưa không dấu, có dòng giải thích: {sorted(want.values())}"))
     return sum(oks), len(oks) - sum(oks)
 
 

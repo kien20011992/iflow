@@ -158,51 +158,60 @@ cat > "$d/params.json" <<'JSON'
    "name": "L1",
    "elevation": 0,
    "height": 3300,
-   "kind": "ground"
+   "kind": "ground",
+   "by": "user"
   },
   {
    "name": "L2",
    "elevation": 3300,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "L3",
    "elevation": 6600,
    "height": 3300,
-   "kind": "typical"
+   "kind": "typical",
+   "by": "user"
   },
   {
    "name": "Mái",
    "elevation": 9900,
    "height": 0,
-   "kind": "roof"
+   "kind": "roof",
+   "by": "user"
   }
  ],
  "types": {
   "walls": {
    "ext": {
-    "thickness": 220
+    "thickness": 220,
+    "by": "user"
    },
    "int": {
-    "thickness": 110
+    "thickness": 110,
+    "by": "user"
    }
   },
   "openings": {
    "D9": {
     "kind": "door",
     "width": 900,
-    "height": 2200
+    "height": 2200,
+    "by": "user"
    },
    "D8": {
     "kind": "door",
     "width": 800,
-    "height": 2200
+    "height": 2200,
+    "by": "user"
    },
    "S": {
     "kind": "shutter",
     "width": 3000,
-    "height": 2800
+    "height": 2800,
+    "by": "user"
    }
   }
  },
@@ -232,7 +241,8 @@ cat > "$d/params.json" <<'JSON'
        0
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wE",
@@ -257,7 +267,8 @@ cat > "$d/params.json" <<'JSON'
        0
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w1",
@@ -282,7 +293,8 @@ cat > "$d/params.json" <<'JSON'
        0
       ]
      ],
-     "align": "right"
+     "align": "right",
+     "by": "user"
     },
     {
      "id": "w2",
@@ -307,7 +319,8 @@ cat > "$d/params.json" <<'JSON'
        0
       ]
      ],
-     "align": "left"
+     "align": "left",
+     "by": "user"
     },
     {
      "id": "wB",
@@ -332,7 +345,8 @@ cat > "$d/params.json" <<'JSON'
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wC",
@@ -357,7 +371,8 @@ cat > "$d/params.json" <<'JSON'
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     },
     {
      "id": "wD",
@@ -382,7 +397,8 @@ cat > "$d/params.json" <<'JSON'
        0
       ]
      ],
-     "align": "center"
+     "align": "center",
+     "by": "user"
     }
    ],
    "rooms": [
@@ -400,7 +416,8 @@ cat > "$d/params.json" <<'JSON'
       ]
      ],
      "use": "shared",
-     "need_area": 20
+     "need_area": 20,
+     "by": "user"
     },
     {
      "id": "r2",
@@ -415,7 +432,8 @@ cat > "$d/params.json" <<'JSON'
        1500
       ]
      ],
-     "use": "circulation"
+     "use": "circulation",
+     "by": "user"
     },
     {
      "id": "r3",
@@ -431,7 +449,8 @@ cat > "$d/params.json" <<'JSON'
       ]
      ],
      "use": "shared",
-     "need_area": 18
+     "need_area": 18,
+     "by": "user"
     },
     {
      "id": "r4",
@@ -447,7 +466,8 @@ cat > "$d/params.json" <<'JSON'
       ]
      ],
      "use": "private",
-     "need_area": 15
+     "need_area": 15,
+     "by": "user"
     }
    ],
    "openings": [

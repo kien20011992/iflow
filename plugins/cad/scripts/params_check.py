@@ -30,7 +30,8 @@ SHAFT_KINDS = ("lift", "duct", "garbage", "other")
 DIRS = ("+x", "-x", "+y", "-y")
 ROTATIONS = (0, 90, 180, 270)
 MIRRORS = ("none", "x", "y")
-SOURCES = ("user", "model", "default")
+SOURCES = ("user", "owner", "discipline", "model", "default")  # a discipline names its party in its own field
+PEOPLE = ("user", "owner", "discipline")
 DATA_FILE = pathlib.Path(__file__).resolve().parents[1] / "assets" / "du-lieu-theo-loai.json"
 LOOKS = DIRS
 DRAWING_KINDS = ("plan", "section", "elevation", "site")
@@ -159,10 +160,26 @@ def check_point_shape(p, path, rep):
     return ok
 
 
+def by_ok(v):
+    """A valid `by`: one of SOURCES."""
+    return v in SOURCES
+
+
+def is_person(v):
+    """Given by a person, not chosen by the model or taken from data. The library keeps
+    its own copy (lib/du_lieu.nguoi_dua); tests/cad/du_lieu_selftest.py holds the two to
+    the same answers."""
+    return v in PEOPLE
+
+
 def check_provenance(obj, path, rep):
     if isinstance(obj, dict):
-        if "by" in obj and obj["by"] not in SOURCES:
+        if "by" not in obj:
+            rep.err(f"{path}.by", f"thiếu by: ghi ai chốt số này ({', '.join(SOURCES)})")
+        elif not by_ok(obj["by"]):
             rep.err(f"{path}.by", f"giá trị {obj['by']!r} không thuộc {', '.join(SOURCES)}")
+        elif obj["by"] == "discipline" and not (isinstance(obj.get("discipline"), str) and obj["discipline"].strip()):
+            rep.err(f"{path}.discipline", "by: discipline cần tên bên làm bộ môn ở trường discipline, ví dụ \"kết cấu\"")
         if "pending" in obj and not isinstance(obj["pending"], bool):
             rep.err(f"{path}.pending", "phải là true hoặc false")
 
@@ -306,8 +323,8 @@ def stage_shape(d, rep):
         st = d.get("structure")
         for k in ("slab", "beam"):
             s = st.get(k) if isinstance(st, dict) else None  # a malformed `structure` is named below
-            if isinstance(s, dict) and s.get("by") != "user":
-                rep.err(f"structure.{k}.by", "cải tạo: sàn và dầm có sẵn là số đo, ghi by: user; chưa đo thì bỏ ô này")
+            if isinstance(s, dict) and not is_person(s.get("by")):
+                rep.err(f"structure.{k}.by", "cải tạo: sàn và dầm có sẵn là số đo, ghi by của người đo (user, owner hay discipline); chưa đo thì bỏ ô này")
     own = d.get("defaults")
     if own is not None:  # the project's own number for a key of the data by building type
         keys = json.loads(DATA_FILE.read_text(encoding="utf-8"))["defaults"]
@@ -323,8 +340,8 @@ def stage_shape(d, rep):
                 work = proj.get("work")  # a bad `work` is named by one_of above
                 cell = keys[k].get(work) if work in WORKS else None
                 kind = cell.get("kind", keys[k]["kind"]) if isinstance(cell, dict) else keys[k]["kind"]
-                if kind in ("measure", "decision") and v.get("by") != "user":
-                    rep.err(f"defaults.{k}.by", f"ô này là {kind} với dự án này: số KTS đưa hay đo được, ghi by: user")
+                if kind in ("measure", "decision") and not is_person(v.get("by")):
+                    rep.err(f"defaults.{k}.by", f"ô này là {kind} với dự án này: số người đưa hay đo được, ghi by: user, owner hay discipline")
 
     site = d.get("site")
     if site is not None:
@@ -371,6 +388,7 @@ def stage_shape(d, rep):
         need(lv, "elevation", p, rep, "int")
         need(lv, "height", p, rep, "nonneg")
         one_of(lv, "kind", LEVEL_KINDS, p, rep)
+        check_provenance(lv, p, rep)
 
     types = need(d, "types", "", rep, "dict") or {}
     for group in ("walls", "openings", "stairs", "columns"):

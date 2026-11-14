@@ -14,6 +14,7 @@ Run: uv run tests/cad/plan_check_selftest.py
 import copy
 import math
 import pathlib
+import re
 import sys
 import tempfile
 
@@ -47,11 +48,31 @@ def shell(extra_walls):
             W("wB", "int", P("1", 0, "B", 0), P("3", 0, "B", 0))] + extra_walls, cols
 
 
+
+def with_by(d):
+    """A hand-written test table: every object the number-table checker asks a
+    `by` of gets "user", as such a table means. Objects added later need it too."""
+    for _ in range(3):
+        added = 0
+        for e in params_check.check(d).errors:
+            if not e["path"].endswith(".by"):
+                continue
+            o = d
+            for t in re.findall(r"[^.\[\]]+|\[\d+\]", e["path"])[:-1]:
+                o = o[int(t[1:-1])] if t.startswith("[") else o[t]
+            if isinstance(o, dict) and "by" not in o:
+                o["by"] = "user"
+                added += 1
+        if not added:
+            break
+    return d
+
+
 def table():
     w1, c1 = shell([W("w2", "virtual", P("2", 0, "B", 0), P("2", 0, "C", 0))])
     w2, c2 = shell([W("w2", "int", P("2", 0, "B", 0), P("2", 0, "C", 0))])
     wc_place = {"cluster": "wc", "at": P("3", -1700, "C", -2000)}
-    return {
+    return with_by({
         "schema": "cad-params/1",
         "project": {"name": "Nhà thử", "type": "house", "work": "new", "depth": "construction", "scale": 100},
         "site": {"outline": [[-2000, -2000], [8000, -2000], [8000, 10000], [-2000, 10000]]},
@@ -99,7 +120,7 @@ def table():
                    "placements": [copy.deepcopy(wc_place)]}},
         "drawings": [{"id": "plan:L1", "origin": list(ORIGIN["L1"])},
                      {"id": "plan:L2", "origin": list(ORIGIN["L2"])}],
-    }
+    })
 
 
 def R(x0, y0, x1, y1):
@@ -278,7 +299,7 @@ DEFECTS = [missing_door, extra_door, moved_door, room_below_need, rooms_share_ou
 
 
 def run(d, o, extra, tmp, name):
-    rep = params_check.check(d)
+    rep = params_check.check(with_by(d))  # a planted object is hand-written too
     assert not rep.errors, f"{name}: the test table itself is not valid: {rep.errors}"
     path = str(pathlib.Path(tmp) / f"{name}.dxf")
     build(d, o, path, extra)
