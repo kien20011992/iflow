@@ -59,17 +59,26 @@ def stair_box(s, types):
     return pts
 
 
-def ve_tang(L, d, level, origin, arrivals=(), floor=None):
-    """Draw one floor plan; return the list of things left undrawn and the
-    plan's extent. `arrivals`: stairs of other floors that come up to this one;
-    `floor`: this level's Floor when the caller already built it."""
+def ve_tang(L, d, level, origin, arrivals=None, floor=None, phong=True, nhan=True, noi_that=True,
+            title=LEVEL_TITLE):
+    """Draw one floor plan; return the list of things left undrawn, the plan's
+    extent, and what a sheet drawn over the plan needs: {"rooms": outline info
+    by room id, "obstacles": boxes later text avoids, "soft": the stairs among
+    them}. A sheet over the plan (references/khau/) turns off what it does not
+    show: `phong` room outlines and names (the sheet then draws its own
+    outlines on X-AREA), `nhan` opening tags, `noi_that` furniture.
+    `arrivals`: stairs of other floors that come up to this one, found when
+    not given; `floor`: this level's Floor when the caller already built it."""
     L.origin = origin
     f = floor or Floor(d, level)
+    if arrivals is None:
+        arrivals = [st for lv in d["levels"] if lv["name"] != level for st in Floor(d, lv["name"]).stairs
+                    if st["up_to"] == level]
     m = Cells(f)
     todo = [f"{level}: tường xiên {w.id}" for w in m.skipped]
     marks_extra = [(w.rect(), f"tường xiên {w.id}") for w in m.skipped]
     if m.empty:
-        return todo + [f"{level}: tầng không có tường, cột hay ô trống nào"], None
+        return todo + [f"{level}: tầng không có tường, cột hay ô trống nào"], None, None
     if "site" in d and "outline" in d["site"]:
         ranh_dat(L, d["site"]["outline"])
     loops = m.loops(m.wall_cells())
@@ -95,19 +104,21 @@ def ve_tang(L, d, level, origin, arrivals=(), floor=None):
         else:
             todo.append(f"{level}: đường cắt {sec['name']} xiên, chưa vẽ")
     # Stairs as this floor sees them: leaving from here, arriving too, or arriving only.
+    soft = []
     for st, role in stair_roles(f.stairs, arrivals):
         stair = Stair(st, d["types"])
         if stair.supported:
-            obstacles += thang(L, stair, role)
+            soft += thang(L, stair, role)
         else:
             marks_extra.append((stair_box(st, d["types"]), f"thang {st['id']} ({stair.kind})"))
+    obstacles += soft
     for v in f.voids:
         obstacles += gieng_troi(L, v)
     for rl in f.railings:
         obstacles += lan_can(L, rl)
     for sh in f.shafts:
         obstacles += hop_ky_thuat(L, sh)
-    for item in f.furniture:
+    for item in (f.furniture if noi_that else []):
         got, why = do_dac(L, item)
         obstacles += got
         if why:
@@ -126,7 +137,7 @@ def ve_tang(L, d, level, origin, arrivals=(), floor=None):
     # Room labels are chosen first and drawn after the tags: when a door tag
     # finds no spot, the label of the room it opens into steps aside.
     labels = {}
-    for r in f.rooms:
+    for r in (f.rooms if phong else []):
         if r["id"] in rooms:
             L.pline(rooms[r["id"]]["outline"], "X-AREA")
             plan = cho_ten_phong(L, r, rooms[r["id"]], obstacles)
@@ -136,7 +147,7 @@ def ve_tang(L, d, level, origin, arrivals=(), floor=None):
             else:
                 small.append(r)
     outlines = [i["outline"] for i in rooms.values()]
-    for op in f.openings:
+    for op in (f.openings if nhan else []):
         ring = nhan_cua(L, op, outlines, obstacles)
         if ring is not None:
             obstacles.append(ring)
@@ -241,8 +252,9 @@ def ve_tang(L, d, level, origin, arrivals=(), floor=None):
     if north is not None:
         huong_bac(L, (x_ring[1] + 3 * r, y_ring[0]), north)
     tieu_de(L, ((X0 + X1) / 2, y_ring[0] - r - 2 * L.size("title")),
-            LEVEL_TITLE.format(name=level_title(d, level), scale=d["project"]["scale"]))
-    return todo, (x_ring[0] - 2 * r, y_ring[0] - 4 * L.size("title"), x_ring[1] + 6 * r, y_ring[1] + 2 * r)
+            title.format(name=level_title(d, level), scale=d["project"]["scale"]))
+    return todo, (x_ring[0] - 2 * r, y_ring[0] - 4 * L.size("title"), x_ring[1] + 6 * r, y_ring[1] + 2 * r), \
+        {"rooms": rooms, "obstacles": obstacles, "soft": soft}
 
 
 def level_title(d, level):
@@ -309,7 +321,7 @@ def main(argv=None):
                 todo.append(f"hình {dr['id']}")
             continue
         arrivals = [st for name, fl in floors.items() if name != ref for st in fl.stairs if st["up_to"] == ref]
-        got, ext = ve_tang(L, d, ref, tuple(dr["origin"]), arrivals, floors[ref])
+        got, ext, _ = ve_tang(L, d, ref, tuple(dr["origin"]), arrivals, floors[ref])
         todo += got
         if args.png and ext:
             ox, oy = dr["origin"]

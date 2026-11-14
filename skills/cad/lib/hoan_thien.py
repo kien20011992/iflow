@@ -10,13 +10,11 @@ in what the drawing functions return, for the handover.
 import math
 
 import build_mau  # noqa: F401  (puts scripts/ on the path, as for a project's build.py)
-from bang_so import Floor, resolve
-from hinh import Cells, area, bbox, inside, room_outline
-from ky_hieu import Stair, _arrow, cao_do, cao_do_size, duong_cat, free_spot, gieng_troi, hop_ky_thuat, \
-    lan_can, thang
+from bang_so import Floor
+from hinh import area, bbox, inside
+from ky_hieu import _arrow
 from lenh import text_width
-from mat_bang import box, cot, grow, hang_kich_thuoc, overlaps, segment_hits, tieu_de, truc, tuong, \
-    tuong_giai_doan, ve_o_cua
+from mat_bang import bang, box, grow, overlaps, segment_hits
 from mat_cat import DEFAULTS as KET_CAU
 from params_check import ROOM_USES, SOURCES
 
@@ -157,124 +155,14 @@ def gan(d, f):
     return out, notes
 
 
-# ---- the plan under the marks ------------------------------------------------
-
-def _nen(L, d, level, origin, f):
-    """Walls, columns, openings, stairs, voids, railings and shafts: the plan
-    under the finish marks, without names, tags or furniture. Returns the
-    obstacles later text avoids and, apart, the stair footprints a tag may
-    cover when nothing else is free (the code of a stair room sits on it)."""
-    L.origin = origin
-    m = Cells(f)
-    todo = [f"{level}: tường xiên {w.id}" for w in m.skipped]
-    loops = m.loops(m.wall_cells())
-    tuong(L, loops)
-    tuong_giai_doan(L, f.other_walls)
-    cot(L, f.columns)
-    obstacles = []
-    for op in f.openings:
-        got, why = ve_o_cua(L, op)
-        obstacles += got
-        if why:
-            todo.append(f"{level}: {why}")
-    for sec in d.get("sections", []):
-        path = [resolve(p, d["grid"]) for p in sec["path"]]
-        if all(a[0] == b[0] or a[1] == b[1] for a, b in zip(path, path[1:])):
-            obstacles += duong_cat(L, sec, path)
-    arrivals = [st for lv in d["levels"] if lv["name"] != level
-                for st in Floor(d, lv["name"]).stairs if st["up_to"] == level]
-    soft = []
-    for st, role in build_mau.stair_roles(f.stairs, arrivals):
-        stair = Stair(st, d["types"])
-        if stair.supported:
-            soft += thang(L, stair, role)
-        else:
-            todo.append(f"{level}: thang {st['id']} ({stair.kind}) chưa vẽ")
-    for v in f.voids:
-        obstacles += gieng_troi(L, v)
-    for rl in f.railings:
-        obstacles += lan_can(L, rl)
-    for sh in f.shafts:
-        obstacles += hop_ky_thuat(L, sh)
-    rooms = {}
-    for r in f.rooms:
-        info = room_outline(m, r["at"])
-        if info is None:
-            todo.append(f"{level}: phòng {r['name']} không khép kín, chưa tô")
-        else:
-            rooms[r["id"]] = (r, info)
-    return loops, rooms, obstacles + soft, soft, todo
-
-
-def _vien(L, d, level, pts, obstacles, title):
-    """Grid dimensions and overall size below and left, grid rings, the title.
-    `pts`: every point of walls and rooms, so rows clear balconies too."""
-    X0, Y0, X1, Y1 = bbox(pts)
-    first, gap = L.size("first_dim"), L.size("dim_gap")
-    grid = d["grid"]
-    rows = {"bottom": Y0 - first, "left": X0 - first}
-    for side, face, axis in (("bottom", Y0, "x"), ("left", X0, "y")):
-        lines = sorted(grid[axis].values())
-        at = rows[side]
-        if len(lines) > 1:
-            obstacles += hang_kich_thuoc(L, axis, lines, at, face, obstacles)
-            at -= gap
-        ends = [X0, X1] if axis == "x" else [Y0, Y1]
-        obstacles += hang_kich_thuoc(L, axis, ends, at, face, obstacles)
-        rows[side] = at - gap
-    r = L.size("grid_circle") / 2
-    y_ring = (rows["bottom"] - r, Y1 + gap + r)
-    x_ring = (rows["left"] - r, X1 + gap + r)
-    truc(L, grid, x_ring, y_ring)
-    ty = y_ring[0] - r - 2 * L.size("title")
-    obstacles.append(tieu_de(L, ((X0 + X1) / 2, ty), title.format(
-        name=build_mau.level_title(d, level), scale=d["project"]["scale"])))
-    return x_ring[0] - r, ty - L.size("title"), x_ring[1] + r, y_ring[1] + r
-
-
-def _bang(L, x0, y_top, title, cols, rows, notes=()):
-    """A legend drawn with lines and one MTEXT per line of text: `cols` is
-    [(header, width in paper mm)], `rows` lists of cell texts, `notes` lines
-    spanning the whole width. Returns its box."""
-    s, h = L.scale, L.size("text")
-    m = L.size("margin")
-    widths = [w * s for _, w in cols]
-    W = sum(widths)
-
-    def wrap(text, w):
-        n = max(1, int((w - 2 * m) / (0.95 * h)))  # rendered fonts run wider than the 0.7 the checks assume
-        out, cur = [], ""
-        for word in str(text).split():
-            if cur and len(cur) + 1 + len(word) > n:
-                out.append(cur)
-                cur = word
-            else:
-                cur = f"{cur} {word}".strip()
-        return out + [cur] if cur else out or [""]
-    L.mtext((x0, y_top + 1.2 * L.size("room")), title, L.size("room"), "A-TEXT", attach=4)
-    y = y_top
-    body = [[c for c, _ in cols]] + rows
-    for row in body + [[n] for n in notes]:
-        cells = [wrap(t, w if len(row) > 1 else W) for t, w in zip(row, widths)]
-        rh = max(len(c) for c in cells) * 1.4 * h + 2 * m
-        x = x0
-        for k, lines in enumerate(cells):
-            for j, line in enumerate(lines):
-                L.mtext((x + m, y - m - (j + 0.5) * 1.4 * h), line, h, "A-TEXT", attach=4)
-            x += widths[k] if len(row) > 1 else W
-        if len(row) > 1:
-            xs = [x0]
-            for w in widths:
-                xs.append(xs[-1] + w)
-            for xv in xs:
-                L.line((xv, y), (xv, y - rh), "A-ANNO")
-        else:
-            L.line((x0, y), (x0, y - rh), "A-ANNO")
-            L.line((x0 + W, y), (x0 + W, y - rh), "A-ANNO")
-        L.line((x0, y), (x0 + W, y), "A-ANNO")
-        y -= rh
-    L.line((x0, y), (x0 + W, y), "A-ANNO")
-    return (x0, y, x0 + W, y_top + 2 * L.size("room"))
+def _nen(L, d, level, origin, floor, title):
+    """The floor plan under the finish marks: no room names, tags or furniture;
+    each room as (room, outline info), and the boxes the marks avoid."""
+    f = floor or Floor(d, level)
+    todo, ext, nen = build_mau.ve_tang(L, d, level, origin, floor=f, phong=False, nhan=False, noi_that=False,
+                                       title=title)
+    rooms = {r["id"]: (r, nen["rooms"][r["id"]]) for r in f.rooms if r["id"] in nen["rooms"]}
+    return f, rooms, todo, ext, nen["obstacles"], nen["soft"]
 
 
 # ---- patterns and tags --------------------------------------------------------
@@ -350,16 +238,6 @@ def _nhan(L, room, info, lines, obstacles, soft=()):
             L.mtext((spot[0], spot[1] + k), t, h, "A-ANNO")
     obstacles.append(grow(b, m))
     return b
-
-
-def _cao_do(L, info, room, z, obstacles):
-    w, h = cao_do_size(L, z)
-    spot = free_spot(info, w, h, obstacles, room["at"])
-    if spot is None:
-        return False
-    s = L.size("text")
-    obstacles += cao_do(L, (spot[0] - (w - s) / 2 + 0.6 * s, spot[1] - 1.1 * s), z)
-    return True
 
 
 def _phieu(L, f, room, info, obstacles):
@@ -445,8 +323,8 @@ def ve_lat_san(L, d, level, origin, floor=None):
     errs = kiem(d)
     if errs:
         raise ValueError("; ".join(errs))
-    f = floor or Floor(d, level)
-    loops, rooms, obstacles, soft, todo = _nen(L, d, level, origin, f)
+    f, rooms, todo, ext, obstacles, soft = _nen(L, d, level, origin, floor,
+                                                "MẶT BẰNG LÁT SÀN {name} - TL 1:{scale}")
     codes, notes = gan(d, f)
     fl = d["finishes"]["floor"]
     used = {}
@@ -465,9 +343,6 @@ def ve_lat_san(L, d, level, origin, floor=None):
         lines = [a["floor"]] + ([f"{(z - a['drop']) / 1000:+.3f}"] if a["drop"] else [])
         if a["floor"] and _nhan(L, r, info, lines, obstacles, soft) is None:
             todo.append(f"{level}: nhãn mã sàn của {r['name']} không có chỗ")
-    halls = sorted(rooms.values(), key=lambda ri: (ri[0]["use"] != "circulation", -ri[1]["area"]))
-    if halls and not _cao_do(L, halls[0][1], halls[0][0], z, obstacles):
-        todo.append(f"{level}: cốt sàn không có chỗ")
     for rid, (r, info) in rooms.items():
         drop = codes[rid]["drop"]
         if drop:
@@ -477,8 +352,6 @@ def ve_lat_san(L, d, level, origin, floor=None):
             elif not arrow:
                 todo.append(f"{level}: mũi tên dốc của {r['name']} không có chỗ")
             notes.append(f"{level} {r['name']}: hạ {drop}, dốc {MAC_DINH['slope']} về phễu (mặc định)")
-    pts = [p for q in loops for p in q] + [p for _, i in rooms.values() for p in i["outline"]]
-    ext = _vien(L, d, level, pts, obstacles, "MẶT BẰNG LÁT SÀN {name} - TL 1:{scale}")
     rows = []
     for code, c in fl.items():
         mod, dflt = used.get(code, (c.get("module"), False))
@@ -486,10 +359,10 @@ def ve_lat_san(L, d, level, origin, floor=None):
         rows.append([code, c["what"], size])
         if dflt:
             notes.append(f"{code}: khổ {size}")
-    leg = _bang(L, ext[0], ext[1] - 2 * L.size("title"), "BẢNG MÃ VẬT LIỆU SÀN",
-                [("MÃ", 20), ("VẬT LIỆU", 95), ("KHỔ VIÊN", 40)], rows,
-                [f"Số dưới mã: cốt hoàn thiện của phòng hạ cốt (m). Vòng chữ thập: phễu thu; mũi tên "
-                 f"{MAC_DINH['slope']}: dốc về phễu.", "Mẫu tô chia từ tâm phòng; ván gỗ lát theo chiều dài phòng."])
+    leg = bang(L, ext[0], ext[1] - 2 * L.size("title"), "BẢNG MÃ VẬT LIỆU SÀN",
+               [("MÃ", 20), ("VẬT LIỆU", 95), ("KHỔ VIÊN", 40)], rows,
+               [f"Số dưới mã: cốt hoàn thiện của phòng hạ cốt (m). Vòng chữ thập: phễu thu; mũi tên "
+                f"{MAC_DINH['slope']}: dốc về phễu.", "Mẫu tô chia từ tâm phòng; ván gỗ lát theo chiều dài phòng."])
     return todo + [f"mặc định: {n}" for n in notes], (ext[0], leg[1], max(ext[2], leg[2]), ext[3])
 
 
@@ -501,8 +374,8 @@ def ve_tran(L, d, level, origin, floor=None):
     errs = kiem(d)
     if errs:
         raise ValueError("; ".join(errs))
-    f = floor or Floor(d, level)
-    loops, rooms, obstacles, soft, todo = _nen(L, d, level, origin, f)
+    f, rooms, todo, ext, obstacles, soft = _nen(L, d, level, origin, floor,
+                                                "MẶT BẰNG TRẦN {name} - TL 1:{scale}")
     codes, notes = gan(d, f)
     cl = d["finishes"]["ceiling"]
     for rid, (r, info) in rooms.items():
@@ -574,8 +447,6 @@ def ve_tran(L, d, level, origin, floor=None):
             if rid and top > codes[rid]["ceiling_height"]:
                 todo.append(f"{level}: thắc mắc: {op.id} cao tới {top}, trên trần {codes[rid]['ceiling_height']} "
                             f"của {rooms[rid][0]['name']} — hạ cửa hay giật trần quanh cửa")
-    pts = [p for q in loops for p in q] + [p for _, i in rooms.values() for p in i["outline"]]
-    ext = _vien(L, d, level, pts, obstacles, "MẶT BẰNG TRẦN {name} - TL 1:{scale}")
     rows = [[code, c["what"]] for code, c in cl.items()]
     foot = ["Số dưới mã: cao độ hoàn thiện trần (CHT), tính từ mặt sàn hoàn thiện của tầng."]
     if n_slot:
@@ -584,8 +455,8 @@ def ve_tran(L, d, level, origin, floor=None):
         foot.append(f"Ô {k}×{k} gạch chéo: cửa thăm trần.")
     if any(codes[rid]["step"] for rid in rooms):
         foot.append("Nét đứt khép kín trong phòng: mép giật cấp trần; số dưới cùng: cao độ phần giữa.")
-    leg = _bang(L, ext[0], ext[1] - 2 * L.size("title"), "BẢNG MÃ VẬT LIỆU TRẦN",
-                [("MÃ", 20), ("VẬT LIỆU", 135)], rows, foot)
+    leg = bang(L, ext[0], ext[1] - 2 * L.size("title"), "BẢNG MÃ VẬT LIỆU TRẦN",
+               [("MÃ", 20), ("VẬT LIỆU", 135)], rows, foot)
     if n_slot:
         notes.append(f"{level}: {n_slot} khe rèm rộng {slot} (mặc định)")
     return todo + [f"mặc định: {n}" for n in notes], (ext[0], leg[1], max(ext[2], leg[2]), ext[3])

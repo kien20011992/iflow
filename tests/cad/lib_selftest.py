@@ -69,7 +69,7 @@ def main():
     expect(abs(total - 5.0 * 15.0) < 1e-6, f"phòng + tường + ô cửa = {total:.3f} m², phủ bì 75")
 
     L = Lenh(d["project"]["scale"])
-    todo, _ = ve_tang(L, d, "L1", (0, 0))
+    todo, *_ = ve_tang(L, d, "L1", (0, 0))
     cmds = list(commands(L.cmds))
 
     ins = {c["attribs"]["ID"]: tuple(c["at"]) for cid, c in cmds if cid == "insert" and "attribs" in c}
@@ -134,11 +134,11 @@ def main():
 
     # Edges the review found: an empty level, a door with no leaf block, a shaft
     # inside a room, a long command list split between runs.
-    todo, ext = ve_tang(Lenh(100), d, "Mai", (0, 0))
+    todo, ext, _ = ve_tang(Lenh(100), d, "Mai", (0, 0))
     expect(ext is None and any("không có tường" in t for t in todo), "tầng trống: báo, không dừng cả lần chạy")
     d2 = json.loads(json.dumps(d))
     d2["types"]["openings"]["P1"]["width"] = 750
-    todo, _ = ve_tang(Lenh(100), d2, "L1", (0, 0))
+    todo, *_ = ve_tang(Lenh(100), d2, "L1", (0, 0))
     expect(any("750" in t for t in todo), "cửa không có block cánh cỡ 750: đánh dấu, ghi vào chưa vẽ")
     d3 = json.loads(json.dumps(d))
     d3["floors"]["L1"]["shafts"] = [{"id": "kt", "kind": "duct", "from": [["1", 200], ["A", 200]],

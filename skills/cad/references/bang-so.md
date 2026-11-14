@@ -65,7 +65,7 @@ Ranh đất là ngoại lệ: nó không nằm trên lưới, nên viết bằng
 | `rules` | không | Mã các dòng luật áp dụng. |
 | `structure` | không | Số kết cấu để vẽ mặt cắt. Xem dưới. |
 | `law_inputs` | không | Số luật cần mà bản vẽ không cho. Xem dưới. |
-| `finishes` | không | Mã vật liệu sàn và trần, gán theo phòng. Xem [khau/hoan-thien.md](khau/hoan-thien.md). |
+| khoá của một khâu | không | Tờ ngoài mặt bằng (bảng tra trong `SKILL.md`) có thể đọc thêm khoá riêng, như `finishes` của tờ lát sàn và trần. Khoá đó khai trong file nghề của khâu ở `references/khau/`, không khai ở đây. |
 
 ### Khu đất
 

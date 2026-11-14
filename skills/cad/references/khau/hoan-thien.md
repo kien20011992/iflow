@@ -67,9 +67,9 @@ Loại: ① có trong file, ② luật, ③ quy ước văn phòng hay thông l�
 
 ## Chuẩn ký hiệu
 
-- **Nền.** Tường, cột, cửa, thang, giếng trời, lan can, hộp kỹ thuật như mặt
-  bằng thường; không tên phòng, không diện tích, không đồ đạc, không nhãn
-  cửa. Đường bao mỗi phòng vẽ trên `X-AREA` (không in) để trình kiểm đọc.
+- **Nền.** Mặt bằng thường của tầng (`build_mau.ve_tang`, kể cả kích thước,
+  lưới trục, cốt sàn, hướng bắc), tắt tên phòng, nhãn cửa và đồ đạc. Đường
+  bao mỗi phòng do tờ tự vẽ trên `X-AREA` (không in) rồi tô.
 - **Mẫu tô** trên `A-PATT`, khổ thật theo milimét: `tile` lưới viên
   `module` [ngang, dọc]; `plank` ván so le nửa viên, `module` [dài, rộng];
   `lines` thanh song song, `module` [bước]; `dots` chấm thưa 2 mm trên giấy
@@ -79,7 +79,6 @@ Loại: ① có trong file, ② luật, ③ quy ước văn phòng hay thông l�
   trần: dòng hai là cao độ hoàn thiện trần tính từ mặt sàn tầng, theo mét có dấu,
   dòng ba là cao độ phần giữa khi giật cấp. Chữ 2,5 mm; phòng hẹp thì xoay
   dọc, rồi chữ 1,8 mm; không lọt nữa thì ghi vào danh sách giao.
-- **Cốt sàn tầng**: một ký hiệu cao độ ở sảnh hay phòng lớn nhất.
 - **Phễu thu** trên `A-FLOR`: vòng tròn chữ thập; mũi tên dốc trên `A-ANNO`
   kèm "i=1%".
 - **Nét khuất** trên `A-OVHD`: mép giật cấp và khe hắt (khép kín), khe rèm

@@ -379,10 +379,55 @@ def danh_dau(L, poly, what, obstacles, within=None):
     return None
 
 
+def bang(L, x0, y_top, title, cols, rows, notes=()):
+    """A legend drawn with lines and one MTEXT per line of text: `cols` is
+    [(header, width in paper mm)], `rows` lists of cell texts, `notes` lines
+    spanning the whole width. Returns its box."""
+    s, h = L.scale, L.size("text")
+    m = L.size("margin")
+    widths = [w * s for _, w in cols]
+    W = sum(widths)
+
+    def wrap(text, w):
+        n = max(1, int((w - 2 * m) / (0.95 * h)))  # rendered fonts run wider than the 0.7 the checks assume
+        out, cur = [], ""
+        for word in str(text).split():
+            if cur and len(cur) + 1 + len(word) > n:
+                out.append(cur)
+                cur = word
+            else:
+                cur = f"{cur} {word}".strip()
+        return out + [cur] if cur else out or [""]
+    L.mtext((x0, y_top + 1.2 * L.size("room")), title, L.size("room"), "A-TEXT", attach=4)
+    y = y_top
+    body = [[c for c, _ in cols]] + rows
+    for row in body + [[n] for n in notes]:
+        cells = [wrap(t, w if len(row) > 1 else W) for t, w in zip(row, widths)]
+        rh = max(len(c) for c in cells) * 1.4 * h + 2 * m
+        x = x0
+        for k, lines in enumerate(cells):
+            for j, line in enumerate(lines):
+                L.mtext((x + m, y - m - (j + 0.5) * 1.4 * h), line, h, "A-TEXT", attach=4)
+            x += widths[k] if len(row) > 1 else W
+        if len(row) > 1:
+            xs = [x0]
+            for w in widths:
+                xs.append(xs[-1] + w)
+            for xv in xs:
+                L.line((xv, y), (xv, y - rh), "A-ANNO")
+        else:
+            L.line((x0, y), (x0, y - rh), "A-ANNO")
+            L.line((x0 + W, y), (x0 + W, y - rh), "A-ANNO")
+        L.line((x0, y), (x0 + W, y), "A-ANNO")
+        y -= rh
+    L.line((x0, y), (x0 + W, y), "A-ANNO")
+    return (x0, y, x0 + W, y_top + 2 * L.size("room"))
+
+
 def tieu_de(L, at, text):
     L.mtext(at, text, L.size("title"), "A-TEXT")
     return box(at[0], at[1], text_width(text, L.size("title")), L.size("title"))
 
 
 __all__ = ["tuong", "cot", "cua", "cua_so", "cua_cuon", "ve_o_cua", "nhan_cua", "ten_phong",
-           "ten_phong_ngoai", "hang_kich_thuoc", "truc", "ranh_dat", "danh_dau", "tieu_de", "area"]
+           "ten_phong_ngoai", "hang_kich_thuoc", "truc", "ranh_dat", "danh_dau", "tieu_de", "bang", "area"]

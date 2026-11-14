@@ -15,8 +15,8 @@
 #   8. the law checker reads its rules table and names each planted defect;
 #   9. the machine part of the common rubric (tests/cad/loop/diem_may.py)
 #      scores a sound drawing and docks each planted defect from its own item.
-#  10. the floor finish and ceiling sheets check their table part and draw
-#      the townhouse sample with the codes it gives (skipped without cadcraft-cli).
+#  10. each sheet step's own test, tests/cad/<step>_test.py, found by name:
+#      a new step adds its test file, not a line here.
 # Prints one line per check. Exit 0 = nothing failed.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -120,7 +120,9 @@ ezdxf_selftest() {  # $1 = label, $2 = self-test script
 ezdxf_selftest 'DXF checker' "$root/tests/cad/dxf_check_selftest.py"
 ezdxf_selftest 'table-against-drawing checker' "$root/tests/cad/plan_check_selftest.py"
 ezdxf_selftest 'drawing library built through CADCraft' "$root/tests/cad/lib_build_test.py"
-ezdxf_selftest 'floor finish and ceiling plans' "$root/tests/cad/hoan_thien_test.py"
+for t in "$root"/tests/cad/*_test.py; do
+  case $t in */lib_build_test.py) ;; *) ezdxf_selftest "step $(basename "$t" _test.py)" "$t" ;; esac
+done
 ezdxf_selftest 'input door (brief form, DXF, images)' "$root/tests/cad/cua_vao_selftest.py"
 ezdxf_selftest 'law checker' "$root/tests/cad/luat_check_selftest.py"
 ezdxf_selftest 'machine part of the common rubric' "$root/tests/cad/diem_may_selftest.py"
