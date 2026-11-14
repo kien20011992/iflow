@@ -219,6 +219,34 @@ def approvals_not_a_list(d):
     return "title_block.approvals"
 
 
+def edit_on_two_objects(d):
+    d["sheets"] = [{"id": "A-101", "name": "MẶT BẰNG", "drawing": "plan:L1",
+                    "edits": [{"op": "move", "room": "r1", "door": "o1", "dx": 100}]}]
+    return "sheets[0].edits[0]"
+
+
+def note_without_text(d):
+    d["sheets"] = [{"id": "A-101", "name": "MẶT BẰNG", "drawing": "plan:L1", "edits": [{"op": "note", "room": "r1"}]}]
+    return "sheets[0].edits[0].text"
+
+
+def dimension_on_a_room(d):
+    d["sheets"] = [{"id": "A-101", "name": "MẶT BẰNG", "drawing": "plan:L1", "edits": [{"op": "dim", "room": "r1"}]}]
+    return "sheets[0].edits[0]"
+
+
+def edit_offset_not_whole(d):
+    d["sheets"] = [{"id": "A-101", "name": "MẶT BẰNG", "drawing": "plan:L1",
+                    "edits": [{"op": "move", "room": "r1", "dx": "300"}]}]
+    return "sheets[0].edits[0].dx"
+
+
+def edit_bad_face(d):
+    d["sheets"] = [{"id": "A-101", "name": "MẶT BẰNG", "drawing": "plan:L1",
+                    "edits": [{"op": "dim", "door": "o1", "face": "trên"}]}]
+    return "sheets[0].edits[0].face"
+
+
 def drawing_twice(d):
     d["drawings"].append({"id": "plan:L1", "origin": [0, 90000]})
     return "drawings[4].id"
@@ -259,6 +287,11 @@ DEFECTS = [
     ("pho-da-nang.json", sheet_on_missing_level),
     ("pho-da-nang.json", sheet_twice),
     ("pho-da-nang.json", approvals_not_a_list),
+    ("pho-da-nang.json", edit_on_two_objects),
+    ("pho-da-nang.json", note_without_text),
+    ("pho-da-nang.json", dimension_on_a_room),
+    ("pho-da-nang.json", edit_offset_not_whole),
+    ("pho-da-nang.json", edit_bad_face),
 ]
 
 

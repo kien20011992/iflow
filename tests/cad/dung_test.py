@@ -20,6 +20,13 @@
    approved plan stays approved. Two sheets with one name stop the build.
 3. A flat under renovation (walls kept and one knocked down) builds its plan and its
    floor finish plan; the B&B hotel builds a plan at 1:200.
+4. Edits sheet by sheet, on the townhouse's plan: a room label moved, a note added, a
+   door tag hidden, a door dimensioned, and an edit on a room that does not exist
+   reported as an orphan; only the plan sheet takes a new revision, the floor finish
+   plan of the same floor does not. A room name moved by hand in the plan's file stops
+   the build with nothing written; --absorb turns it into a move edit of that room and
+   rebuilds; a second hand edit with --keep leaves the file to the architect, and later
+   builds neither stop on it nor overwrite it.
 
 Exit 77 (skipped) when cadcraft-cli is missing, once part 1 has passed. Run:
 uv run tests/cad/dung_test.py
@@ -85,6 +92,31 @@ def part_one():
     a = ['insert {"name": "KHUNG-TEN", "file": "/x/blocks/KHUNG-TEN.dxf"}']
     b = ['insert {"name": "KHUNG-TEN", "file": "/y/blocks/KHUNG-TEN.dxf"}']
     oks.append(say(dung.content_fingerprint(a) == dung.content_fingerprint(b), "dấu vân nội dung không phụ thuộc chỗ cài plugin"))
+    # Recognising hand edits, on two small files: rooms sharing a name told apart by place,
+    # an area moved with its name carried by the move, a text moved alone reported.
+    from types import SimpleNamespace as NS
+    def doc(texts):
+        x = ezdxf.new("R2018")
+        for t, (px, py) in texts:
+            x.modelspace().add_mtext(t, dxfattribs={"insert": (px, py), "layer": "A-TEXT"})
+        return x
+    floors = {"L1": NS(rooms=[{"id": "r2", "name": "WC", "at": (1000, 1000)}, {"id": "r5", "name": "WC", "at": (8000, 1000)},
+                              {"id": "r1", "name": "Khách", "at": (4000, 5000)}])}
+    sheet = {"drawing": "plan:L1"}
+    given = doc([("WC", (1000, 1000)), ("WC", (8000, 1000)), ("Khách", (4000, 5000)), ("20,00 m²", (4000, 4600)),
+                 ("P1", (6000, 6000))])
+    edited = doc([("WC", (1500, 1000)), ("WC", (8000, 1000)), ("Khách", (4200, 5000)), ("20,00 m²", (4200, 4600)),
+                  ("P1", (6300, 6000))])
+    edits, left = dung.recognize(given, edited, sheet, floors)
+    oks.append(say({"op": "move", "room": "r2", "dx": 500, "dy": 0} in edits and not any(e.get("room") == "r5" for e in edits),
+                   f"hai phòng cùng tên WC: chỗ dời nhận đúng phòng r2: {edits}"))
+    oks.append(say({"op": "move", "room": "r1", "dx": 200, "dy": 0} in edits and left == ["chữ 'P1' dời (300, 0)"],
+                   f"diện tích dời cùng tên phòng thì theo lời dời; nhãn cửa dời một mình thì báo không quy được: {left}"))
+    L = dung.Lenh(100)
+    L.ma = ("note", "r1")
+    L.mtext((50000, 50000), "ghi chú xa", 250, "A-ANNO")
+    big = dung.grow((0, 0, 10000, 10000), L, {("note", "r1")})
+    oks.append(say(big[2] > 50000 and big[3] > 50000 and big[:2] == (0, 0), f"khung bao nở theo ghi chú thêm: {big}"))
     return oks
 
 
@@ -237,6 +269,96 @@ def part_three(tmp):
     return oks
 
 
+def part_four(tmp):
+    oks = []
+    d = nha_pho()
+    d["sheets"] = [{"id": "A-000", "name": "DANH MỤC BẢN VẼ", "drawing": "list"},
+                   {"id": "A-101", "name": "MẶT BẰNG TẦNG 1", "drawing": "plan:L1"},
+                   {"id": "A-301", "name": "MẶT BẰNG LÁT SÀN TẦNG 1", "drawing": "finish:L1"}]
+    folder = project(tmp, "sua-tung-to", d)
+    build(folder)
+    plan, finish = folder / "to" / "A-101.dxf", folder / "to" / "A-301.dxf"
+    f = dung.Floor(d, "L1")
+    room = next(r for r in f.rooms if r["id"] == "r1")
+    door = f.openings[0]
+    def at_of(path, text):
+        return [(round(e.dxf.insert.x), round(e.dxf.insert.y)) for e in ezdxf.readfile(str(path)).modelspace().query("MTEXT")
+                if e.plain_text().strip() == text]
+    def count(path, query):
+        return len(ezdxf.readfile(str(path)).modelspace().query(query))
+    name_at, tags_before, dims_before = at_of(plan, room["name"]), at_of(plan, door.label), count(plan, "DIMENSION")
+    finish_bytes = finish.read_bytes()
+    d["sheets"][1]["edits"] = [{"op": "move", "room": "r1", "dx": -300, "dy": -300},
+                               {"op": "note", "room": "r1", "text": "ốp gỗ chân tường", "dx": 0, "dy": -1200},
+                               {"op": "hide", "door": door.id},
+                               {"op": "dim", "door": door.id},
+                               {"op": "move", "room": "r99", "dx": 100}]
+    (folder / "params.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    code, out = build(folder, "--reason", "Lời sửa của KTS")
+    st = state(folder)
+    moved = at_of(plan, room["name"])
+    oks.append(say(len(name_at) == 1 and moved == [(name_at[0][0] - 300, name_at[0][1] - 300)],
+                   f"dời nhãn phòng: tên phòng dời đúng (-300, -300): {name_at} -> {moved}"))
+    oks.append(say(bool(at_of(plan, "ốp gỗ chân tường")), "thêm ghi chú cạnh phòng"))
+    oks.append(say(len(at_of(plan, door.label)) == len(tags_before) - 1, f"ẩn nhãn cửa {door.id}"))
+    oks.append(say(count(plan, "DIMENSION") == dims_before + 1, f"thêm một kích thước neo vào cửa {door.id}"))
+    oks.append(say("MỒ CÔI move room r99" in out, "lời sửa cho phòng không có: báo mồ côi, bỏ qua"))
+    oks.append(say(st["A-101"]["revision"] == 1 and st["A-301"]["revision"] == 0 and finish.read_bytes() == finish_bytes,
+                   "chỉ tờ mặt bằng sang lần sửa 1; tờ lát sàn cùng tầng không đổi một byte"))
+    doc = ezdxf.readfile(str(plan))
+    e = next(x for x in doc.modelspace().query("MTEXT") if x.plain_text().strip() == room["name"])
+    e.dxf.insert = (e.dxf.insert.x + 500, e.dxf.insert.y, 0)
+    doc.saveas(str(plan))
+    hand = plan.read_bytes()
+    code, out = build(folder, "--reason", "Dựng lại")
+    oks.append(say(code == 3 and "DỪNG  A-101" in out and plan.read_bytes() == hand and finish.read_bytes() == finish_bytes,
+                   "KTS sửa tay tờ mặt bằng: lệnh dựng dừng, không ghi tờ nào"))
+    code, out = build(folder, "--absorb", "A-101", "--reason", "Mang theo sửa tay")
+    edits = json.loads((folder / "params.json").read_text(encoding="utf-8"))["sheets"][1]["edits"]
+    st = state(folder)
+    oks.append(say("MANG THEO  A-101" in out and {"op": "move", "room": "r1", "dx": 500, "dy": 0} in edits
+                   and dung.van(plan)["all"] == st["A-101"]["file"] and at_of(plan, room["name"])
+                   == [(moved[0][0] + 500, moved[0][1])] and (folder / "sua-tay" / "A-101-lan-1.dxf").exists(),
+                   "mang theo: chỗ dời tay thành lời sửa của tờ, dựng lại đúng chỗ đó, bản KTS lưu ở sua-tay/"))
+    doc = ezdxf.readfile(str(plan))
+    doc.modelspace().add_line((0, 0), (2000, 2000), dxfattribs={"layer": "A-ANNO"})
+    doc.saveas(str(plan))
+    hand = plan.read_bytes()
+    code, out = build(folder, "--keep", "A-101")
+    st = state(folder)
+    oks.append(say(st["A-101"]["status"] == "kts_keeps" and plan.read_bytes() == hand, "KTS giữ tờ: lệnh dựng không ghi đè"))
+    code, out = build(folder, "--reason", "Lượt sau")
+    oks.append(say(code != 3 and plan.read_bytes() == hand and "KTS giữ tờ này" in out,
+                   "lượt dựng sau: tờ KTS giữ không chặn, không bị ghi đè"))
+    code, out = build(folder, "--release", "A-101", "--reason", "KTS trả lại tờ")
+    st = state(folder)
+    oks.append(say(st["A-101"]["status"] != "kts_keeps" and plan.read_bytes() != hand and "TRẢ LẠI  A-101" in out,
+                   "KTS trả lại tờ: lệnh dựng dựng lại và ghi đè"))
+    # Two hand edits in one run: one carried into the table, one kept by the architect.
+    for path in (plan, finish):
+        doc = ezdxf.readfile(str(path))
+        doc.modelspace().add_mtext("sửa tay", dxfattribs={"insert": (room["at"][0], room["at"][1] - 2000), "layer": "A-ANNO"})
+        doc.saveas(str(path))
+    finish_hand = finish.read_bytes()
+    code, out = build(folder, "--absorb", "A-101", "--keep", "A-301", "--reason", "Hai lối")
+    st = state(folder)
+    oks.append(say(code in (0, 5) and st["A-301"]["status"] == "kts_keeps" and finish.read_bytes() == finish_hand
+                   and "MANG THEO  A-101" in out and "A-301: GHI" not in out,
+                   f"mang theo một tờ, KTS giữ tờ kia trong cùng lượt: mã {code}"))
+    (folder / ".giao" / "A-101.dxf").unlink()
+    doc = ezdxf.readfile(str(plan))
+    doc.modelspace().add_line((0, 0), (500, 500), dxfattribs={"layer": "A-ANNO"})
+    doc.saveas(str(plan))
+    code, out = build(folder, "--absorb", "A-101")
+    oks.append(say(code == 3 and "không có bản giao" in out, "không có bản giao để so: nói rõ, chỉ còn giữ hay bỏ file"))
+    raw = json.loads((folder / dung.STATE).read_text(encoding="utf-8"))
+    raw["sheets"]["A-101"].pop("file")
+    (folder / dung.STATE).write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+    code, out = build(folder, "--keep", "A-101")
+    oks.append(say(state(folder)["A-101"]["status"] == "kts_keeps", "file chưa từng ghi mà KTS bảo giữ: giữ được"))
+    return oks
+
+
 def main():
     oks = part_one()
     if not find_cli():
@@ -245,6 +367,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         oks += part_two(tmp)
         oks += part_three(tmp)
+        oks += part_four(tmp)
     print(f"{sum(oks)} passed, {len(oks) - sum(oks)} failed")
     return 0 if all(oks) else 1
 

@@ -179,8 +179,8 @@ def ve_tang(L, d, level, origin, arrivals=None, floor=None, phong=True, nhan=Tru
                     obstacles += [b for *_, b in moved]
         if ring is None:
             todo.append(f"{level}: nhãn {op.label} của {op.id} không có chỗ")
-    for plan in labels.values():
-        ve_ten_phong(L, plan)
+    for rid, plan in labels.items():
+        ve_ten_phong(L, plan, rid)
     # The floor level, in a hall if there is one.
     z = next(lv["elevation"] for lv in d["levels"] if lv["name"] == level)
     w, h = cao_do_size(L, z)

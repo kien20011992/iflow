@@ -12,14 +12,20 @@ sheet is checked with dxf_check.py; plan_check.py and luat_check.py run once on 
 build of the plans. A fingerprint of each sheet's content (its drawing, not its frame) is
 kept in trang-thai.json beside params.json: a rebuild whose content did not change keeps the
 sheet's revision and status; a changed one gets the next revision, and an approved sheet
-goes back to `recheck`. Sheets of a kind no step draws are listed, not drawn.
+goes back to `recheck`. Sheets of a kind no step draws are listed, not drawn. A sheet's own
+`edits` (move, note, hide, dim on a room or a door the library tagged) apply to that sheet
+only. Before writing, a file on disk that differs from what the build last wrote stops the
+build, nothing written: --absorb turns the hand edits it recognises into the sheet's edits
+and rebuilds; --keep leaves the sheet to the architect from then on, until --release gives
+it back. The file as given is copied to .giao/ to compare.
 
   uv run <cad>/lib/dung.py dung <project folder> [--sheets A-101,A-102] [--reason "…"] [--date YYYY-MM-DD]
+                                 [--keep A-101,…] [--absorb A-101,…] [--release A-101,…]
   uv run <cad>/lib/dung.py duyet <project folder> <sheet id> [--step "Kiểm"] [--date YYYY-MM-DD]
   uv run <cad>/lib/dung.py van <file.dxf>
 
 <project folder> holds params.json; sheets go to <project folder>/to/<id>.dxf.
-Exit: 0 done; 1 the number table fails its check; 3 refused; 4 CADCraft failed;
+Exit: 0 done; 1 the number table fails its check; 3 refused (a hand-edited sheet); 4 CADCraft failed;
 5 written, but a sheet failed its checks or could not be drawn.
 """
 import argparse
@@ -28,7 +34,9 @@ import datetime
 import hashlib
 import io
 import json
+import math
 import os
+import shutil
 import pathlib
 import subprocess
 import sys
@@ -164,16 +172,24 @@ def _sig(e):
     return json.dumps([t, attrs, extra], sort_keys=True, ensure_ascii=False, default=str)
 
 
-def van(path):
-    """Fingerprint of a whole file: a hash per layer of its model space (handles and save
-    times left out), and one of everything. Slice 06 compares it to find hand edits."""
-    doc = ezdxf.readfile(str(path))
+def _hash(xs):
+    return hashlib.sha256("\n".join(sorted(xs)).encode()).hexdigest()[:16]
+
+
+def _layers(doc, keep=lambda e: True):
+    """A hash per layer of the model space entities `keep` admits, with their count."""
     groups = {}
     for e in doc.modelspace():
-        groups.setdefault(e.dxf.layer, []).append(_sig(e))
-    h = lambda xs: hashlib.sha256("\n".join(sorted(xs)).encode()).hexdigest()[:16]  # noqa: E731
-    layers = {k: f"{h(v)}/{len(v)}" for k, v in sorted(groups.items())}
-    return {"all": h([f"{k}={v}" for k, v in layers.items()]), "layers": layers}
+        if keep(e):
+            groups.setdefault(e.dxf.layer, []).append(_sig(e))
+    return {k: f"{_hash(v)}/{len(v)}" for k, v in sorted(groups.items())}
+
+
+def van(path, doc=None):
+    """Fingerprint of a whole file: a hash per layer of its model space (handles and save
+    times left out), and one of everything. The build compares it to find hand edits."""
+    layers = _layers(doc or ezdxf.readfile(str(path)))
+    return {"all": _hash([f"{k}={v}" for k, v in layers.items()]), "layers": layers}
 
 
 def title_read(path):
@@ -250,6 +266,154 @@ def frame(L, sheet, ext, paper, scale, vals, revs):
             L.mtext((x + 1.5 * s, y0 + (k + 0.5) * ROW * s), txt, 2.5 * s, FRAME, attach=4)
 
 
+# ---- edits a sheet carries (sheets[].edits), and hand edits recognised as such ------
+
+MOVE_KEYS = ("at", "center", "points", "vertices", "p1", "p2")
+
+
+def _shift(v, dx, dy):
+    if isinstance(v, dict):
+        return {**v, "p": _shift(v["p"], dx, dy)} if "p" in v else v
+    if v and isinstance(v[0], (int, float)):
+        return [round(v[0] + dx, 3), round(v[1] + dy, 3)]
+    return [_shift(x, dx, dy) for x in v]
+
+
+def _target(e):
+    return ("room", e["room"]) if "room" in e else ("door", e["door"])
+
+
+def apply_edits(L, sheet, floors):
+    """The sheet's own edits on its command list, before its fingerprint: move or hide the
+    label of a room or a door (the commands the library tagged with it), add a note beside
+    one, or dimension a door's opening. Returns report lines; an edit whose object the sheet
+    does not show is an orphan, reported and skipped."""
+    edits = sheet.get("edits") or []
+    if not edits:
+        return [], set()
+    f = floors.get(sheet["drawing"].partition(":")[2])
+    rooms = {r["id"]: r for r in f.rooms} if f else {}
+    doors = {o.id: o for o in f.openings} if f else {}
+    shown = {t for t in L.tags if t}
+    out, touched = [], set()
+    for e in edits:
+        t = _target(e)
+        name, op = f"{t[0]} {t[1]}", e["op"]
+        if op in ("move", "hide") and t not in shown:
+            out.append(f"MỒ CÔI {op} {name}: tờ không có nhãn mang mã này")
+            continue
+        if op == "move":
+            for i, tag in enumerate(L.tags):
+                cid, _, body = L.cmds[i].partition(" ")
+                if tag == t and cid != "layer.current":
+                    kw = json.loads(body)
+                    for k in MOVE_KEYS:
+                        if k in kw:
+                            kw[k] = _shift(kw[k], e.get("dx", 0), e.get("dy", 0))
+                    L.cmds[i] = f"{cid} {json.dumps(kw, ensure_ascii=False)}"
+            touched.add(t)
+        elif op == "hide":  # layer switches stay: the commands after them rely on them
+            pairs = [(c, tag) for c, tag in zip(L.cmds, L.tags) if tag != t or c.startswith("layer.current ")]
+            L.cmds, L.tags = [c for c, _ in pairs], [tag for _, tag in pairs]
+        elif op == "note":
+            at = rooms[t[1]]["at"] if t[0] == "room" and t[1] in rooms else \
+                doors[t[1]].centre if t[0] == "door" and t[1] in doors else None
+            if at is None:
+                out.append(f"MỒ CÔI {op} {name}: bảng số không có đối tượng này trên tầng của tờ")
+                continue
+            L.ma = ("note", t[1])
+            touched.add(L.ma)
+            L.mtext((at[0] + e.get("dx", 0), at[1] + e.get("dy", -900)), e["text"], L.size("text"), "A-ANNO")
+            L.ma = None
+        elif op == "dim":
+            o = doors.get(t[1]) if t[0] == "door" else None
+            if o is None:
+                out.append(f"MỒ CÔI {op} {name}: kích thước chỉ neo được vào một cửa của tầng")
+                continue
+            w, (s0, s1) = o.wall, o.span
+            face = w.lo if e.get("face", "lo") == "lo" else w.hi
+            off = e.get("offset", -600 if face == w.lo else 600)
+            L.ma = ("dim", o.id)
+            touched.add(L.ma)
+            L.dim(w.at(s0, face), w.at(s1, face), w.at((s0 + s1) / 2, face + off), round(w.angle) % 180)
+            L.ma = None
+        out.append(f"ÁP {op} {name}")
+    return out, touched
+
+
+def _pts(v):
+    if isinstance(v, dict):
+        return _pts(v.get("p"))
+    if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v):
+        return [tuple(v)]
+    return [q for x in v for q in _pts(x)] if isinstance(v, list) else []
+
+
+def grow(ext, L, touched):
+    """The extent with every point of the edited commands in it, and a margin of two text
+    heights: a moved label, a note or a dimension must not sit over the frame."""
+    pts = [q for c, t in zip(L.cmds, L.tags) if t in touched
+           for k, v in json.loads(c.partition(" ")[2] or "{}").items() if k in MOVE_KEYS for q in _pts(v)]
+    if not pts:
+        return ext
+    m = 2 * L.size("text")
+    return (min([ext[0]] + [x - m for x, _ in pts]), min([ext[1]] + [y - m for _, y in pts]),
+            max([ext[2]] + [x + m for x, _ in pts]), max([ext[3]] + [y + m for _, y in pts]))
+
+
+def _texts(doc):
+    return [(e.plain_text().strip(), (round(e.dxf.insert.x), round(e.dxf.insert.y)))
+            for e in doc.modelspace().query("MTEXT") if e.dxf.layer != FRAME]
+
+
+def recognize(given, edited, sheet, floors):
+    """Hand edits between the file the build gave and the one on disk, as sheet edits: a room
+    name moved (`move`) or deleted (`hide`), a new text (`note` by the nearest room). Rooms
+    that share a name are told apart by where their label was. What does not map — another
+    text moved or deleted, lines, dimensions — comes back as plain lines to report, so the
+    rebuild never drops a hand edit without saying so. `given` and `edited` are ezdxf docs."""
+    a, b = _texts(given), _texts(edited)
+    f = floors.get(sheet["drawing"].partition(":")[2])
+    rooms = f.rooms if f else []
+    gone = [(t, p) for t, p in a if (t, p) not in b]
+    new = [(t, p) for t, p in b if (t, p) not in a]
+    edits, left, deltas = [], [], []
+    for text in sorted({t for t, _ in gone}):
+        old = [p for t, p in gone if t == text]
+        came = [p for t, p in new if t == text]
+        named = [r for r in rooms if r["name"] == text]
+        for pa in old:
+            pb = min(came, key=lambda q: math.dist(q, pa)) if came else None
+            if pb is not None:
+                came.remove(pb)
+                new.remove((text, pb))
+            if named:  # the room whose label stood nearest where this one was
+                r = min(named, key=lambda x: math.dist(x["at"], pa))
+                if pb is None:
+                    edits.append({"op": "hide", "room": r["id"]})
+                else:
+                    edits.append({"op": "move", "room": r["id"], "dx": pb[0] - pa[0], "dy": pb[1] - pa[1]})
+                    deltas.append((pb[0] - pa[0], pb[1] - pa[1]))
+            elif pb is None:
+                left.append(f"chữ {text!r} bị xoá")
+            else:
+                left.append(f"chữ {text!r} dời ({pb[0] - pa[0]}, {pb[1] - pa[1]})")
+    # A line that moved with its room's name (the area, the second line of a long name) is
+    # carried by that room's move: drop it from what is left.
+    left = [x for x in left if not any(x.endswith(f"dời ({dx}, {dy})") for dx, dy in deltas)]
+    for text, pb in new:
+        if rooms:
+            r = min(rooms, key=lambda x: math.dist(x["at"], pb))
+            edits.append({"op": "note", "room": r["id"], "text": text, "dx": pb[0] - r["at"][0],
+                          "dy": pb[1] - r["at"][1]})
+        else:
+            left.append(f"chữ mới {text!r}")
+    other = lambda e: e.dxftype() != "MTEXT" and e.dxf.layer != FRAME  # noqa: E731
+    oa, ob = _layers(given, other), _layers(edited, other)
+    left += [f"lớp {k}: nét hay kích thước đổi" for k in sorted(set(oa) | set(ob)) if oa.get(k) != ob.get(k)]
+    return edits, left
+
+
 # ---- commands -------------------------------------------------------------------
 
 def load_state(folder):
@@ -313,8 +477,53 @@ def _list_rows(sheets, built, out_dir, st, report):
     return rows, bad
 
 
+def _build(L, sheet, got, d, st, args, steps, date, tmp, report, floors):
+    """Edit, frame, run CADCraft and check one sheet drawn on L into tmp.
+    Returns (path, state entry, lines, bad) or None when it could not be built; raises
+    RuntimeError when CADCraft fails."""
+    sid, is_list = sheet["id"], sheet["drawing"] == "list"
+    todo, ext = got
+    lines = []
+    if not is_list:
+        edit_lines, touched = apply_edits(L, sheet, floors)
+        lines += [f"  {sid} {x}" for x in edit_lines]
+        if ext is not None:
+            ext = grow(ext, L, touched)
+    if ext is None:
+        report.append(f"{sid}: hình trống: {'; '.join(todo)}")
+        return None
+    scale = L.scale
+    content = content_fingerprint(L.cmds)
+    prev = st["sheets"].get(sid)
+    prev = prev if prev and "content" in prev else None
+    reason = "Cập nhật danh mục theo các tờ" if is_list else args.reason
+    n, revs, changed = revision(prev, content, reason, date)
+    paper, fits = paper_for(ext, scale, len(revs), sheet.get("paper"))
+    if not fits:
+        report.append(f"{sid}: hình không lọt khổ {paper} ở tỉ lệ 1:{scale}")
+    # Approvals hold for the drawing they were given to: any change drops them, finished or not.
+    done = {} if changed else dict((prev or {}).get("steps", {}))
+    frame(L, sheet, ext, paper, scale, title_values(d, sheet, scale, paper, n, revs[-1][2], steps, done), revs)
+    path = pathlib.Path(tmp) / f"{sid}.dxf"
+    code, _, err = run(L.cmds, path)
+    if code != 0 or not path.exists():
+        raise RuntimeError(f"{sid}: CADCraft lỗi {code}: {err.strip()[-600:]}")
+    res = dxf_check.check(str(path), "X-AREA", "A-WALL", "AC1032")
+    fails = [f"{r['title']}: {'; '.join(r['details'][:3])}" for r in res if r["status"] == "fail"]
+    status = status_after(prev, content, bool(fails))
+    entry = {**(prev or {}), "status": status, "revision": n, "revisions": revs, "content": content,
+             "paper": paper, "steps": done, "checks": fails}
+    if changed:
+        entry.pop("approved", None)
+    lines.insert(0, f"{sid}: {'GHI' if changed else 'không đổi'}  lần {n}  {status}  {paper}")
+    lines += [f"  {sid} KHÔNG ĐẠT  {f}" for f in fails]
+    lines += [f"  {sid} — {t}" for t in todo]  # left for the handover: not drawn, defaults used, choices open
+    return path, entry, lines, bool(fails)
+
+
 def dung(args, combined=True):
-    """Build every sheet into a scratch folder first; write nothing unless every sheet built."""
+    """Build every sheet into a scratch folder first; write nothing unless every sheet built
+    and no sheet on disk was edited by hand (or the architect said what to do with it)."""
     folder = pathlib.Path(args.folder)
     params = folder / "params.json"
     d, dups = params_check.load(params)
@@ -328,87 +537,148 @@ def dung(args, combined=True):
         print("LỖI   sheets: bảng số chưa có danh sách tờ")
         return 1
     want = set(args.sheets.split(",")) if args.sheets else None
+    keep = set((args.keep or "").split(",")) - {""}
+    absorb = set((args.absorb or "").split(",")) - {""}
     st = load_state(folder)
     date = ngay(args.date)
+    out_dir = folder / "to"
+    for sid in set((getattr(args, "release", None) or "").split(",")) - {""}:
+        t = st["sheets"].get(sid, {})
+        if t.get("status") == "kts_keeps":  # the architect gives the sheet back: the build may overwrite it
+            disk = out_dir / f"{sid}.dxf"
+            t.update(status="done", **({"file": van(disk)["all"]} if disk.exists() else {}))
+            print(f"TRẢ LẠI  {sid}: lệnh dựng dựng lại và ghi đè tờ này")
     steps = d.get("title_block", {}).get("approvals") or ["Duyệt"]
     floors = {lv["name"]: Floor(d, lv["name"]) for lv in d["levels"]}  # built once for every sheet
-    out_dir = folder / "to"
-    report, bad, built, new_state, lines = [], False, {}, {}, []
-    order = [x for x in sheets if x["drawing"] != "list"] + [x for x in sheets if x["drawing"] == "list"]
-    with tempfile.TemporaryDirectory() as tmp:
-        for sheet in order:
-            sid, is_list = sheet["id"], sheet["drawing"] == "list"
-            if want and sid not in want and not is_list:
+    report, bad, built, new_state, msgs = [], False, {}, {}, {}
+    absorbed, kept, blocked = {}, [], []
+
+    def hand_pass(sids):
+        """A sheet whose file on disk differs from what the build last wrote: keep, absorb, or stop."""
+        for sid in sids:
+            disk, known = out_dir / f"{sid}.dxf", st["sheets"].get(sid, {}).get("file")
+            if not disk.exists():
                 continue
-            scale = DETAIL_SCALE if sheet["drawing"] == "door_details" else d["project"]["scale"]
-            L = Lenh(scale)
-            L.setup()
-            if is_list:
+            now = van(disk) if known else None
+            if known and now["all"] == known:
+                continue
+            now = now or van(disk)
+            if sid in keep:
+                new_state[sid] = {**st["sheets"].get(sid, {}), "status": "kts_keeps", "file": now["all"],
+                                  "layers": now["layers"]}
+                built.pop(sid, None)
+                kept.append(sid)
+                msgs[sid] = [f"{sid}: KTS GIỮ  từ nay lệnh dựng không ghi đè tờ này"]
+            elif not known:
+                blocked.append(f"{sid}: có file trên đĩa mà lệnh dựng chưa từng ghi; chỉ --keep {sid} được, hay bỏ file")
+            elif sid in absorb:
+                given = folder / ".giao" / f"{sid}.dxf"
+                if not given.exists():
+                    blocked.append(f"{sid}: không có bản giao (.giao/{sid}.dxf) để so nên không mang theo được; "
+                                   f"--keep {sid}, hay bỏ file sửa tay")
+                    continue
+                sheet = next(x for x in sheets if x["id"] == sid)
+                absorbed[sid] = (recognize(ezdxf.readfile(str(given)), ezdxf.readfile(str(disk)), sheet, floors), now)
+            else:
+                changed = ", ".join(k for k in sorted(set(now["layers"]) | set(st["sheets"][sid].get("layers", {})))
+                                    if now["layers"].get(k) != st["sheets"][sid].get("layers", {}).get(k))
+                blocked.append(f"{sid}: file trên đĩa khác lúc lệnh dựng ghi, ở lớp {changed}")
+
+    def make(sheet, tmp, list_rows=None):
+        nonlocal bad
+        sid = sheet["id"]
+        scale = DETAIL_SCALE if sheet["drawing"] == "door_details" else d["project"]["scale"]
+        L = Lenh(scale)
+        L.setup()
+        if list_rows is not None:
+            got = draw_list(L, list_rows)
+        else:
+            try:
+                got = draw(L, d, sheet, floors)
+            except ValueError as e:
+                bad = True
+                report.append(f"{sid}: không dựng được: {e}")
+                new_state[sid] = {**st["sheets"].get(sid, {}), "status": "failed"}
+                return
+            if got is None:
+                report.append(f"{sid}: chưa có khâu vẽ loại hình {sheet['drawing']!r}; tờ mang nhãn "
+                              "\"anh tự làm\", lý do \"thư viện vẽ chưa có loại hình đó\"")
+                new_state[sid] = {"status": "not_drawn"}
+                return
+        one = _build(L, sheet, got, d, st, args, steps, date, tmp, report, floors)
+        if one is None:
+            bad = True
+            return
+        built[sid], new_state[sid], msgs[sid], failed = one
+        bad = bad or failed
+
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            for sheet in sheets:
+                sid = sheet["id"]
+                if sheet["drawing"] == "list" or (want and sid not in want):
+                    continue
+                if st["sheets"].get(sid, {}).get("status") == "kts_keeps":
+                    report.append(f"{sid}: KTS giữ tờ này, lệnh dựng không dựng lại, không ghi đè")
+                    continue
+                make(sheet, tmp)
+            hand_pass([x["id"] for x in sheets if x["id"] in built])
+            for sheet in (x for x in sheets if x["drawing"] == "list"):  # after the pass: kept sheets read from disk
                 rows, list_bad = _list_rows(sheets, built, out_dir, st, report)
                 bad = bad or list_bad
-                rows.append({"SO_HIEU": sid, "TEN_TO": sheet["name"], "TI_LE": "-", "KHO": sheet.get("paper", "-"),
-                             "LAN_SUA": "xem khung tên", "GHI_CHU": "-"})  # the list names itself too
-                got = draw_list(L, rows)
-            else:
-                try:
-                    got = draw(L, d, sheet, floors)
-                except ValueError as e:
-                    bad = True
-                    report.append(f"{sid}: không dựng được: {e}")
-                    new_state[sid] = {**st["sheets"].get(sid, {}), "status": "failed"}
-                    continue
-                if got is None:
-                    report.append(f"{sid}: chưa có khâu vẽ loại hình {sheet['drawing']!r}; tờ mang nhãn "
-                                  "\"anh tự làm\", lý do \"thư viện vẽ chưa có loại hình đó\"")
-                    new_state[sid] = {"status": "not_drawn"}
-                    continue
-            todo, ext = got
-            if ext is None:
-                bad = True
-                report.append(f"{sid}: hình trống: {'; '.join(todo)}")
-                continue
-            content = content_fingerprint(L.cmds)
-            prev = st["sheets"].get(sid)
-            prev = prev if prev and "content" in prev else None
-            reason = "Cập nhật danh mục theo các tờ" if is_list else args.reason
-            n, revs, changed = revision(prev, content, reason, date)
-            paper, fits = paper_for(ext, scale, len(revs), sheet.get("paper"))
-            if not fits:
-                report.append(f"{sid}: hình không lọt khổ {paper} ở tỉ lệ 1:{scale}")
-            # Approvals hold for the drawing they were given to: any change drops them, finished or not.
-            done = {} if changed else dict((prev or {}).get("steps", {}))
-            frame(L, sheet, ext, paper, scale, title_values(d, sheet, scale, paper, n, revs[-1][2], steps, done), revs)
-            path = pathlib.Path(tmp) / f"{sid}.dxf"
-            code, _, err = run(L.cmds, path)
-            if code != 0 or not path.exists():
-                print(f"{sid}: CADCraft lỗi {code}: {err.strip()[-600:]}")
-                print("Không ghi tờ nào, trang-thai.json giữ nguyên.")
-                return 4
-            res = dxf_check.check(str(path), "X-AREA", "A-WALL", "AC1032")
-            fails = [f"{r['title']}: {'; '.join(r['details'][:3])}" for r in res if r["status"] == "fail"]
-            status = status_after(prev, content, bool(fails))
-            entry = {**(prev or {}), "status": status, "revision": n, "revisions": revs, "content": content,
-                     "paper": paper, "steps": done, "checks": fails}
-            if changed:
-                entry.pop("approved", None)
-            built[sid], new_state[sid] = path, entry
-            bad = bad or bool(fails)
-            lines.append(f"{sid}: {'GHI' if changed else 'không đổi'}  lần {n}  {status}  {paper}")
-            lines += [f"  {sid} KHÔNG ĐẠT  {f}" for f in fails]
-            lines += [f"  {sid} — {t}" for t in todo]  # left for the handover: not drawn, defaults used, choices open
-        if combined and any(sheet["drawing"].partition(":")[0] == "plan" and sheet["id"] in built for sheet in sheets):
+                rows.append({"SO_HIEU": sheet["id"], "TEN_TO": sheet["name"], "TI_LE": "-",
+                             "KHO": sheet.get("paper", "-"), "LAN_SUA": "xem khung tên", "GHI_CHU": "-"})
+                make(sheet, tmp, rows)
+                hand_pass([sheet["id"]])
+        except RuntimeError as e:
+            print(e)
+            print("Không ghi tờ nào, trang-thai.json giữ nguyên.")
+            return 4
+        if blocked:
+            for x in blocked:
+                print(f"DỪNG  {x}")
+            print("Không ghi tờ nào. Chạy lại với --absorb <số hiệu> để mang chỗ sửa tay vào bảng số, "
+                  "hay --keep <số hiệu> để KTS giữ tờ đó; hoặc bỏ file sửa tay.")
+            return 3
+        if absorbed:
+            raw = json.loads(params.read_text(encoding="utf-8"))
+            for sid, ((edits, left), now) in absorbed.items():
+                sh = next(x for x in raw["sheets"] if x["id"] == sid)
+                sh["edits"] = sh.get("edits", []) + edits
+                keep_dir = folder / "sua-tay"
+                keep_dir.mkdir(exist_ok=True)
+                shutil.copy(out_dir / f"{sid}.dxf", keep_dir / f"{sid}-lan-{st['sheets'][sid]['revision']}.dxf")
+                st["sheets"][sid].update(file=now["all"], layers=now["layers"])  # the KTS's file is known now
+                print(f"MANG THEO  {sid}: {len(edits)} chỗ thành lời sửa của tờ" +
+                      "".join(f"\n  {sid} không quy được: {x}" for x in left))
+            check = params_check.check(raw, [])
+            if check.errors:
+                for e in check.errors:
+                    print(f"LỖI   {e['path']}: {e['msg']}")
+                return 1
+            tmp_params = params.with_suffix(".tmp")
+            tmp_params.write_text(json.dumps(raw, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            os.replace(tmp_params, params)
+            st["sheets"].update({sid: new_state[sid] for sid in kept})  # a keep asked in the same run holds
+            save_state(folder, st)
+            print("Dựng lại với các lời sửa mang theo:")
+            return dung(argparse.Namespace(**{**vars(args), "absorb": None, "keep": None, "release": None}), combined)
+        if combined and any(x["drawing"].partition(":")[0] == "plan" and x["id"] in built for x in sheets):
             found = combined_checks(d, params, tmp)
             bad = bad or bool(found)
             report += found
         out_dir.mkdir(exist_ok=True)
-        for sid, path in built.items():  # every sheet built: now write them all
+        (folder / ".giao").mkdir(exist_ok=True)
+        for sid, path in built.items():  # every sheet built and none edited by hand: write them all
             os.replace(path, out_dir / f"{sid}.dxf")
+            shutil.copy(out_dir / f"{sid}.dxf", folder / ".giao" / f"{sid}.dxf")  # as given, to compare later
             fp = van(out_dir / f"{sid}.dxf")
             new_state[sid].update(file=fp["all"], layers=fp["layers"])
     st["sheets"].update(new_state)
     save_state(folder, st)
-    for line in lines:
-        print(line)
+    for sheet in sheets:
+        for line in msgs.get(sheet["id"], []):
+            print(line)
     for line in report:
         print(f"BÁO   {line}")
     return 5 if bad else 0
@@ -440,7 +710,8 @@ def duyet(args):
     save_state(folder, st)
     print(f"{args.id}: {step} {done[step]}; {t['status']}")
     with contextlib.redirect_stdout(io.StringIO()):  # the content is unchanged: same revision, new title text
-        code = dung(argparse.Namespace(folder=args.folder, sheets=args.id, reason=None, date=args.date), combined=False)
+        code = dung(argparse.Namespace(folder=args.folder, sheets=args.id, reason=None, date=args.date,
+                                       keep=None, absorb=None, release=None), combined=False)
     if code not in (0, 5):
         print(f"BÁO   {args.id}: dựng lại khung tên lỗi (mã {code}); duyệt đã ghi trong trang-thai.json")
     return 0
@@ -455,6 +726,9 @@ def main(argv=None):
     a.add_argument("--sheets")
     a.add_argument("--reason")
     a.add_argument("--date", default=today)
+    a.add_argument("--keep", help="sheets the architect keeps: never rebuilt over again")
+    a.add_argument("--absorb", help="sheets whose hand edits become their edits, then are rebuilt")
+    a.add_argument("--release", help="sheets the architect kept and now gives back to the build")
     b = sub.add_parser("duyet")
     b.add_argument("folder")
     b.add_argument("id")

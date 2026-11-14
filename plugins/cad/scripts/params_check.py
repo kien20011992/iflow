@@ -521,6 +521,36 @@ SHEET_LEVEL_KINDS = ("plan", "finish", "ceiling", "doors")  # drawing "<kind>:<l
 TITLE_TEXTS = ("client", "firm", "lead", "manager", "item", "discipline")
 
 
+EDIT_OPS = ("move", "note", "hide", "dim")
+
+
+def check_edits(edits, p, rep):
+    """A sheet's own edits: each one operation on one room or one door of the sheet."""
+    if edits is None:
+        return
+    if not isinstance(edits, list):
+        rep.err(f"{p}.edits", "phải là một danh sách")
+        return
+    for k, e in enumerate(edits):
+        q = f"{p}.edits[{k}]"
+        if not isinstance(e, dict):
+            rep.err(q, "phải là một bảng")
+            continue
+        op = one_of(e, "op", EDIT_OPS, q, rep)
+        targets = [t for t in ("room", "door") if t in e]
+        if len(targets) != 1 or not isinstance(e[targets[0]], str):
+            rep.err(q, "ghi đúng một trong room, door (id của đối tượng)")
+        for key in ("dx", "dy", "offset"):
+            if key in e and not is_int(e[key]) and not isinstance(e[key], float):  # a decimal: check_numbers names it
+                rep.err(f"{q}.{key}", "phải là milimét nguyên")
+        if op == "note" and not (isinstance(e.get("text"), str) and e["text"].strip()):
+            rep.err(f"{q}.text", "ghi chú cần chữ")
+        if op == "dim" and "door" not in e:
+            rep.err(q, "kích thước chỉ neo vào một cửa (door)")
+        if "face" in e and e["face"] not in ("lo", "hi"):
+            rep.err(f"{q}.face", "là lo hay hi, mặt tường đặt kích thước")
+
+
 def check_sheets(d, rep):
     """The optional sheet list the build command (lib/dung.py) draws, one file per sheet,
     and the title-block texts. A drawing kind no step draws yet is not an error here:
@@ -549,6 +579,7 @@ def check_sheets(d, rep):
                 if name in first_name:
                     rep.err(f"{p}.name", f"tên tờ {name!r} trùng sheets[{first_name[name]}]")
                 first_name.setdefault(name, i)
+            check_edits(sh.get("edits"), p, rep)
             if isinstance(drawing, str):
                 kind, _, ref = drawing.partition(":")
                 if kind in SHEET_LEVEL_KINDS and ref not in levels:

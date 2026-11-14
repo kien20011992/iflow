@@ -134,6 +134,14 @@ def main():
 
     # Edges the review found: an empty level, a door with no leaf block, a shaft
     # inside a room, a long command list split between runs.
+    # Object codes: each command keeps the object it draws, for sheet edits (lib/dung.py).
+    Lt = Lenh(100)
+    ve_tang(Lt, d, "L1", (0, 0))
+    rooms_tagged = {t[1] for t in Lt.tags if t and t[0] == "room"}
+    doors_tagged = {t[1] for t in Lt.tags if t and t[0] == "door"}
+    expect(len(Lt.tags) == len(Lt.cmds) and rooms_tagged and doors_tagged
+           and all(c.startswith(("mtext ", "circle ", "line ", "layer.current ")) for c, t in zip(Lt.cmds, Lt.tags) if t),
+           f"mã đối tượng: mỗi lệnh mang mã, {len(rooms_tagged)} phòng và {len(doors_tagged)} cửa có nhãn mang mã")
     todo, ext, _ = ve_tang(Lenh(100), d, "Mai", (0, 0))
     expect(ext is None and any("không có tường" in t for t in todo), "tầng trống: báo, không dừng cả lần chạy")
     d2 = json.loads(json.dumps(d))

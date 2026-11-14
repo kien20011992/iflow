@@ -268,6 +268,23 @@ cửa), `section:<tên>` hay `list` (danh mục, dựng sau cùng từ khung tê
 lệnh dựng báo "chưa có khâu" và không dựng. `paper` là A3, A2, A1 hay A0; bỏ trống thì lệnh
 dựng chọn khổ nhỏ nhất lọt hình. Hai tờ trùng `id` hay trùng `name` là lỗi.
 
+Mỗi tờ có thể mang `edits`, lời sửa trình bày của KTS cho riêng tờ đó, áp sau khi vẽ nên tờ
+khác không đổi:
+
+```json
+"edits": [{"op": "move", "room": "r4", "dx": -300, "dy": -300},
+          {"op": "note", "room": "r1", "text": "ốp gỗ", "dx": 1300},
+          {"op": "hide", "door": "o3"},
+          {"op": "dim", "door": "o2", "face": "lo", "offset": -600}]
+```
+
+`move` dời nhãn của phòng hay cửa (tên và diện tích, hay vòng mã cửa); `hide` ẩn nhãn đó; `note`
+thêm ghi chú cạnh phòng hay cửa (mặc định thấp hơn 900 mm); `dim` thêm kích thước lỗ cửa, đặt ở
+mặt tường `lo` hay `hi`, cách `offset` mm. Mỗi dòng ghi đúng một trong `room`, `door`. Đối tượng
+không có trên tờ thì lệnh dựng báo "mồ côi" và bỏ qua dòng đó. Khi KTS sửa tay file của một tờ,
+lệnh dựng dừng trước khi ghi đè; `--absorb <số hiệu>` mang chỗ sửa nhận ra được vào `edits`,
+`--keep <số hiệu>` để KTS giữ tờ đó, tới khi `--release <số hiệu>` trả tờ lại cho lệnh dựng.
+
 `title_block` ghi chữ của khung tên: `client` (chủ đầu tư), `firm` (đơn vị thiết kế),
 `lead` (chủ trì), `manager` (chủ nhiệm), `item` (hạng mục), `discipline` (bộ môn), và
 `approvals`, các bước duyệt theo thứ tự. Thiếu thì ô khung tên để "-" cho KTS điền;

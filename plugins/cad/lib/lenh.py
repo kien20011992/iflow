@@ -27,6 +27,10 @@ class Lenh:
         self._layer = None
         self._blocks = pathlib.Path(blocks)
         self._loaded = set()
+        # The object the next commands draw, as (kind, id) — ("room", "r1"), ("door", "o3") —
+        # kept beside each command in `tags`, so a sheet can move or hide one label (lib/dung.py).
+        self.ma = None
+        self.tags = []
 
     def size(self, key):
         return PAPER[key] * self.scale
@@ -36,6 +40,7 @@ class Lenh:
 
     def c(self, cid, **kw):
         self.cmds.append(f"{cid} {json.dumps(kw, ensure_ascii=False)}")
+        self.tags.append(self.ma)
 
     def layer(self, name):
         if name != self._layer:

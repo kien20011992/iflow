@@ -178,8 +178,10 @@ def nhan_cua(L, op, rooms, obstacles, emit=True):
 def ve_nhan_cua(L, op, ring):
     x0, y0, x1, y1 = bbox(ring)
     p = ((x0 + x1) / 2, (y0 + y1) / 2)
+    was, L.ma = L.ma, ("door", op.id)
     L.circle(p, (x1 - x0) / 2, "A-ANNO")
     L.mtext(p, op.label, L.size("text"), "A-ANNO")
+    L.ma = was
 
 
 def ten_phong(L, room, info, obstacles):
@@ -191,13 +193,15 @@ def ten_phong(L, room, info, obstacles):
     plan = cho_ten_phong(L, room, info, obstacles)
     if plan is None:
         return None
-    ve_ten_phong(L, plan)
+    ve_ten_phong(L, plan, room["id"])
     return [b for *_, b in plan]
 
 
-def ve_ten_phong(L, plan):
+def ve_ten_phong(L, plan, room_id=None):
+    was, L.ma = L.ma, (("room", room_id) if room_id else L.ma)
     for text, size, rot, at, _ in plan:
         L.mtext(at, text, size, "A-TEXT", rotation=rot)
+    L.ma = was
 
 
 def cho_ten_phong(L, room, info, obstacles):
@@ -282,9 +286,11 @@ def ten_phong_ngoai(L, room, info, obstacles, building):
                 break
         else:
             continue
+        was, L.ma = L.ma, ("room", room["id"])
         L.mtext((p[0], p[1] + (h + m) / 2), room["name"], h, "A-TEXT")
         L.mtext((p[0], p[1] - (h + m) / 2), area_txt, h, "A-TEXT")
         L.line(a, end, "A-TEXT")
+        L.ma = was
         return [nb, ab, grow([a, end], h / 10)]
     return None
 

@@ -145,9 +145,14 @@ the part on product 7 of `ve.md` says, with the review sheet
 ## Every user message
 
 - A remark on how a sheet looks — move a label, add a note, hide a label,
-  add a dimension — → change `build.py` or the group's own keys in
-  `params.json`, rebuild that group only, and show it again; it goes back
-  to `done`.
+  add a dimension — → one line in that sheet's `edits` in `params.json`
+  ([bang-so.md](../../references/bang-so.md), "Tờ và khung tên"), rebuild
+  that sheet only, and show it again; only that sheet changes.
+- The build stops because a sheet's file was edited by hand → never
+  overwrite it unasked: ask the architect whether to carry the edits into
+  the table (`--absorb <id>`, then name what could not be carried) or to
+  keep the sheet as theirs (`--keep <id>`, given back later with
+  `--release <id>`), one `AskUserQuestion`.
 - A new fact, a correction, a decision, or a change to the number table →
   record it in `project.md` as `/cad:project` does (a fact under its group,
   marked as said by the user; a decision with the option given up). The
