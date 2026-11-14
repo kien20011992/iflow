@@ -303,8 +303,9 @@ def stage_shape(d, rep):
         rep.err("site", f"loại công trình {proj['type']} cần phần khu đất")
 
     if proj.get("work") == "renovation":  # an existing slab or beam is measured, never assumed
+        st = d.get("structure")
         for k in ("slab", "beam"):
-            s = d.get("structure", {}).get(k)
+            s = st.get(k) if isinstance(st, dict) else None  # a malformed `structure` is named below
             if isinstance(s, dict) and s.get("by") != "user":
                 rep.err(f"structure.{k}.by", "cải tạo: sàn và dầm có sẵn là số đo, ghi by: user; chưa đo thì bỏ ô này")
     own = d.get("defaults")
@@ -319,7 +320,9 @@ def stage_shape(d, rep):
                 rep.err(f"defaults.{k}", 'cần {"value": …, "by": …}')
             else:
                 check_provenance(v, f"defaults.{k}", rep)
-                kind = keys[k].get(proj.get("work"), {}).get("kind", keys[k]["kind"])
+                work = proj.get("work")  # a bad `work` is named by one_of above
+                cell = keys[k].get(work) if work in WORKS else None
+                kind = cell.get("kind", keys[k]["kind"]) if isinstance(cell, dict) else keys[k]["kind"]
                 if kind in ("measure", "decision") and v.get("by") != "user":
                     rep.err(f"defaults.{k}.by", f"ô này là {kind} với dự án này: số KTS đưa hay đo được, ghi by: user")
 

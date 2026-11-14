@@ -143,6 +143,18 @@ def renovation_default_guessed(d):
     return "defaults.wet_ceiling_drop.by"
 
 
+def renovation_structure_not_a_table(d):
+    d["project"]["work"] = "renovation"
+    d["structure"] = [d["structure"]]
+    return "structure"
+
+
+def work_not_a_word(d):
+    d["project"]["work"] = ["new"]
+    d["defaults"] = {"curtain_slot": {"value": 150, "by": "user"}}
+    return "project.work"
+
+
 def drawing_twice(d):
     d["drawings"].append({"id": "plan:L1", "origin": [0, 90000]})
     return "drawings[4].id"
@@ -172,6 +184,8 @@ DEFECTS = [
     ("pho-da-nang.json", permit_without_height),
     ("pho-da-nang.json", renovation_structure_assumed),
     ("pho-da-nang.json", renovation_default_guessed),
+    ("pho-da-nang.json", renovation_structure_not_a_table),
+    ("pho-da-nang.json", work_not_a_word),
 ]
 
 

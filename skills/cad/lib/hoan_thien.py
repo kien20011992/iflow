@@ -56,6 +56,16 @@ def kiem(d):
             if mod is not None and not (isinstance(mod, list) and len(mod) == MODULE_LEN.get(pat, -1)
                                         and all(isinstance(v, int) and v > 0 for v in mod)):
                 errs.append(f"{p}.module: {mod!r} không hợp với mẫu {pat!r}")
+            elif mod is None and pat in MODULE_LEN:  # the default module must hold this pattern
+                try:
+                    sizes = du_lieu.lay(d, "tile_sizes")
+                except ValueError as e:
+                    sizes = {}
+                    errs.append(f"{p}.module: thiếu khổ, và {e}")
+                dm = sizes.get(pat) if isinstance(sizes, dict) else None
+                if sizes and not (isinstance(dm, list) and len(dm) == MODULE_LEN[pat]
+                                  and all(isinstance(v, int) and v > 0 for v in dm)):
+                    errs.append(f"{p}.module: thiếu khổ, và khổ mặc định (tile_sizes) không có mẫu {pat!r}")
             for u in c.get("uses", []):
                 if u not in ROOM_USES:
                     errs.append(f"{p}.uses: {u!r} không phải công năng phòng")
@@ -95,6 +105,14 @@ def kiem(d):
                 errs.append(f"{p}.step: cần inset và rise là milimét dương")
             elif h is not None and top is not None and h + st["rise"] >= top:
                 errs.append(f"{p}.step.rise: trần giữa {h + st['rise']} chạm đáy sàn trên ({top})")
+        cv = e.get("cove")
+        if cv is not None:
+            if not (isinstance(cv, int) and not isinstance(cv, bool) and cv > 0):
+                errs.append(f"{p}.cove: {cv!r} phải là milimét dương")
+            elif st is None:
+                errs.append(f"{p}.cove: khe hắt sáng cần step (giật cấp trần) đi kèm")
+            elif isinstance(st, dict) and isinstance(st.get("inset"), int) and cv >= st["inset"]:
+                errs.append(f"{p}.cove: {cv} phải nhỏ hơn step.inset ({st['inset']}), không thì ra ngoài phòng")
         if "drop" in e and not (isinstance(e["drop"], int) and e["drop"] >= 0):
             errs.append(f"{p}.drop: phải là milimét không âm")
         if "drain" in e and not (isinstance(e["drain"], list) and len(e["drain"]) == 2
@@ -173,6 +191,8 @@ def _nen(L, d, level, origin, floor, title):
     f = floor or Floor(d, level)
     todo, ext, nen = build_mau.ve_tang(L, d, level, origin, floor=f, phong=False, nhan=False, noi_that=False,
                                        title=title)
+    if nen is None:  # an empty level: ve_tang has said so in todo
+        return f, {}, todo, None, [], []
     rooms = {r["id"]: (r, nen["rooms"][r["id"]]) for r in f.rooms if r["id"] in nen["rooms"]}
     return f, rooms, todo, ext, nen["obstacles"], nen["soft"]
 
@@ -340,6 +360,8 @@ def ve_lat_san(L, d, level, origin, floor=None):
         raise ValueError("; ".join(errs))
     f, rooms, todo, ext, obstacles, soft = _nen(L, d, level, origin, floor,
                                                 "MẶT BẰNG LÁT SÀN {name} - TL 1:{scale}")
+    if ext is None:
+        return todo, None
     mac = {}
     codes, notes = gan(d, f, mac, tran=False)
     slope = du_lieu.lay(d, "floor_slope", mac)
@@ -376,7 +398,7 @@ def ve_lat_san(L, d, level, origin, floor=None):
         mod, dflt = used.get(code, (c.get("module"), False))
         size = "×".join(map(str, mod)) + (" (mặc định)" if dflt else "") if mod and c["pattern"] != "lines" else "-"
         rows.append([code, c["what"], size])
-        if dflt:
+        if dflt and size != "-":
             notes.append(f"{code}: khổ {size}")
     leg = bang(L, ext[0], ext[1] - 2 * L.size("title"), "BẢNG MÃ VẬT LIỆU SÀN",
                [("MÃ", 20), ("VẬT LIỆU", 95), ("KHỔ VIÊN", 40)], rows,
@@ -396,6 +418,8 @@ def ve_tran(L, d, level, origin, floor=None):
         raise ValueError("; ".join(errs))
     f, rooms, todo, ext, obstacles, soft = _nen(L, d, level, origin, floor,
                                                 "MẶT BẰNG TRẦN {name} - TL 1:{scale}")
+    if ext is None:
+        return todo, None
     mac = {}
     codes, notes = gan(d, f, mac)
     cl = d["finishes"]["ceiling"]

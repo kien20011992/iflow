@@ -78,7 +78,10 @@ def mat_cat(L, d, section, origin, floors=None):
     built once by the caller (built here when not given)."""
     L.origin = origin
     todo = []
-    S = structure(d, todo)
+    try:
+        S = structure(d, todo)
+    except ValueError as e:  # a renovation's slab or beam not measured yet: ask, do not guess
+        return [f"mặt cắt {section['name']}: chưa vẽ, {e}"], None
     cut = Cut(section, d["grid"])
     if not cut.segments:
         return [f"mặt cắt {section['name']}: đường cắt không đi theo trục"], None

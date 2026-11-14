@@ -10,7 +10,11 @@ room set by hand with a stepped ceiling, the rest coded by room use.
 
 1. The table check passes that part and names each planted defect; a room
    no code covers stays uncoded instead of borrowing one; a door taller than
-   its room's ceiling comes back as a question.
+   its room's ceiling comes back as a question. Inputs that once crashed a
+   sheet are named or reported instead: a cove that is not a positive number,
+   has no step, or is wider than its step; a plank code with no module when
+   the project's own default sizes hold no plank; an empty level; a
+   renovation's section before its slab is measured.
 2. Both sheets of the ground floor build through CADCraft. Read back: one
    hatch per patterned room, in each room the code the table gives it (and on
    the ceiling sheet its height), every code in the legend, no code the table
@@ -47,6 +51,7 @@ sys.dont_write_bytecode = True
 import ezdxf  # noqa: E402
 import dxf_check  # noqa: E402
 import hoan_thien  # noqa: E402
+import mat_cat  # noqa: E402
 import plan_check  # noqa: E402
 from bang_so import Floor  # noqa: E402
 from chay import find_cli, run  # noqa: E402
@@ -82,6 +87,9 @@ DEFECTS = [
     ("một công năng thuộc hai mã", lambda f: f["floor"]["S3"]["uses"].append("wet"), "'wet'"),
     ("phòng không có thật", lambda f: f["rooms"][1].update(room="r9"), "r9"),
     ("mẫu tô lạ", lambda f: f["floor"]["S1"].update(pattern="herringbone"), "herringbone"),
+    ("khe hắt sáng ghi bằng chữ", lambda f: f["rooms"][0].update(cove="150"), "cove"),
+    ("khe hắt sáng không có giật cấp", lambda f: f["rooms"][1].update(cove=100), "cove"),
+    ("khe hắt sáng rộng hơn giật cấp", lambda f: f["rooms"][0].update(cove=600), "cove"),
 ]
 
 
@@ -140,9 +148,28 @@ def part_one():
     tally(say(any("chưa có mã sàn" in t for t in todo), "tờ lát sàn báo phòng chưa có mã"))
     d = table()
     d["finishes"]["rooms"][0].update(ceiling_height=2600)
-    del d["finishes"]["rooms"][0]["step"]
+    del d["finishes"]["rooms"][0]["step"], d["finishes"]["rooms"][0]["cove"]  # a cove needs its step
     todo, _ = hoan_thien.ve_tran(Lenh(100), d, LEVEL, (0, 0))
     tally(say(any("thắc mắc" in t for t in todo), "cửa cao hơn trần thành câu hỏi"))
+    # Edges the review of the patches found.
+    d = table()
+    d["defaults"] = {"tile_sizes": {"value": {"tile": [800, 800]}, "by": "user"}}
+    d["finishes"]["floor"]["S3"].update(pattern="plank")
+    errs = hoan_thien.kiem(d)
+    tally(say(any("S3.module" in e and "plank" in e for e in errs),
+              "mã ván không ghi khổ, khổ mặc định của dự án không có ván: báo, không dừng giữa chừng"))
+    for name, ve in (("lát sàn", hoan_thien.ve_lat_san), ("trần", hoan_thien.ve_tran)):
+        todo, ext = ve(Lenh(100), table(), "Mai", (0, 0))
+        tally(say(ext is None and any("không có tường" in t for t in todo), f"tờ {name} của tầng trống: báo, không dừng"))
+    d = table()
+    d["finishes"]["floor"]["S3"].update(pattern="lines")
+    todo, _ = hoan_thien.ve_lat_san(Lenh(100), d, LEVEL, (0, 0))
+    tally(say(not any("khổ -" in t for t in todo), "mã sàn dạng thanh dùng khổ mặc định: không ghi dòng 'khổ -'"))
+    d = cai_tao()
+    del d["structure"]["slab"]
+    todo, ext = mat_cat.mat_cat(Lenh(100), d, d["sections"][0], (0, 0))
+    tally(say(ext is None and any("slab" in t for t in todo),
+              "mặt cắt nhà cải tạo chưa đo sàn: báo xin số đo, không dừng cả lần dựng"))
     return passed, failed
 
 
