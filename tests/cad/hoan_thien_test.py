@@ -19,9 +19,14 @@ room set by hand with a stepped ceiling, the rest coded by room use.
 3. The same step on two other kinds of project, with one code covering every
    room use: the B&B hotel (bnb-ktdd5.json) and a flat under renovation made
    from the townhouse (walls and openings kept as `existing`, one wall
-   `demolish`). Numbers the table leaves open come from the data by building
-   type: the renovated flat lowers no wet floor and draws no drain; the hotel,
-   whose data is still empty, uses the model's picks and says so. Both sheets
+   `demolish`, slab and beam measured). Numbers the table leaves open come from
+   the data by building type and kind of work: the renovated flat lowers no
+   wet floor, yet its WC still drains, and the sheet asks for the measured
+   spot of a drain that was there before; a drain given where it was measured
+   is drawn there. Without its measured slab and beam, or
+   without the measured ceiling of its WC, the ceiling stops and asks for the
+   measurement instead of guessing. The hotel, whose data is still empty, uses
+   the model's picks and says so. Both sheets
    of each build through CADCraft with dxf_check.py failing nothing and no
    audit error (plan_check.py runs on the renovation; the B&B's own floor
    plans fail it, as a sample layout).
@@ -100,6 +105,7 @@ def cai_tao():
     for o in fl["walls"] + fl["openings"]:
         if not o["id"].startswith(("wWC", "o4")):
             o["phase"] = "existing"
+    d["structure"].update(slab={"value": 120, "by": "user"}, beam={"value": [220, 350], "by": "user"})
     fl["walls"].append({"id": "wX", "from": [["1", 2000], ["A", 1000]], "to": [["1", 2000], ["A", 3000]],
                         "type": "int", "align": "center", "phase": "demolish"})
     return d
@@ -203,10 +209,24 @@ def part_two(cli):
 def part_three(cli):
     passed = failed = 0
     bnb = json.loads((ROOT / "tests/cad/bang-so/bnb-ktdd5.json").read_text(encoding="utf-8"))
+    for name, change, word in (("trần khu ướt chưa đo", lambda d: None, "measure"),
+                               ("sàn và dầm chưa đo", lambda d: d["structure"]["beam"].update(by="default"), "cải tạo")):
+        d = cai_tao()
+        d["finishes"] = copy.deepcopy(ALL_USES)
+        change(d)
+        try:
+            hoan_thien.gan(d, Floor(d, LEVEL))
+            ok = say(False, f"căn hộ cải tạo, {name}: phải dừng và xin số đo")
+        except ValueError as e:
+            ok = say(word in str(e), f"căn hộ cải tạo, {name}: dừng và xin số đo")
+        passed += ok
+        failed += not ok
     flat = cai_tao()
     with tempfile.TemporaryDirectory() as tmp:
         for name, d, lv in (("khách sạn", bnb, "L2"), ("căn hộ cải tạo", flat, LEVEL)):
             d["finishes"] = copy.deepcopy(ALL_USES)
+            if d is flat:  # the WC's ceiling, measured on site
+                d["finishes"]["rooms"] = [{"level": LEVEL, "room": "r4", "ceiling_height": 2500, "by": "user"}]
             d["drawings"] = [x for x in d["drawings"] if x["id"] == f"plan:{lv}"]
             f = Floor(d, lv)
             wet = [r["id"] for r in f.rooms if r["use"] == "wet"]
@@ -221,8 +241,9 @@ def part_three(cli):
                     msp = ezdxf.readfile(str(out)).modelspace()
                     drains = len(msp.query('CIRCLE[layer=="A-FLOR"]'))
                     if d is flat and fam == "floor":
-                        ok &= say(drains == 0 and any("cải tạo" in t and "= 0" in t for t in todo),
-                                  f"{name}: khu ướt không hạ cốt, không phễu ({drains} phễu), số lấy từ dữ liệu căn hộ cải tạo")
+                        ok &= say(drains == len(wet) and any("cải tạo" in t and "= 0" in t for t in todo)
+                                  and any("phễu có sẵn thì đo" in t for t in todo),
+                                  f"{name}: khu ướt không hạ cốt mà vẫn có phễu ({drains}), xin số đo phễu có sẵn")
                         ok &= say(len(msp.query('*[layer=="A-DEMO"]')) > 0, f"{name}: tường phá hiện trên nền")
                     if d is bnb and fam == "ceiling":
                         picks = [t for t in todo if "máy chọn" in t]
@@ -237,6 +258,17 @@ def part_three(cli):
                               + (f": {fails}" if fails else ""))
                 passed += ok
                 failed += not ok
+        d = cai_tao()  # the WC's drain measured on site: drawn where it was measured, nothing asked
+        d["finishes"] = copy.deepcopy(ALL_USES)
+        wc = next(r for r in Floor(d, LEVEL).rooms if r["use"] == "wet")
+        d["finishes"]["rooms"] = [{"level": LEVEL, "room": wc["id"], "ceiling_height": 2500,
+                                   "drain": list(wc["at"]), "by": "user"}]
+        L = Lenh(100)
+        todo, _ = hoan_thien.ve_lat_san(L, d, LEVEL, (0, 0))
+        ok = say(not any("phễu" in t and ("có sẵn thì đo" in t or "không có chỗ" in t) for t in todo),
+                 "căn hộ cải tạo: phễu đã đo vẽ đúng chỗ đo, không xin lại")
+        passed += ok
+        failed += not ok
     return passed, failed
 
 

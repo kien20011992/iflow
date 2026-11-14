@@ -42,7 +42,7 @@ Mỗi ô là một bảng:
 |---|---|---|
 | `type` | có | `house`, `apartment`, `hotel` hay `apartment_building`. |
 | `work` | có | `new` (xây mới) hay `renovation` (cải tạo). |
-| `depth` | có | `construction` (gần thi công) hay `scheme` (phương án). |
+| `depth` | có | Giai đoạn hồ sơ: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở) hay `construction` (kỹ thuật thi công). |
 | `place` | có | `{"province": …, "ward": …, "street": …}`; tỉnh không được trống. |
 | `site` | trừ căn hộ | `{"edges_mm": [cạnh 0, cạnh 1, …]}` (ít nhất ba cạnh, milimét) hoặc `{"from_dxf": "<file>"}`. Số đo thế giới thật. |
 | `street_edge` | không | Số của cạnh giáp đường. |

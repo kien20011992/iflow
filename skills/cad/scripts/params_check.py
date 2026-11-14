@@ -18,7 +18,7 @@ import sys
 SCHEMA = "cad-params/1"
 PROJECT_TYPES = ("house", "apartment", "hotel", "apartment_building")
 WORKS = ("new", "renovation")
-DEPTHS = ("construction", "scheme")
+DEPTHS = ("scheme", "permit", "construction")  # hồ sơ phương án, xin phép hay thiết kế cơ sở, kỹ thuật thi công
 LEVEL_KINDS = ("basement", "ground", "typical", "roof")
 PHASES = ("existing", "demolish", "new", "future")
 ALIGNS = ("center", "left", "right")

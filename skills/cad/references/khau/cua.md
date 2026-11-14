@@ -46,12 +46,12 @@ rồi khoá dữ liệu ghi ở cột thứ ba.
 |---|---|---|---|
 | Vị trí, bề rộng, chiều mở từng ô cửa | Có sẵn | Bản vẽ KTS, đã vào `openings` của từng tầng; cải tạo mà giữ ô cũ thì số đo | Không hỏi |
 | Mã cửa | Văn phòng | File mẫu văn phòng; không có thì `door_codes` | Không hỏi |
-| Mã, loại, rộng, cao, bệ của từng loại cửa | Có sẵn | `types.openings` | Không hỏi |
+| Mã, loại, bề rộng của từng loại cửa | Có sẵn | `types.openings`; cao và bệ ở hai dòng dưới | Không hỏi |
 | Gom cửa thành loại | Suy | Cùng loại, rộng, cao, bệ, số cánh, vật liệu là một mã | Không hỏi |
 | Một ô cửa khác cỡ với mã của nó | Quyết | Không chọn thay: `kiem` báo lỗi; hỏi đặt mã mới hay sửa cửa | Khi phát hiện |
 | Số lượng mỗi mã trên mỗi tầng | Suy | Đếm ô cửa đứng sau khi xong việc, cụm đặt lặp tính đủ từng lần | Không hỏi |
 | Cao cửa | Quyết | `height` của mã. Đường đầu cửa chốt ở trạm 5 theo `door_head_interior`, `door_head_exterior` | Trạm 5 |
-| Cao cửa ở hồ sơ `scheme` | Suy | Không đoán: hình đứng bỏ mã thiếu chiều cao, ghi vào danh sách giao | Không hỏi |
+| Cao cửa ở hồ sơ `scheme` hay `permit` | Suy | Không đoán: hình đứng bỏ mã thiếu chiều cao, ghi vào danh sách giao | Không hỏi |
 | Cao bệ cửa sổ; kính an toàn hay lan can khi bệ thấp | Luật, Quyết | `sill` của mã, chốt ở trạm 5 theo `window_sill` và `guard_height`; `luat_check.py` kiểm với bảng luật | Trạm 5 |
 | Vật liệu khung, kính, kiểu mở của mỗi mã (`what`) | Quyết | Nhóm cửa chốt ở trạm 5. Chưa có thì bảng ghi "chưa chọn", danh sách giao nêu mã khi hồ sơ là `construction` | Trạm 5 |
 | Số cánh (`leaves`), chia ô cố định và ô mở | Có sẵn, Suy | Bản vẽ nếu đã vẽ; trống thì một cánh như mặt bằng. Chia ô theo `window_opening`; hình đứng chưa vẽ chia ô | Không hỏi |

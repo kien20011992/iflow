@@ -94,6 +94,9 @@ def kiem(d):
                 errs.append(f"{p}.step.rise: trần giữa {h + st['rise']} chạm đáy sàn trên ({top})")
         if "drop" in e and not (isinstance(e["drop"], int) and e["drop"] >= 0):
             errs.append(f"{p}.drop: phải là milimét không âm")
+        if "drain" in e and not (isinstance(e["drain"], list) and len(e["drain"]) == 2
+                                 and all(isinstance(v, (int, float)) for v in e["drain"])):
+            errs.append(f"{p}.drain: cần [x, y] milimét của phễu đo được")
         if "by" in e and e["by"] not in SOURCES:
             errs.append(f"{p}.by: {e['by']!r} không thuộc {', '.join(SOURCES)}")
     return errs
@@ -110,6 +113,11 @@ def tran_mac_dinh(d, level, mac=None):
     """Flat ceiling height under the lowest beam: the floor height less slab,
     beam and the gap, rounded down."""
     lv = next(x for x in d["levels"] if x["name"] == level)
+    s = d.get("structure", {})
+    if d["project"]["work"] == "renovation" and not all(s.get(k, {}).get("by", "user") == "user" and k in s
+                                                         for k in ("slab", "beam")):
+        raise ValueError(f"{level}: cải tạo: trần phẳng cần bề dày sàn và cao dầm đo tại chỗ (structure, by: user), "
+                         "hay ceiling_height đo được của từng phòng")
     slab, beam = _ket_cau(d)
     r = du_lieu.lay(d, "ceiling_round_down", mac)
     return (lv["height"] - slab - beam - du_lieu.lay(d, "ceiling_service_gap", mac)) // r * r
@@ -127,10 +135,13 @@ def gan(d, f, mac=None):
             for rid in e.get("rooms", [e.get("room")]):
                 explicit.setdefault(rid, {}).update({k: v for k, v in e.items() if k not in ("level", "room", "rooms")})
     out, notes, by_rule = {}, [], {}
-    flat = tran_mac_dinh(d, f.level, mac)
-    if not all(k in d.get("structure", {}) for k in ("slab", "beam")):
-        slab, beam = _ket_cau(d)
-        notes.append(f"{f.level}: sàn dày {slab}, dầm cao {beam} như mặt cắt, khi bảng số chưa có phần kết cấu")
+    flat = None
+    if any("ceiling_height" not in explicit.get(r["id"], {}) for r in f.rooms):
+        flat = tran_mac_dinh(d, f.level, mac)
+        s = d.get("structure", {})
+        if not all(s.get(k, {}).get("by", "user") == "user" and k in s for k in ("slab", "beam")):
+            slab, beam = _ket_cau(d)
+            notes.append(f"{f.level}: sàn dày {slab}, dầm cao {beam} theo số mặc định của mặt cắt, chưa đo")
     for r in f.rooms:
         x = explicit.get(r["id"], {})
         a = {fam: x.get(fam, by_use[fam].get(r["use"])) for fam in ("floor", "ceiling")}
@@ -140,7 +151,7 @@ def gan(d, f, mac=None):
         a["step"], a["cove"] = x.get("step"), x.get("cove")
         a["drop"] = x["drop"] if "drop" in x else (
             du_lieu.lay(d, "wet_floor_drop", mac) if r["use"] in DROP_USES else 0)
-        a["ceiling_height"] = x.get("ceiling_height")
+        a["ceiling_height"], a["drain"] = x.get("ceiling_height"), x.get("drain")
         a["ceiling_user"] = "ceiling_height" in x and x.get("by", "user") == "user"
         out[r["id"]] = a
     dry = [a["ceiling_height"] or flat for rid, a in out.items()
@@ -240,19 +251,23 @@ def _nhan(L, room, info, lines, obstacles, soft=()):
     return b
 
 
-def _phieu(L, d, f, room, info, obstacles, label, mac):
-    """The floor drain at the corner furthest from the room's doors, and an
-    arrow with the fall toward it from a clear point of the room. Returns
-    (drain drawn, arrow drawn)."""
+def _phieu(L, d, f, room, info, obstacles, label, mac, at=None):
+    """The floor drain where it was measured (`at`), or else at the corner
+    furthest from the room's doors, and an arrow with the fall toward it from
+    a clear point of the room. Returns (drain drawn, arrow drawn)."""
     doors = [op.hinge_point for op in f.openings if op.kind in ("door", "shutter", "opening")]
-    poly, k = info["outline"], du_lieu.lay(d, "drain_inset", mac)
-    cands = []
-    for i, p in enumerate(poly):
-        a, b = poly[i - 1], poly[(i + 1) % len(poly)]
-        q = (p[0] + k * ((a[0] - p[0]) / (math.dist(a, p) or 1) + (b[0] - p[0]) / (math.dist(b, p) or 1)),
-             p[1] + k * ((a[1] - p[1]) / (math.dist(a, p) or 1) + (b[1] - p[1]) / (math.dist(b, p) or 1)))
-        if inside(q, poly) and not any(inside(q, o) for o in obstacles):
-            cands.append(q)
+    poly = info["outline"]
+    if at is not None:
+        cands = [tuple(at)] if inside(tuple(at), poly) else []
+    else:
+        k = du_lieu.lay(d, "drain_inset", mac)
+        cands = []
+        for i, p in enumerate(poly):
+            a, b = poly[i - 1], poly[(i + 1) % len(poly)]
+            q = (p[0] + k * ((a[0] - p[0]) / (math.dist(a, p) or 1) + (b[0] - p[0]) / (math.dist(b, p) or 1)),
+                 p[1] + k * ((a[1] - p[1]) / (math.dist(a, p) or 1) + (b[1] - p[1]) / (math.dist(b, p) or 1)))
+            if inside(q, poly) and not any(inside(q, o) for o in obstacles):
+                cands.append(q)
     if not cands:
         return False, False
     q = max(cands, key=lambda c: min([math.dist(c, dp) for dp in doors] or [0]))
@@ -345,14 +360,16 @@ def ve_lat_san(L, d, level, origin, floor=None):
         if a["floor"] and _nhan(L, r, info, lines, obstacles, soft) is None:
             todo.append(f"{level}: nhãn mã sàn của {r['name']} không có chỗ")
     for rid, (r, info) in rooms.items():
-        drop = codes[rid]["drop"]
-        if drop:
-            drain, arrow = _phieu(L, d, f, r, info, obstacles, slope, mac)
+        drop, at = codes[rid]["drop"], codes[rid]["drain"]
+        if drop or r["use"] in DROP_USES:  # a wet or outdoor floor drains even when it is not lowered
+            drain, arrow = _phieu(L, d, f, r, info, obstacles, slope, mac, at)
             if not drain:
-                todo.append(f"{level}: phễu thu của {r['name']} không có chỗ")
+                todo.append(f"{level}: phễu thu của {r['name']} không có chỗ" + (" (drain đo được nằm ngoài phòng)" if at else ""))
             elif not arrow:
                 todo.append(f"{level}: mũi tên dốc của {r['name']} không có chỗ")
-            notes.append(f"{level} {r['name']}: hạ {drop}, dốc {slope} về phễu")
+            if at is None and d["project"]["work"] == "renovation":
+                todo.append(f"{level}: phễu {r['name']} do máy đặt chỗ; phễu có sẵn thì đo, ghi `drain` của dòng phòng, không dời")
+            notes.append(f"{level} {r['name']}: " + (f"hạ {drop}, " if drop else "sàn không hạ, ") + f"dốc {slope} về phễu")
     rows = []
     for code, c in fl.items():
         mod, dflt = used.get(code, (c.get("module"), False))

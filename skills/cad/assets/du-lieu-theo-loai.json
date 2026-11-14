@@ -1,11 +1,13 @@
 {
   "schema": "cad-type-data/1",
-  "note": "Mặc định, danh mục nháp, giấy tờ cần xin theo loại công trình, cho references/luat-hoi.md và mục 'Ô quyết định' của mỗi file nghề references/khau/<tên>.md. Code khâu đọc file này qua lib/du_lieu.py. Luật không chứa số; số nằm ở đây. Mỗi ô mang một trong ba mức chắc trong 'certainty_values'. Ô trống ghi 'chưa có — hỏi hoặc dùng chung'; khi đó dùng 'common', 'common' cũng trống thì làm theo 'kind' (bảng 'kinds'). Trường 'origin' nói ô đến từ đâu. Trường 'model_pick' (chỉ ở ô design_number và convention) là số AI chọn sẵn để khâu vẽ được khi mọi ô của loại và 'common' còn trống; dùng nó thì ghi by: model và đọc ra 'máy chọn, chưa có nguồn'. Trường 'check_against' liệt kê ô khác hay dòng luật ('vn:<id>' trong assets/luat/vn.json) phải kiểm chéo trước khi trình.",
+  "note": "Mặc định, danh mục nháp, giấy tờ cần xin theo loại công trình, cho references/luat-hoi.md và mục 'Ô quyết định' của mỗi file nghề references/khau/<tên>.md. Code khâu đọc file này qua lib/du_lieu.py. Luật không chứa số; số nằm ở đây. Mỗi ô mang một trong ba mức chắc trong 'certainty_values'. Ô trống ghi 'chưa có — hỏi hoặc dùng chung'; khi đó dùng 'common', 'common' cũng trống thì làm theo 'kind' (bảng 'kinds'). Trường 'origin' nói ô đến từ đâu; ô chỉ gặp ở một đề mang mức 'một đề, chưa có nguồn', không gọi là thông lệ. Ô 'new' và 'renovation' (khi có) là lớp kiểu việc, đọc sau ô của loại và trước 'common'; ô kiểu việc có thể đổi 'kind', như cải tạo biến một số thiết kế thành số đo. Trường 'model_pick' (chỉ ở ô design_number và convention) là số AI chọn sẵn để khâu vẽ được khi mọi ô của loại và 'common' còn trống; dùng nó thì ghi by: model và đọc ra 'máy chọn, chưa có nguồn'. Trường 'check_against' liệt kê ô khác hay dòng luật ('vn:<id>' trong assets/luat/vn.json) phải kiểm chéo trước khi trình.",
   "certainty_values": [
     "có nguồn",
     "thông lệ, chưa có nguồn",
+    "một đề, chưa có nguồn",
     "chưa có — hỏi hoặc dùng chung"
   ],
+  "works": {"new": "mọi công trình xây mới", "renovation": "mọi công trình cải tạo"},
   "kinds": {
     "measure": "Số đo thế giới thật. Trống thì xin hay đo; không bao giờ ước.",
     "design_number": "Số thiết kế rẻ. Trống thì AI chọn, ghi by: model, đọc ra; không gọi là thông lệ.",
@@ -14,10 +16,10 @@
     "request": "Giấy tờ hay điều KTS biết. Trống thì hỏi KTS cần xin gì."
   },
   "origins": {
-    "a2": "Bộ luật hỏi vòng A (loop/a2-tram), viết khi chạy trên giấy với một biệt thự mẫu. Một đề.",
-    "b1": "Vòng B1: khâu lát sàn và trần chạy trên bốn bảng số; một số trùng tờ mẫu biệt thự.",
-    "b3": "Vòng B3: chạy mù phần hỏi trên một căn hộ chung cư cải tạo (loop/b3-hoi/phien.md, ghi-chu-partner.md). Một đề.",
-    "b3-cham": "Phiếu chấm mù vòng B3 (loop/b3-hoi/kts-cham.md): một người chấm đóng vai KTS, mô phỏng, không phải nguồn.",
+    "a2": "Bộ luật hỏi vòng A, viết khi chạy trên giấy với một biệt thự mẫu (lưu ngoài repo). Đề biệt thự.",
+    "b1": "Vòng B1: khâu lát sàn và trần chạy trên bốn bảng số; số lấy theo tờ mẫu biệt thự. Cùng đề biệt thự với a2.",
+    "b3": "Vòng B3: chạy mù phần hỏi trên một căn hộ chung cư cải tạo (phiên và ghi chú partner, lưu ngoài repo). Đề căn hộ cải tạo.",
+    "b3-cham": "Phiếu chấm mù vòng B3 (lưu ngoài repo): một người chấm đóng vai KTS, mô phỏng, không phải nguồn. Cùng đề căn hộ cải tạo với b3.",
     "vn": "assets/luat/vn.json của skill cad: dòng luật đọc từ văn bản gốc, có điều khoản và mức chắc."
   },
   "types": {
@@ -74,7 +76,7 @@
         "Giấy phép xây dựng và bộ bản vẽ xin phép đã duyệt: địa chỉ, chỉ tiêu lô, cao tầng, cốt nền",
         "Sổ đỏ hay tổng mặt bằng có kích thước từng cạnh, khi chưa có giấy phép",
         "Hồ sơ kết cấu: mặt bằng dầm, cột"
-      ], "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      ], "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "apartment_renovation": {"value": [
         "Hồ sơ hoàn công hay bản vẽ của căn: kết cấu, điện, cấp thoát nước",
         "Nội quy thi công cải tạo của toà nhà: giờ làm, chở vật liệu, chỗ cục nóng, thủ tục đăng ký",
@@ -91,7 +93,7 @@
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "house_new": {"value": [
         {"who": "Cơ quan cấp phép xây dựng", "needs": "Bộ xin phép; đổi hình khối sau khi có giấy phép phải xin điều chỉnh"}
-      ], "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      ], "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "apartment_renovation": {"value": [
         {"who": "Ban quản lý toà nhà", "needs": "Đăng ký cải tạo; duyệt dời hay hạ thiết bị báo và chữa cháy; hồ sơ phá dỡ và xây mới kèm cam kết"}
       ], "certainty": "thông lệ, chưa có nguồn", "origin": "a2 (phần cải tạo), b3, b3-cham"},
@@ -104,7 +106,7 @@
       "used_by": "khối Cần anh gửi",
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Xây mới không đo hiện trạng nhà; số đo lô đất đến từ giấy tờ."},
-      "apartment_renovation": {"value": "2–3 giờ cho một căn cỡ vừa", "certainty": "thông lệ, chưa có nguồn", "origin": "b3-cham", "note": "Một người chấm mô phỏng nói; cần nguồn thật."},
+      "apartment_renovation": {"value": "2–3 giờ cho một căn cỡ vừa", "certainty": "một đề, chưa có nguồn", "origin": "b3-cham", "note": "Một người chấm mô phỏng nói; cần nguồn thật."},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -112,7 +114,7 @@
       "what": "Các trường của khung tên khi văn phòng không có mẫu",
       "kind": "convention",
       "used_by": "khâu tờ",
-      "common": {"value": ["dự án", "chủ đầu tư", "phê duyệt", "đơn vị thiết kế", "chủ nhiệm", "chủ trì", "hạng mục", "tên tờ", "giai đoạn", "bộ môn", "ngày phát hành", "lần sửa", "tỉ lệ", "khổ", "số hiệu", "bảng sửa đổi"], "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "common": {"value": ["dự án", "chủ đầu tư", "phê duyệt", "đơn vị thiết kế", "chủ nhiệm", "chủ trì", "hạng mục", "tên tờ", "giai đoạn", "bộ môn", "ngày phát hành", "lần sửa", "tỉ lệ", "khổ", "số hiệu", "bảng sửa đổi"], "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -122,7 +124,7 @@
       "what": "Cách đánh mã tờ khi văn phòng không có mẫu",
       "kind": "convention",
       "used_by": "khâu tờ; trạm 6",
-      "common": {"value": "Chữ của bộ môn, gạch nối, số nhóm nhân một trăm cộng số thứ tự tờ trong nhóm. Nhóm đánh theo thứ tự trong danh mục nháp của chính dự án, không theo một danh sách nhóm cố định.", "certainty": "thông lệ, chưa có nguồn", "origin": "a2 (chỉ giữ cách đánh số; bỏ danh sách nhóm cố định)"},
+      "common": {"value": "Chữ của bộ môn, gạch nối, số nhóm nhân một trăm cộng số thứ tự tờ trong nhóm. Nhóm đánh theo thứ tự trong danh mục nháp của chính dự án, không theo một danh sách nhóm cố định.", "certainty": "một đề, chưa có nguồn", "origin": "a2 (chỉ giữ cách đánh số; bỏ danh sách nhóm cố định)"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -133,7 +135,7 @@
       "kind": "convention",
       "used_by": "khâu tờ",
       "check_against": ["scales"],
-      "common": {"value": "A3; hình không lọt ở tỉ lệ của tờ thì A2, rồi A1", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "common": {"value": "A3; hình không lọt ở tỉ lệ của tờ thì A2, rồi A1", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -145,8 +147,8 @@
       "used_by": "trạm 1; khâu tờ",
       "check_against": ["paper_size"],
       "common": {"value": {"rule": "Tỉ lệ lớn nhất trong dãy 1:20, 1:50, 1:100, 1:200 mà hình lọt khổ giấy mặc định; chi tiết cấu tạo 1:10 đến 1:20"}, "certainty": "thông lệ, chưa có nguồn", "origin": "a2, b3-cham", "note": "Dãy tỉ lệ này cần đối chiếu với tiêu chuẩn tỉ lệ bản vẽ trước khi ghi 'có nguồn'."},
-      "house_new": {"value": {"plan": "1:100", "elevation": "1:100", "section": "1:100", "door_location": "1:100", "door_detail": "1:50", "construction_detail": "1:10–1:20"}, "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
-      "apartment_renovation": {"value": {"plan_construction": "1:50", "plan_scheme": "1:100", "elevation": null, "section": null, "joinery_detail": null}, "certainty": "thông lệ, chưa có nguồn", "origin": "b3, b3-cham", "note": "Mặt bằng thi công nội thất 1:50; 1:100 chỉ để trình phương án. Các loại tờ ghi null: chưa có — hỏi hoặc dùng chung."},
+      "house_new": {"value": {"plan": "1:100", "elevation": "1:100", "section": "1:100", "door_location": "1:100", "door_detail": "1:50", "construction_detail": "1:10–1:20"}, "certainty": "một đề, chưa có nguồn", "origin": "a2"},
+      "apartment_renovation": {"value": {"plan_construction": "1:50", "plan_scheme": "1:100", "elevation": null, "section": null, "joinery_detail": null}, "certainty": "một đề, chưa có nguồn", "origin": "b3, b3-cham", "note": "Mặt bằng thi công nội thất 1:50; 1:100 chỉ để trình phương án. Các loại tờ ghi null: chưa có — hỏi hoặc dùng chung."},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -154,7 +156,7 @@
       "what": "Mã lần sửa",
       "kind": "convention",
       "used_by": "khâu tờ",
-      "common": {"value": "1, 2, 3 …", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "common": {"value": "1, 2, 3 …", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -164,7 +166,7 @@
       "what": "Ghi chú chung trên tờ",
       "kind": "convention",
       "used_by": "khâu tờ",
-      "common": {"value": "Kiểm tra kích thước thực tế trước khi thi công", "certainty": "thông lệ, chưa có nguồn", "origin": "a2, b1"},
+      "common": {"value": "Kiểm tra kích thước thực tế trước khi thi công", "certainty": "một đề, chưa có nguồn", "origin": "a2, b1"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -174,7 +176,7 @@
       "what": "Mã cửa",
       "kind": "convention",
       "used_by": "khâu cửa",
-      "common": {"value": "D cửa đi, S cửa sổ, V vách kính; mã là loại, bảng cửa đếm theo tầng", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "common": {"value": "D cửa đi, S cửa sổ, V vách kính; mã là loại, bảng cửa đếm theo tầng", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -186,8 +188,9 @@
       "used_by": "trạm 5; mặt cắt; khâu trần",
       "check_against": ["ceiling_service_gap", "door_head_interior", "vn:q06-co-bac"],
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Xây mới: KTS đã định thì xin; chưa định thì tra thông lệ nơi xây, kèm nguồn. Cải tạo: đo."},
+      "renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Đo hiện trạng."},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Không giữ số của công trình mẫu."},
-      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Đo hiện trạng."},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -199,8 +202,9 @@
       "check_against": ["door_head_interior", "door_head_exterior"],
       "model_pick": 100,
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": 100, "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
-      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Tính từ ống và thiết bị đo được trên trần."},
+      "renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Tính từ ống và thiết bị đo được trên trần."},
+      "house_new": {"value": 100, "certainty": "một đề, chưa có nguồn", "origin": "a2"},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -209,7 +213,7 @@
       "kind": "design_number",
       "unit": "mm",
       "used_by": "khâu trần",
-      "common": {"value": 50, "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "common": {"value": 50, "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -223,8 +227,9 @@
       "check_against": ["door_head_interior"],
       "model_pick": 300,
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": 300, "certainty": "thông lệ, chưa có nguồn", "origin": "a2", "note": "Để đi ống thoát của chính khu ướt trong trần."},
-      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Theo hiện trạng: ống trong trần khu ướt thường là của căn tầng trên. Đo (kind measure khi cải tạo). Gặp ở b3."},
+      "renovation": {"value": null, "kind": "measure", "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Đo theo hiện trạng: ghi ceiling_height đo được của khu ướt vào bảng số."},
+      "house_new": {"value": 300, "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "Để đi ống thoát của chính khu ướt trong trần."},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Ống trong trần khu ướt thường là của căn tầng trên. Gặp ở b3."},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -236,8 +241,9 @@
       "check_against": ["threshold"],
       "model_pick": 50,
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": 50, "certainty": "thông lệ, chưa có nguồn", "origin": "a2", "note": "Thấp hơn phòng kề. Chỉ làm được khi đổ sàn mới; ghi cho bên kết cấu biết."},
-      "apartment_renovation": {"value": 0, "note": "Không hạ được sàn kết cấu có sẵn: giữ cốt cũ, nâng vùng quanh, hay nâng riêng bệ thiết bị.", "certainty": "thông lệ, chưa có nguồn", "origin": "a2 (phần cải tạo), b3"},
+      "renovation": {"value": 0, "note": "Không hạ được sàn kết cấu có sẵn: giữ cốt cũ, nâng vùng quanh, hay nâng riêng bệ thiết bị.", "certainty": "thông lệ, chưa có nguồn", "origin": "a2 (phần cải tạo), b3"},
+      "house_new": {"value": 50, "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "Thấp hơn phòng kề. Chỉ làm được khi đổ sàn mới; ghi cho bên kết cấu biết."},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -248,8 +254,9 @@
       "used_by": "trạm 5; khâu cửa; mặt cắt",
       "check_against": ["ceiling_service_gap", "wet_ceiling_drop", "floor_height"],
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": 2400, "certainty": "thông lệ, chưa có nguồn", "origin": "a2", "note": "Cần trần phẳng đủ cao; ghi chú partner b3: không hợp nhà có cao tầng thấp."},
-      "apartment_renovation": {"value": "Giữ ô cửa cũ; cao theo số đo", "certainty": "thông lệ, chưa có nguồn", "origin": "b3"},
+      "renovation": {"value": "Giữ ô cửa cũ; cao theo số đo", "certainty": "một đề, chưa có nguồn", "origin": "b3"},
+      "house_new": {"value": 2400, "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "Cần trần phẳng đủ cao; ghi chú partner b3: không hợp nhà có cao tầng thấp."},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -259,7 +266,7 @@
       "used_by": "trạm 5; khâu cửa; mặt đứng",
       "check_against": ["ceiling_service_gap"],
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": "Bằng cao độ trần phẳng của phòng", "certainty": "thông lệ, chưa có nguồn", "origin": "a2 (sửa sau khi hai mặc định đá nhau)"},
+      "house_new": {"value": "Bằng cao độ trần phẳng của phòng", "certainty": "một đề, chưa có nguồn", "origin": "a2 (sửa sau khi hai mặc định đá nhau)"},
       "apartment_renovation": {"value": "Ngoài phạm vi: cửa ngoài và cửa sổ thuộc vỏ toà nhà", "certainty": "thông lệ, chưa có nguồn", "origin": "a2 (phần cải tạo), b3"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
@@ -271,7 +278,7 @@
       "used_by": "khâu cửa",
       "check_against": ["vn:q04-be-cua-so", "guard_height"],
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": {"room": 900, "wet_or_above_counter": 1400}, "certainty": "thông lệ, chưa có nguồn", "origin": "a2", "note": "vn.json chưa có dòng cho nhà ở riêng lẻ."},
+      "house_new": {"value": {"room": 900, "wet_or_above_counter": 1400}, "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "vn.json chưa có dòng cho nhà ở riêng lẻ."},
       "apartment_renovation": {"value": 1400, "certainty": "có nguồn", "source": "vn:q04-be-cua-so (QCVN 04:2021/BXD 2.2.12; mức chắc 'cách hiểu')", "note": "Cửa sổ cũ thuộc toà nhà: đạt mức bằng lan can hay chắn phía trong."},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": 1400, "certainty": "có nguồn", "source": "vn:q04-be-cua-so (QCVN 04:2021/BXD 2.2.12; mức chắc 'cách hiểu')"}
@@ -283,7 +290,7 @@
       "used_by": "trạm 2; khâu cửa; chi tiết",
       "check_against": ["vn:q04-be-cua-so"],
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": 1100, "certainty": "thông lệ, chưa có nguồn", "origin": "a2", "note": "vn.json chưa có dòng lan can cho nhà ở riêng lẻ."},
+      "house_new": {"value": 1100, "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "vn.json chưa có dòng lan can cho nhà ở riêng lẻ."},
       "apartment_renovation": {"value": 1400, "certainty": "có nguồn", "source": "vn:q04-be-cua-so (dòng ghi 'bệ cửa sổ hay lan can'; mức chắc 'cách hiểu')"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": 1400, "certainty": "có nguồn", "source": "vn:q04-be-cua-so (mức chắc 'cách hiểu')"}
@@ -293,8 +300,8 @@
       "kind": "design_number",
       "used_by": "khâu cửa",
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": "Rộng tới 1.200: một cánh mở; rộng hơn: ô cố định cộng một cánh mở; vách kính lớn có ô mở để thông gió", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
-      "apartment_renovation": {"value": "Ngoài phạm vi: cửa sổ thuộc toà nhà", "certainty": "thông lệ, chưa có nguồn", "origin": "b3"},
+      "house_new": {"value": "Rộng tới 1.200: một cánh mở; rộng hơn: ô cố định cộng một cánh mở; vách kính lớn có ô mở để thông gió", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
+      "apartment_renovation": {"value": "Ngoài phạm vi: cửa sổ thuộc toà nhà", "certainty": "một đề, chưa có nguồn", "origin": "b3"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -302,7 +309,7 @@
       "what": "Ghi chú phụ kiện trên bảng cửa",
       "kind": "convention",
       "used_by": "khâu cửa",
-      "common": {"value": "Phụ kiện đồng bộ theo hệ, chủ nhà duyệt mẫu; cửa khu vệ sinh dùng khoá vệ sinh", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "common": {"value": "Phụ kiện đồng bộ theo hệ, chủ nhà duyệt mẫu; cửa khu vệ sinh dùng khoá vệ sinh", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -313,7 +320,7 @@
       "kind": "design_number",
       "used_by": "khâu lát sàn",
       "check_against": ["transport_limit"],
-      "common": {"value": {"tile": [600, 600], "plank": [1200, 190], "lines": [150]}, "certainty": "thông lệ, chưa có nguồn", "origin": "a2", "note": "Khổ hàng bán sẵn, không theo loại công trình: gạch 600×600 hay 800×800, gạch chống trơn 300×600, ván gỗ khoảng 190×1.200, thanh trần 150. Khoá theo mẫu tô của bảng mã (tile, plank, lines)."},
+      "common": {"value": {"tile": [600, 600], "plank": [1200, 190], "lines": [150]}, "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "Khổ hàng bán sẵn, không theo loại công trình: gạch 600×600 hay 800×800, gạch chống trơn 300×600, ván gỗ khoảng 190×1.200, thanh trần 150. Khoá theo mẫu tô của bảng mã (tile, plank, lines)."},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -333,7 +340,7 @@
       "what": "Điểm khởi chia gạch, hướng lát",
       "kind": "convention",
       "used_by": "khâu lát sàn",
-      "common": {"value": "Chia đối xứng từ tâm phòng hay từ trục cửa chính; viên cắt từ nửa viên trở lên, dồn về mép khuất; sàn gỗ lát theo chiều dài phòng", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "common": {"value": "Chia đối xứng từ tâm phòng hay từ trục cửa chính; viên cắt từ nửa viên trở lên, dồn về mép khuất; sàn gỗ lát theo chiều dài phòng", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -343,9 +350,10 @@
       "what": "Dốc sàn ướt và chỗ phễu thu",
       "kind": "convention",
       "used_by": "khâu lát sàn",
-      "common": {"value": "i=1%", "certainty": "thông lệ, chưa có nguồn", "origin": "a2", "note": "Dốc 1–2 % về phễu; tờ ghi 1 %. Phễu đặt xa cửa; vị trí cuối cùng do bên làm cấp thoát nước."},
+      "common": {"value": "i=1%", "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "Dốc 1–2 % về phễu; tờ ghi 1 %. Phễu đặt xa cửa; vị trí cuối cùng do bên làm cấp thoát nước."},
+      "renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Phễu và trục thoát có sẵn: đo, không dời khi chưa có bên cấp thoát nước."},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Phễu và trục thoát có sẵn: đo, không dời khi chưa có bên cấp thoát nước."},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -356,8 +364,9 @@
       "used_by": "khâu lát sàn",
       "model_pick": 400,
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Phễu ở góc xa cửa nhất; vị trí cuối cùng do bên làm cấp thoát nước."},
+      "renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Phễu có sẵn: đo, không dời."},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Phễu có sẵn: đo, không dời."},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -365,7 +374,7 @@
       "what": "Len chân tường",
       "kind": "design_number",
       "used_by": "khâu lát sàn",
-      "common": {"value": "Cùng vật liệu sàn, cao 100; sàn ngoài trời không len", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "common": {"value": "Cùng vật liệu sàn, cao 100; sàn ngoài trời không len", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -377,7 +386,7 @@
       "used_by": "khâu lát sàn; khâu cửa",
       "check_against": ["wet_floor_drop"],
       "common": {"value": "Có ngạch ở cửa giữa vùng ướt hay ngoài trời và vùng khô; vật liệu theo bảng mã sàn", "certainty": "thông lệ, chưa có nguồn", "origin": "a2, b3"},
-      "house_new": {"value": "Ngạch đá", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "house_new": {"value": "Ngạch đá", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
@@ -386,7 +395,7 @@
       "what": "Chỗ chuyển giữa hai vật liệu sàn",
       "kind": "convention",
       "used_by": "khâu lát sàn",
-      "common": {"value": "Nẹp kim loại", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "common": {"value": "Nẹp kim loại", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -398,7 +407,7 @@
       "used_by": "khâu trần",
       "check_against": ["ceiling_service_gap", "floor_height"],
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Chỉ đề nghị khi cao trần tối đa trừ cao trần tối thiểu dùng được còn đủ cho một bậc giật cấp."},
-      "house_new": {"value": "Đề nghị ở phòng sinh hoạt chung chính và phòng ngủ chính: viền ở cao độ trần phẳng, giữa cao hơn 200–300 nếu lọt giữa dầm", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "house_new": {"value": "Đề nghị ở phòng sinh hoạt chung chính và phòng ngủ chính: viền ở cao độ trần phẳng, giữa cao hơn 200–300 nếu lọt giữa dầm", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Ghi chú partner b3: cao tầng căn hộ thường không còn chỗ; chỉ đề nghị khi số đo cho thấy dư."},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
@@ -422,8 +431,9 @@
       "used_by": "khâu trần",
       "model_pick": 600,
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": 600, "certainty": "thông lệ, chưa có nguồn", "origin": "a2", "note": "Cạnh ô vuông."},
-      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Cửa thăm có sẵn: đo, giữ chỗ cũ nếu trần giữ."},
+      "renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Cửa thăm có sẵn: đo, giữ chỗ cũ nếu trần giữ."},
+      "house_new": {"value": 600, "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "Cạnh ô vuông."},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -432,7 +442,7 @@
       "kind": "decision",
       "used_by": "trạm 5; khâu tường xây",
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Bề dày tường đo trên bản vẽ hay tra thông lệ nơi xây (references/ve.md); không giữ bề dày mặc định ở đây."},
-      "house_new": {"value": "Gạch không nung", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "house_new": {"value": "Gạch không nung", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "apartment_renovation": {"value": "Vách nhẹ: thạch cao hai lớp mỗi mặt có bông cách âm, hay gạch nhẹ; vì tải sàn căn hộ", "certainty": "thông lệ, chưa có nguồn", "origin": "a2 (phần cải tạo), b3"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
@@ -442,7 +452,7 @@
       "kind": "design_number",
       "used_by": "khâu tường xây",
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": "Cao 200, gạch đặc hay bê tông", "certainty": "thông lệ, chưa có nguồn", "origin": "a2"},
+      "house_new": {"value": "Cao 200, gạch đặc hay bê tông", "certainty": "một đề, chưa có nguồn", "origin": "a2"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Gặp ở b3: chống thấm lại sàn và chân tường khi làm lại khu ướt; độ cao chưa có."},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
@@ -462,8 +472,9 @@
       "kind": "convention",
       "used_by": "trạm 3",
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
+      "renovation": {"value": "10–15 % cho công trình đã dùng nhiều năm", "certainty": "một đề, chưa có nguồn", "origin": "b3-cham", "note": "Một người chấm mô phỏng nói; cần nguồn thật."},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "apartment_renovation": {"value": "10–15 % cho công trình đã dùng nhiều năm", "certainty": "thông lệ, chưa có nguồn", "origin": "b3-cham", "note": "Một người chấm mô phỏng nói; cần nguồn thật."},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
@@ -471,7 +482,7 @@
       "what": "Các mức hoàn thiện để tính tiền",
       "kind": "decision",
       "used_by": "trạm 3",
-      "common": {"value": ["phổ thông", "khá", "cao cấp"], "certainty": "thông lệ, chưa có nguồn", "origin": "b3"},
+      "common": {"value": ["phổ thông", "khá", "cao cấp"], "certainty": "một đề, chưa có nguồn", "origin": "b3"},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Hạng sao trong phiếu có thể thay mức hoàn thiện; chưa kiểm."},
@@ -481,17 +492,18 @@
       "what": "Cách ước chi phí",
       "kind": "convention",
       "used_by": "trạm 3",
-      "common": {"value": "Theo hạng mục; mỗi hạng mục ghi trong hay ngoài số tiền KTS nói", "certainty": "thông lệ, chưa có nguồn", "origin": "b3, b3-cham"},
-      "house_new": {"value": "Diện tích sàn nhân đơn giá xây có nguồn và năm", "certainty": "thông lệ, chưa có nguồn", "origin": "a2; references/thiet-ke.md sản phẩm 3"},
-      "apartment_renovation": {"value": ["phá dỡ và chở phế thải", "xây, trát, chống thấm", "điện và nước đi lại", "sàn", "trần và sơn", "cửa trong nhà", "thiết bị vệ sinh", "tủ bếp và thiết bị bếp", "đồ gỗ đóng sẵn", "đèn"], "certainty": "thông lệ, chưa có nguồn", "origin": "b3"},
+      "common": {"value": "Theo hạng mục; mỗi hạng mục ghi trong hay ngoài số tiền KTS nói", "certainty": "một đề, chưa có nguồn", "origin": "b3, b3-cham"},
+      "renovation": {"value": ["phá dỡ và chở phế thải", "xây, trát, chống thấm", "điện và nước đi lại", "sàn", "trần và sơn", "cửa trong nhà", "thiết bị vệ sinh", "tủ bếp và thiết bị bếp", "đồ gỗ đóng sẵn", "đèn"], "certainty": "một đề, chưa có nguồn", "origin": "b3"},
+      "house_new": {"value": "Diện tích sàn nhân đơn giá xây có nguồn và năm", "certainty": "một đề, chưa có nguồn", "origin": "a2; references/thiet-ke.md sản phẩm 3"},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     }
   },
   "material_groups": {
-    "note": "Nhóm vật liệu cho bảng quyết định trạm 5. Một nhóm vào bảng chỉ khi qua bộ lọc 2 của luat-chung.md: 'alternatives' phải có ít nhất một lựa chọn mà người trong nghề thật sự chọn cho người dùng và khí hậu của dự án. Nhóm 'ask': false là thông lệ, vào khối 'Em tự chọn'.",
+    "note": "Nhóm vật liệu cho bảng quyết định trạm 5. Một nhóm vào bảng chỉ khi qua bộ lọc 2 của references/luat-hoi.md: 'alternatives' phải có ít nhất một lựa chọn mà người trong nghề thật sự chọn cho người dùng và khí hậu của dự án. Nhóm 'ask': false là thông lệ, vào khối 'Em tự chọn'.",
     "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-    "house_new": {"certainty": "thông lệ, chưa có nguồn", "origin": "a2 (đề nghị); cột alternatives do AI ghi thêm khi tách dữ liệu, chưa có nguồn, KTS cần soát", "value": [
+    "house_new": {"certainty": "một đề, chưa có nguồn", "origin": "a2 (đề nghị); cột alternatives do AI ghi thêm khi tách dữ liệu, chưa có nguồn, KTS cần soát", "value": [
       {"group": "Cửa chính", "applies_when": "Có tờ cửa", "proposal": "Cửa gỗ hai cánh", "alternatives": ["thép vân gỗ", "nhôm hệ kính"], "changes": "tiền, mặt đứng"},
       {"group": "Cửa và vách kính mặt ngoài", "applies_when": "Có tờ cửa", "proposal": "Nhôm hệ, kính an toàn (dán hay cường lực)", "alternatives": ["nhựa lõi thép", "nhôm thường"], "changes": "tiền, chi tiết cửa"},
       {"group": "Cửa trong nhà", "applies_when": "Có tờ cửa", "proposal": "Gỗ công nghiệp chống ẩm phủ laminate hay veneer; cửa khu vệ sinh cùng kiểu, bản chống ẩm", "alternatives": ["gỗ tự nhiên", "nhựa composite cho cửa khu vệ sinh"], "changes": "tiền"},
@@ -503,7 +515,7 @@
       {"group": "Tường xây", "applies_when": "Có tờ tường xây", "proposal": "Theo wall_material", "alternatives": ["gạch nung"], "changes": "tải cho bên kết cấu, tiền", "note": "Vòng A không chắc đây là quyết định hay thông lệ."},
       {"group": "Mặt ngoài, lan can", "applies_when": "Partner vẽ mặt đứng hay chi tiết mặt đứng", "proposal": "Theo phối cảnh; không có thì sơn ngoại thất trên trát, lan can kính an toàn tay vịn kim loại", "alternatives": ["ốp đá", "lan can sắt"], "changes": "tiền, mặt đứng"}
     ]},
-    "apartment_renovation": {"certainty": "thông lệ, chưa có nguồn", "origin": "b3, b3-cham", "value": [
+    "apartment_renovation": {"certainty": "một đề, chưa có nguồn", "origin": "b3, b3-cham", "value": [
       {"group": "Sàn vùng sinh hoạt chung", "applies_when": "Phạm vi làm mới có sàn", "proposal": "Bóc lớp cũ, lát gạch porcelain liền một mặt qua vùng liền", "alternatives": ["sàn nhựa hay sàn gỗ lát đè lên lớp cũ"], "changes": "cốt sàn, chân cửa, tiền", "note": "Phiếu chấm b3: cần hỏi."},
       {"group": "Sàn phòng ngủ", "applies_when": "Phạm vi làm mới có sàn", "proposal": "Sàn gỗ kỹ thuật chịu ẩm", "alternatives": ["gạch porcelain"], "changes": "cốt sàn, chân cửa, tiền", "note": "Phiếu chấm b3 xếp thừa vì lựa chọn thay thế không hợp người dùng của đề đó; bộ lọc 2 quyết theo từng dự án."},
       {"group": "Trần", "applies_when": "Phạm vi làm mới có trần", "proposal": "Làm lại thạch cao phẳng khung chìm; tấm chịu ẩm ở bếp và khu ướt", "alternatives": ["giữ trần cũ chỗ còn tốt", "sơn thẳng trần bê tông, ống đi nổi"], "changes": "cao trần, đèn, tiền", "note": "Phiếu chấm b3: cần hỏi."},
@@ -515,37 +527,39 @@
     "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
   },
   "draft_catalog": {
-    "note": "Danh mục nháp ở trạm 1. Mỗi dòng là một loại tờ kèm điều kiện áp và cách đếm số tờ. Mã tờ theo sheet_codes; thứ tự nhóm là thứ tự trong danh mục của dự án.",
-    "common": {"certainty": "thông lệ, chưa có nguồn", "origin": "gom từ a2 và b3, viết thành điều kiện", "value": [
-      {"sheet": "Danh mục bản vẽ", "applies_when": "Luôn có", "count": "1"},
-      {"sheet": "Tổng mặt bằng", "applies_when": "Lô đất nằm trong phạm vi việc", "count": "1"},
-      {"sheet": "Mặt bằng hiện trạng, mặt bằng phá dỡ", "applies_when": "Cải tạo", "count": "mỗi tầng trong phạm vi một tờ mỗi loại"},
-      {"sheet": "Mặt bằng bố trí", "applies_when": "Luôn có", "count": "mỗi tầng trong phạm vi"},
-      {"sheet": "Mặt đứng ngoài", "applies_when": "Vỏ ngoài nằm trong phạm vi", "count": "theo số mặt"},
-      {"sheet": "Mặt đứng triển khai trong phòng", "applies_when": "Có hoàn thiện tường hay đồ đóng sẵn cần chỉ dẫn", "count": "theo số phòng có"},
-      {"sheet": "Mặt cắt", "applies_when": "Có cao độ khác nhau cần chỉ, hay có thang", "count": "ít nhất một qua thang nếu có"},
-      {"sheet": "Mặt bằng tường xây, vách mới", "applies_when": "Có tường hay vách mới", "count": "mỗi tầng có"},
-      {"sheet": "Mặt bằng lát sàn, chi tiết lát sàn", "applies_when": "Sàn trong phạm vi", "count": "mỗi tầng có"},
-      {"sheet": "Mặt bằng trần, chi tiết trần", "applies_when": "Trần trong phạm vi", "count": "mỗi tầng có"},
-      {"sheet": "Định vị cửa, chi tiết cửa", "applies_when": "Cửa trong phạm vi", "count": "định vị mỗi tầng; chi tiết theo số loại cửa"},
-      {"sheet": "Chi tiết khu vệ sinh", "applies_when": "Khu vệ sinh trong phạm vi", "count": "theo số kiểu khu vệ sinh"},
-      {"sheet": "Chi tiết thang", "applies_when": "Thang trong phạm vi", "count": "theo số thang khác nhau"},
-      {"sheet": "Chi tiết đồ đóng sẵn", "applies_when": "Có đồ đóng sẵn", "count": "theo số món"},
-      {"sheet": "Bảng vật liệu hoàn thiện", "applies_when": "Có từ hai nhóm vật liệu trở lên", "count": "1"},
-      {"sheet": "Bộ hồ sơ cho bên duyệt ngoài chủ nhà", "applies_when": "approvers của loại có bên cần hồ sơ", "count": "theo yêu cầu bên duyệt"}
+    "note": "Danh mục nháp ở trạm 1. Mỗi dòng là một loại tờ kèm điều kiện áp, cách đếm số tờ, và 'stages': các giai đoạn hồ sơ (depth của phiếu và bảng số) có loại tờ đó. Danh mục nháp của dự án = dòng 'common' cộng dòng 'add' của loại, chỉ giữ dòng có giai đoạn của dự án, rồi xét điều kiện áp. Mã tờ theo sheet_codes; thứ tự nhóm là thứ tự trong danh mục của dự án.",
+    "common": {"certainty": "thông lệ, chưa có nguồn", "origin": "gom từ a2 và b3, viết thành điều kiện; giai đoạn và hai dòng mái, thoát nạn thêm ở vòng lặp nhất quán", "value": [
+      {"sheet": "Danh mục bản vẽ", "applies_when": "Luôn có", "count": "1", "stages": ["scheme", "permit", "construction"]},
+      {"sheet": "Tổng mặt bằng", "applies_when": "Lô đất nằm trong phạm vi việc", "count": "1", "stages": ["scheme", "permit", "construction"]},
+      {"sheet": "Mặt bằng hiện trạng, mặt bằng phá dỡ", "applies_when": "Cải tạo", "count": "mỗi tầng trong phạm vi một tờ mỗi loại", "stages": ["scheme", "permit", "construction"]},
+      {"sheet": "Mặt bằng bố trí", "applies_when": "Luôn có", "count": "mỗi tầng trong phạm vi; các tầng giống nhau gộp thành một tờ tầng điển hình", "stages": ["scheme", "permit", "construction"]},
+      {"sheet": "Mặt bằng mái", "applies_when": "Mái nằm trong phạm vi", "count": "1", "stages": ["scheme", "permit", "construction"]},
+      {"sheet": "Mặt đứng ngoài", "applies_when": "Vỏ ngoài nằm trong phạm vi", "count": "theo số mặt", "stages": ["scheme", "permit", "construction"]},
+      {"sheet": "Mặt cắt", "applies_when": "Có cao độ khác nhau cần chỉ, hay có thang", "count": "ít nhất một qua thang nếu có", "stages": ["scheme", "permit", "construction"]},
+      {"sheet": "Mặt bằng thoát nạn và phòng cháy", "applies_when": "Công trình phải thẩm duyệt phòng cháy theo dòng luật đã lọc ở trạm 2", "count": "mỗi tầng khác nhau", "stages": ["permit", "construction"]},
+      {"sheet": "Mặt đứng triển khai trong phòng", "applies_when": "Có hoàn thiện tường hay đồ đóng sẵn cần chỉ dẫn", "count": "theo số phòng có", "stages": ["construction"]},
+      {"sheet": "Mặt bằng tường xây, vách mới", "applies_when": "Có tường hay vách mới", "count": "mỗi tầng có; tầng giống nhau gộp", "stages": ["construction"]},
+      {"sheet": "Mặt bằng lát sàn, chi tiết lát sàn", "applies_when": "Sàn trong phạm vi", "count": "mỗi tầng có; tầng giống nhau gộp", "stages": ["construction"]},
+      {"sheet": "Mặt bằng trần, chi tiết trần", "applies_when": "Trần trong phạm vi", "count": "mỗi tầng có; tầng giống nhau gộp", "stages": ["construction"]},
+      {"sheet": "Định vị cửa, chi tiết cửa", "applies_when": "Cửa trong phạm vi", "count": "định vị mỗi tầng, tầng giống nhau gộp; chi tiết theo số loại cửa", "stages": ["construction"]},
+      {"sheet": "Chi tiết khu vệ sinh", "applies_when": "Khu vệ sinh trong phạm vi", "count": "theo số kiểu khu vệ sinh", "stages": ["construction"]},
+      {"sheet": "Chi tiết thang", "applies_when": "Thang trong phạm vi", "count": "theo số thang khác nhau", "stages": ["construction"]},
+      {"sheet": "Chi tiết đồ đóng sẵn", "applies_when": "Có đồ đóng sẵn", "count": "theo số món", "stages": ["construction"]},
+      {"sheet": "Bảng vật liệu hoàn thiện", "applies_when": "Có từ hai nhóm vật liệu trở lên", "count": "1", "stages": ["scheme", "construction"]},
+      {"sheet": "Bộ hồ sơ cho bên duyệt ngoài chủ nhà", "applies_when": "approvers của loại có bên cần hồ sơ", "count": "theo yêu cầu bên duyệt", "stages": ["permit", "construction"]}
     ]},
-    "house_new": {"certainty": "thông lệ, chưa có nguồn", "origin": "a2", "value": {
-      "add": ["Chi tiết kiến trúc ngoài nhà: tam cấp, chi tiết mặt đứng, theo thứ bảng số có"]
+    "house_new": {"certainty": "một đề, chưa có nguồn", "origin": "a2", "value": {
+      "add": [{"sheet": "Chi tiết kiến trúc ngoài nhà: tam cấp, chi tiết mặt đứng", "applies_when": "Bảng số có các thứ đó", "count": "theo số chi tiết", "stages": ["construction"]}]
     }},
-    "apartment_renovation": {"certainty": "thông lệ, chưa có nguồn", "origin": "b3, b3-cham", "value": {
-      "add": ["Mặt bằng đèn và ổ cắm, khi bộ môn điện do văn phòng KTS làm"],
+    "apartment_renovation": {"certainty": "một đề, chưa có nguồn", "origin": "b3, b3-cham", "value": {
+      "add": [{"sheet": "Mặt bằng đèn và ổ cắm", "applies_when": "Bộ môn điện do văn phòng KTS làm", "count": "mỗi tầng trong phạm vi", "stages": ["construction"]}],
       "note": "Bộ hồ sơ cho ban quản lý thường gồm mặt bằng phá dỡ và xây mới, kèm cam kết (phiếu chấm b3)."
     }},
     "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
     "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
   },
   "overlooked": {
-    "note": "Điều hay sót riêng của từng loại, ngoài bảy góc chung của luat-chung.md. Chỉ thêm khi đã gặp ở hai đề cùng loại hoặc có nguồn.",
+    "note": "Điều hay sót riêng của từng loại, ngoài bảy góc chung của references/luat-hoi.md. Chỉ thêm khi đã gặp ở hai đề cùng loại hoặc có nguồn.",
     "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
     "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
     "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},

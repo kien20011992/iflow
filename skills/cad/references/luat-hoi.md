@@ -10,17 +10,21 @@ theo loại công trình. Ô của từng khâu vẽ nằm trong file nghề c�
 ## Chọn dữ liệu theo loại công trình
 
 Khoá dữ liệu ghép từ hai ô của phiếu: `phieu.type` và `phieu.work`. Ví dụ `house` với
-`new` là khoá `house_new`. Bảng khoá nằm ở mục `types` của file dữ liệu. Cặp chưa có
-khoá, ví dụ nhà ở cải tạo, dùng giá trị `common` cho mọi ô. Bảng số chép hai ô này vào
+`new` là khoá `house_new`. Bảng khoá nằm ở mục `types` của file dữ liệu. Mỗi ô đọc theo
+thứ tự: ô của loại; rồi ô của kiểu việc (`renovation` cho mọi công trình cải tạo, `new`
+cho mọi công trình xây mới), vì điều đúng cho mọi công trình cải tạo không gắn vào một
+loại; rồi `common`. Ví dụ nhà ở cải tạo chưa có khoá loại, nhưng vẫn nhận "sàn có sẵn không
+hạ được" từ ô `renovation`. Ô kiểu việc có thể đổi `kind`: cải tạo biến cao trần khu ướt từ
+số thiết kế thành số đo. Bảng số chép hai ô này vào
 `project.type` và `project.work`. Code khâu đọc dữ liệu qua `lib/du_lieu.py` theo đúng thứ
 tự của mục này, nên phần hỏi và phần vẽ dùng cùng một số.
 
-Mỗi ô dữ liệu mang một trong ba mức chắc: "có nguồn", "thông lệ, chưa có nguồn", hay
-"chưa có — hỏi hoặc dùng chung". Mức chắc đi theo con số tới mọi chỗ nó xuất hiện: tin
+Mỗi ô dữ liệu mang một trong bốn mức chắc: "có nguồn", "thông lệ, chưa có nguồn", "một
+đề, chưa có nguồn", hay "chưa có — hỏi hoặc dùng chung". Mức chắc đi theo con số tới mọi chỗ nó xuất hiện: tin
 nhắn, sơ đồ, bản vẽ.
 
-Ô của loại đang làm còn trống thì dùng `common`, và báo là "dùng chung". `common` cũng
-trống thì làm theo `kind` của ô:
+Ô của loại và của kiểu việc còn trống thì dùng `common`, và báo là "dùng chung". `common`
+cũng trống thì làm theo `kind` của ô:
 
 | `kind` | Nghĩa | Ô trống thì làm gì |
 |---|---|---|
@@ -36,8 +40,9 @@ trống thì làm theo `kind` của ô:
 `measure` và `decision` không bao giờ có `model_pick`: trống thì khâu dừng và báo phải xin,
 đo hay hỏi.
 
-Số của một công trình mẫu không phải thông lệ. Dữ liệu chỉ thêm một mặc định khi nó có
-nguồn, hoặc khi đã gặp ở hai đề khác nhau. Mỗi ô ghi nó đến từ đâu ở trường `origin`.
+Số của một công trình mẫu không phải thông lệ. Dữ liệu chỉ gọi một số là thông lệ khi nó
+có nguồn, hoặc đã gặp ở hai đề khác nhau; số chỉ gặp ở một đề mang mức "một đề, chưa có
+nguồn", và đọc ra đúng mức đó. Mỗi ô ghi nó đến từ đâu ở trường `origin`.
 
 ## Sáu loại thông tin
 
@@ -215,7 +220,7 @@ chéo theo mục trên.
 |---|---|---|
 | Loại công trình | Có sẵn, Suy | Lời KTS. Không nói thì suy từ tài liệu theo `recognize` của từng loại, và đọc ra để KTS sửa. Tài liệu không đủ để suy thì hỏi ngay: mọi mặc định đứng trên nó. Ghi `phieu.type`. |
 | Xây mới hay cải tạo | Có sẵn, Suy | Lời KTS. Tài liệu có tường hiện trạng hay tường phá thì là cải tạo. Ghi `phieu.work`. |
-| Giai đoạn hồ sơ | Có sẵn | Lời KTS, ô giai đoạn trên khung tên. Ghi `depth`. |
+| Giai đoạn hồ sơ | Có sẵn | Lời KTS, ô giai đoạn trên khung tên. Ghi `depth`: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở), `construction` (kỹ thuật thi công). |
 | Ai làm từng bộ môn | Xin | Mỗi bộ môn trong `disciplines` mà công trình có, một dòng: văn phòng anh, kỹ sư hay công ty ngoài, nhà thầu, hay chưa có ai. Câu trả lời đặt tên cho nhãn "chờ …" trên tờ, và cho biết tờ của bộ môn đó có vào danh mục không. Không giả định sẵn là kỹ sư làm. |
 | File mẫu văn phòng: khung tên, mã tờ, tỉ lệ theo loại tờ, layer, font | Xin, rồi Văn phòng | File KTS gửi mang khung tên của văn phòng thì đọc từ đó. File do bên khác lập thì không mang quy ước văn phòng: xin file mẫu, hay một bộ hồ sơ cũ cùng loại. KTS nói không có thì lấy `title_block_fields`, `sheet_codes`, `scales` của dữ liệu; báo một dòng. |
 | KTS mang tới gì | Có sẵn | Kiểm từng file bằng `scripts/cua_vao.py`. DWG, PDF, ảnh và bản của bên thứ ba: theo mục "Sáu loại thông tin". |
@@ -224,7 +229,7 @@ chéo theo mục trên.
 | Kết cấu | Có sẵn, Xin | Hồ sơ kết cấu, khi danh mục có tờ cần cao trần hay mặt cắt. Phần đã xây thì đo, không ước. |
 | Hướng bắc | Có sẵn, Xin | Giấy tờ hay bản vẽ có mũi tên bắc. Không có thì vào danh sách đo. |
 | Người dùng và hạn gắn với việc của họ | Có sẵn, Xin | Lời KTS. Một hạn gắn với việc của người dùng (sinh con, khai trương, chuyển đến) mà chưa có ngày thì xin ngày, khi ngày đó đổi cách chia đợt hay đổi tiền. |
-| Danh mục nháp | Suy | `draft_catalog` của loại. Loại chưa có thì `common`: mỗi loại tờ kèm điều kiện áp. Số tờ theo bảng số: số tầng, số loại cửa, số kiểu khu vệ sinh. |
+| Danh mục nháp | Suy | `draft_catalog`: các dòng `common` cộng dòng thêm của loại. Chỉ giữ loại tờ mà `stages` có giai đoạn của dự án, rồi xét điều kiện áp. Số tờ theo bảng số: số tầng (tầng giống nhau gộp thành tờ tầng điển hình), số loại cửa, số kiểu khu vệ sinh. |
 | Nhãn mỗi tờ | Suy | Mục "Nhãn tờ" ngay dưới. |
 | Nhịp trình | Văn phòng | Mặc định trình theo nhóm tờ; báo một dòng; KTS nói khác thì đổi. |
 
@@ -243,7 +248,7 @@ tự làm và vì sao); thời gian.
 
 | Ô | Chỉ hỏi khi | Đề nghị | Lý do |
 |---|---|---|---|
-| Giai đoạn hồ sơ | Lời KTS không nói giai đoạn | Thi công nếu KTS mang bản vẽ đã chốt; phương án nếu chỉ có đề | Bản vẽ đã chốt nghĩa là phương án đã xong |
+| Giai đoạn hồ sơ | Lời KTS không nói giai đoạn | Phương án nếu chỉ có đề. Bản vẽ đã chốt mà công trình phải xin phép và chưa có giấy phép: xin phép. Bản vẽ đã chốt kèm giấy phép, hay công trình không phải xin phép: thi công | Giai đoạn quyết định tờ nào vào danh mục và mỗi tờ sâu tới đâu |
 
 Trạm ra thẻ dự án, danh mục nháp và khối "Cần anh gửi". Danh mục chỉ trình để xem, duyệt
 ở trạm 6.
@@ -286,6 +291,7 @@ dùng, và đóng theo luật "một lần tra phải đóng".
 | Dự phòng | Văn phòng, Xin | `contingency` của loại. Trống thì xin mức văn phòng hay dùng. |
 | Chi phí ngoài xây dựng | Suy, Xin | Góc chung số 6. |
 | Mức hoàn thiện | Quyết | Theo `finish_levels`. Chỉ hỏi khi phần tiền phụ thuộc mức hoàn thiện lớn hơn mức dự phòng. |
+| Chiều cao, số tầng so với ngưỡng luật | Luật, Suy | Khi các dòng luật đã lọc có ngưỡng theo chiều cao hay số tầng (phòng cháy, khoảng lùi, mật độ), và luôn ở hồ sơ `permit`. Tính ở đây, trước khi bày phương án ở trạm 4, vì khoảng lùi và ngưỡng phòng cháy đứng trên nó. Cao tầng chưa chốt thì tính ở hai đầu của dải thông lệ nơi xây đã tra ở trạm 2; kết luận nào đổi giữa hai đầu thì đưa ô cao tầng của trạm 5 lên hỏi ngay. |
 | Kết luận | Suy | Ba mức, định nghĩa ngay dưới. |
 
 **Ba mức kết luận.** "Vừa": mức cao của khoảng ước, cộng dự phòng, không vượt số tiền.
@@ -373,6 +379,9 @@ lọc, và mang đủ mục "Mỗi phương án và mỗi lựa chọn mang theo
 | Mỗi nhóm vật liệu qua bộ lọc | Có tờ partner vẽ dùng tới, hay đổi tiền quá dự phòng | `material_groups` của loại; trống thì "AI ước lượng" | Gu, tiền, lan sang cốt và chi tiết |
 | Đường đầu cửa | Có tờ cửa, mặt cắt hay trần | `door_head_*` của loại | Lan sang mặt cắt, trần, chi tiết cửa |
 | Phá tường mà phương án chưa quyết | Cải tạo | Mỗi tường một ô; xác nhận không chịu lực là dòng Xin | Không làm lại được |
+| Thang thoát nạn: số thang, loại thang | Hồ sơ `permit` hay `construction`, và dòng luật đã lọc buộc theo chiều cao, số tầng hay số người | Dòng luật trong `vn.json`; chưa có dòng thì tra văn bản, ghi "còn phải tra" | Lan sang mọi mặt bằng và mặt cắt; khó dời sau khi xin phép |
+| Dùng mái: sân thượng, tầng tum, mái dốc | Mái nằm trong phạm vi | Đọc từ đề; đề không nói thì đề nghị theo quy chế địa phương về tầng tum và chiều cao | Lan sang mặt cắt, mặt đứng, chiều cao công trình |
+| Tầng hầm, chỗ đỗ xe | Loại công trình hay quy chế địa phương buộc chỗ đỗ xe, hay đề có hầm | Dòng luật đỗ xe trong `vn.json`; chưa có dòng thì tra văn bản | Lan sang kết cấu, chiều cao, tiền |
 
 ## Trạm 6 — Xác nhận danh mục
 

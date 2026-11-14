@@ -20,7 +20,7 @@ import sys
 SCHEMA = "cad-brief/1"
 TYPES = ("house", "apartment", "hotel", "apartment_building")
 LABELS = {  # every field, in words a reader understands
-    "type": "loại công trình", "work": "xây mới hay cải tạo", "depth": "độ sâu hồ sơ",
+    "type": "loại công trình", "work": "xây mới hay cải tạo", "depth": "giai đoạn hồ sơ",
     "place": "nơi xây", "site": "khu đất (các cạnh, hoặc file DXF)", "street_edge": "cạnh giáp đường",
     "street_width_mm": "bề rộng đường", "setbacks": "khoảng lùi", "north": "hướng bắc",
     "limits": "chỉ tiêu quy hoạch", "budget": "tiền", "rules": "luật áp dụng",
@@ -70,7 +70,7 @@ def text(v):
 SHAPES = {  # field: (test, what it should look like)
     "type": (lambda v: v in TYPES, "một trong " + ", ".join(TYPES)),
     "work": (lambda v: v in ("new", "renovation"), "new hoặc renovation"),
-    "depth": (lambda v: v in ("construction", "scheme"), "construction hoặc scheme"),
+    "depth": (lambda v: v in ("scheme", "permit", "construction"), "scheme, permit hoặc construction"),
     "place": (lambda v: isinstance(v, dict) and text(v.get("province")), '{"province": …, "ward": …, "street": …}'),
     "site": (lambda v: isinstance(v, dict) and (
         (isinstance(v.get("edges_mm"), list) and len(v["edges_mm"]) >= 3 and all(map(pos_int, v["edges_mm"])))

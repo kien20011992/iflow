@@ -52,7 +52,7 @@ Ranh đất là ngoại lệ: nó không nằm trên lưới, nên viết bằng
 | Phần | Bắt buộc | Chứa gì |
 |---|---|---|
 | `schema` | có | Luôn là `"cad-params/1"`. Script từ chối bản khác. |
-| `project` | có | `name`; `type` là `house`, `apartment`, `hotel` hay `apartment_building`; `work` là `new` (xây mới) hay `renovation` (cải tạo), chép từ phiếu, để chọn dữ liệu theo loại công trình; `depth` là `construction` (gần thi công) hay `scheme` (phương án); `scale`. |
+| `project` | có | `name`; `type` là `house`, `apartment`, `hotel` hay `apartment_building`; `work` là `new` (xây mới) hay `renovation` (cải tạo), chép từ phiếu, để chọn dữ liệu theo loại công trình; `depth` là giai đoạn hồ sơ: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở) hay `construction` (kỹ thuật thi công); `scale`. |
 | `site` | trừ căn hộ | Khu đất. Xem dưới. |
 | `grid` | có | `x` và `y`, mỗi bên là bảng tên trục → tọa độ. |
 | `levels` | có | Danh sách tầng từ dưới lên. |
@@ -111,7 +111,7 @@ dưới. Script báo lỗi khi hai số lệch nhau.
 Tường bề dày 0 là ranh ảo giữa hai phòng thông nhau: script dò phòng coi nó
 là tường, script vẽ tường bỏ qua nó. Loại ô cửa là `door`, `window`,
 `shutter` (cửa cuốn) hay `opening` (ô trống). Hồ sơ `construction` cần chiều
-cao của mọi ô cửa và cao bệ của cửa sổ; hồ sơ `scheme` chỉ cần bề rộng.
+cao của mọi ô cửa và cao bệ của cửa sổ; hồ sơ `scheme` và `permit` chỉ cần bề rộng.
 Thang là `straight`, `u_turn` hay `l_turn`.
 
 ### Đối tượng trong một tầng

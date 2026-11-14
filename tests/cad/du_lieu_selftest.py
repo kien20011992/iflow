@@ -3,14 +3,19 @@
 read through skills/cad/lib/du_lieu.py) and of what the rules say about it.
 
 1. The lookup follows the order of references/luat-hoi.md: the project's own
-   type, then `common`, then the model's pick; a measurement with nothing to
-   go on stops with a message instead of a guess.
+   type, then its kind of work, then `common`, then the model's pick; a
+   measurement with nothing to go on stops with a message instead of a guess,
+   also where a renovation turns a design number into a measurement. A cell
+   called a convention was seen in two projects or has a source.
 2. A model's pick sits only on design numbers and conventions.
 3. Every data key the step code reads exists in the data.
 4. Every table with a "Loại" column, in luat-hoi.md and in each craft file,
    gives a row that names a data key the type that key's `kind` maps to
    (keys only cross-checked, in another key's `check_against`, do not count);
    a planted wrong row is caught.
+5. Every sheet of the draft catalog names the stages it belongs to, from the
+   same three values the brief form and the number table accept; a permit
+   set holds the elevations but no floor finish or ceiling sheet.
 Run: python3 tests/cad/du_lieu_selftest.py
 """
 import pathlib
@@ -20,8 +25,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills/cad"
 sys.path.insert(0, str(SKILL / "lib"))
+sys.path.insert(0, str(SKILL / "scripts"))
 sys.dont_write_bytecode = True
+import cua_vao  # noqa: E402
 import du_lieu  # noqa: E402
+from params_check import DEPTHS  # noqa: E402
 
 KIND_TO_TYPES = {"design_number": ("Suy",), "convention": ("Văn phòng",), "decision": ("Quyết",),
                  "request": ("Xin",), "measure": ("Có sẵn", "Xin")}
@@ -69,11 +77,35 @@ def main():
     du_lieu.lay(du_an("house", "renovation"), "ceiling_round_down", used)
     check(du_lieu.loai(du_an("house", "renovation")) is None and "dùng chung" in used["ceiling_round_down"][2],
           "cặp chưa có khoá (nhà ở cải tạo) dùng phần chung")
+    used = {}
+    check(du_lieu.lay(du_an("house", "renovation"), "wet_floor_drop", used) == 0
+          and "mọi công trình cải tạo" in used["wet_floor_drop"][2],
+          "nhà ở cải tạo nhận điều đúng cho mọi công trình cải tạo (sàn có sẵn không hạ được)")
+    try:
+        du_lieu.lay(du_an("hotel", "renovation"), "wet_ceiling_drop")
+        check(False, "cải tạo: trần khu ướt là số đo, không lấy số máy chọn")
+    except ValueError as e:
+        check("measure" in str(e), "cải tạo: trần khu ướt là số đo, không lấy số máy chọn")
     try:
         du_lieu.lay(du_an("hotel", "new"), "floor_height")
         check(False, "số đo trống không được đoán")
     except ValueError as e:
         check("measure" in str(e), "số đo trống thì dừng và bảo xin hay đo")
+
+    def de(origin):
+        return {g for g, pat in (("biệt thự", r"\b(a2|b1)\b"), ("căn hộ cải tạo", r"\bb3")) if re.search(pat, origin)}
+
+    def o_thong_le(o):
+        if isinstance(o, dict):
+            if o.get("certainty") == "thông lệ, chưa có nguồn" and "origin" in o and len(de(o["origin"])) < 2:
+                yield o["origin"]
+            for v in o.values():
+                yield from o_thong_le(v)
+        elif isinstance(o, list):
+            for v in o:
+                yield from o_thong_le(v)
+    lone = list(o_thong_le(du_lieu.DATA))
+    check(not lone, "ô ghi 'thông lệ' đều gặp ở hai đề" + (f"; một đề: {lone}" if lone else ""))
 
     data = du_lieu.DATA["defaults"]
     wrong = [k for k, row in data.items() if "model_pick" in row and row["kind"] not in ("design_number", "convention")]
@@ -88,6 +120,17 @@ def main():
     check(not bad, f"bảng có cột Loại ở {len(files)} file khớp kind của khoá dữ liệu" + (f": {bad}" if bad else ""))
     planted = ["| Ô | Loại | Lấy từ |", "|---|---|---|", "| Cốt sàn khu ướt | Văn phòng | `wet_floor_drop` |"]
     check(bool(sai_loai(planted, "cài sẵn")), "bắt được dòng cài sẵn ghi sai loại")
+
+    cat = du_lieu.DATA["draft_catalog"]
+    rows = cat["common"]["value"] + [r for v in cat.values() if isinstance(v, dict) and isinstance(v.get("value"), dict)
+                                     for r in v["value"].get("add", [])]
+    bad = [r["sheet"] for r in rows if not r.get("stages") or not set(r["stages"]) <= set(DEPTHS)]
+    check(not bad, f"{len(rows)} loại tờ của danh mục nháp đều có giai đoạn trong {DEPTHS}" + (f"; sai: {bad}" if bad else ""))
+    same = all(cua_vao.SHAPES["depth"][0](v) for v in DEPTHS) and not cua_vao.SHAPES["depth"][0]("TKKT")
+    check(same, "phiếu và bảng số nhận cùng ba giai đoạn hồ sơ")
+    permit = [r["sheet"] for r in rows if "permit" in r["stages"]]
+    check(not any("lát sàn" in s or "trần" in s for s in permit) and any("Mặt đứng ngoài" in s for s in permit),
+          "hồ sơ xin phép có mặt đứng, không có tờ lát sàn hay tờ trần")
 
     print(f"{sum(results)} passed, {len(results) - sum(results)} failed")
     return 0 if all(results) else 1
