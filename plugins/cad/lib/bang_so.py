@@ -66,11 +66,18 @@ class Opening:
         self.phase = raw.get("phase", "new")
         self.kind = t["kind"]
         self.width = t["width"]
+        self.leaves = t.get("leaves", 1) if t["kind"] == "door" else 1  # a plan draws a door's leaves
         self.wall = wall
         self.offset = raw["offset"]
         self.hinge = raw.get("hinge", "start")
         self.swing = flip(raw.get("swing", "left"), mirrored)
         self.centre = wall.at(self.offset + self.width / 2, (wall.lo + wall.hi) / 2)
+
+    @property
+    def reach(self):
+        """How far the leaves sweep from the wall: the opening's width for one
+        leaf, half of it for a pair."""
+        return self.width / 2 if self.leaves == 2 else self.width
 
     @property
     def span(self):

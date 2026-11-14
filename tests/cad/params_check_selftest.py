@@ -219,13 +219,34 @@ def fit_out_flat(d):
     del d["site"]
 
 
+def leaves_as_text(d):
+    d["types"]["openings"]["P3"]["leaves"] = "2"
+    return "types.openings.P3.leaves"
+
+
+def own_foundation_misspelt(d):
+    d["defaults"] = {"foundation": {"value": "coc", "by": "user"}}
+    return "defaults.foundation.value"
+
+
+def on_piles(d):
+    """Sound: the structure's party chose piles."""
+    d["structure"]["foundation"] = {"value": "pile", "by": "discipline", "discipline": "kết cấu"}
+
+
 SOUND = [("pho-da-nang.json", by_a_discipline), ("pho-da-nang.json", by_the_owner),
-         ("pho-da-nang.json", house_renovation_without_plot), ("pho-da-nang.json", fit_out_flat)]
+         ("pho-da-nang.json", house_renovation_without_plot), ("pho-da-nang.json", fit_out_flat),
+         ("pho-da-nang.json", on_piles)]
 
 
 def new_house_without_plot(d):
     del d["site"]
     return "site"
+
+
+def foundation_misspelt(d):
+    d["structure"]["foundation"] = {"value": "coc", "by": "user"}
+    return "structure.foundation.value"
 
 
 def renovation_adds_a_storey(d):
@@ -335,6 +356,9 @@ DEFECTS = [
     ("pho-da-nang.json", new_house_without_plot),
     ("pho-da-nang.json", fit_out_slab_by_model),
     ("pho-da-nang.json", renovation_adds_a_storey),
+    ("pho-da-nang.json", foundation_misspelt),
+    ("pho-da-nang.json", leaves_as_text),
+    ("pho-da-nang.json", own_foundation_misspelt),
     ("pho-da-nang.json", opening_on_kept_wall_without_phase),
     ("pho-da-nang.json", discipline_without_name),
     ("pho-da-nang.json", discipline_as_prefix),

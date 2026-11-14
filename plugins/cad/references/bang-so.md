@@ -220,8 +220,11 @@ Cụm mang `kind` để phép kiểm luật biết nó là gì: `unit` (một c�
 ```
 
 Các khoá: `slab` bề dày sàn, `beam` [rộng, cao] của dầm, `parapet` cao tường
-chắn mái, `footing_depth` và `footing_width` của móng, `stair_waist` bề dày
+chắn mái, `foundation` kiểu móng (`strip` móng băng, `pile` móng cọc, `raft` móng bè, `none` không
+vẽ móng), `footing_depth` và `footing_width` của móng băng, `stair_waist` bề dày
 bản thang, `rail_height` cao tay vịn thang. Mọi số là ước để vẽ; bên làm kết cấu tính.
+Mặt cắt chỉ vẽ móng băng; móng cọc, móng bè thành nhãn "theo hồ sơ kết cấu". Mặt cắt căn hộ
+(`type: apartment`) dừng ở sàn của căn: không mặt đất, không móng.
 Thiếu khoá nào thì thư viện lấy ô cùng tên của file dữ liệu theo loại công trình và ghi
 vào danh sách giao. Khi kết cấu có sẵn (`renovation`, `fit_out`), `slab` và `beam` là số đo, ghi `by` của người đo (`user`,
 `owner` hay `discipline`); ghi khác thì `params_check.py` báo lỗi, thiếu thì khâu dừng và

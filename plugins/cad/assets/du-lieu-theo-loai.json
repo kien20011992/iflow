@@ -514,6 +514,18 @@
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
     },
+    "foundation": {
+      "what": "Kiểu móng",
+      "kind": "design_number",
+      "used_by": "mặt cắt",
+      "check_against": ["footing_depth", "footing_width"],
+      "model_pick": "strip",
+      "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "strip: móng băng dưới tường, vẽ theo footing_depth, footing_width; pile: móng cọc; raft: móng bè; none: không vẽ móng. Ước để vẽ; bên làm kết cấu chọn."},
+      "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
+      "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Căn hộ không vẽ móng: mặt cắt căn dừng ở sàn của nó."},
+      "hotel_new": {"value": "pile", "certainty": "thông lệ, chưa có nguồn", "note": "Toà nhiều tầng thường đặt trên móng cọc; mặt cắt ghi nhãn, không vẽ cọc."},
+      "apartment_building_new": {"value": "pile", "certainty": "thông lệ, chưa có nguồn", "note": "Toà nhiều tầng thường đặt trên móng cọc; mặt cắt ghi nhãn, không vẽ cọc."}
+    },
     "footing_depth": {
       "what": "Độ sâu móng",
       "kind": "design_number",

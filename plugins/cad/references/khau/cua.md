@@ -5,7 +5,8 @@ bảng số: các mã trong `types.openings` và mọi ô cửa của từng t�
 cửa nằm trong cụm đặt lặp. Hàm vẽ ở `lib/cua.py`:
 
 - `ve_dinh_vi(L, d, tầng, gốc)`: mặt bằng định vị cửa của một tầng.
-- `ve_bang_cua(L, d, gốc)`: bảng thống kê cửa của cả công trình.
+- `ve_bang_cua(L, d, gốc)`: bảng thống kê cửa của cả công trình. Các tầng điển hình liền
+  nhau có cùng số cửa từng mã chung một cột, ô ghi số mỗi tầng, cột TỔNG đã nhân số tầng.
 - `ve_chi_tiet(L, d, gốc)`: hình đứng từng mã cửa, bảng thống kê bên dưới.
   Vẽ với `Lenh(50)` để ra tỉ lệ 1:50.
 
@@ -15,8 +16,9 @@ cửa phải làm theo mã và theo tầng, để đọc ra khi trình tờ; `de
 trả số cửa giữ lại (`phase: existing`).
 
 Không con số, mã hay tên phòng nào nằm trong hàm vẽ. Kích thước, mã và số
-lượng đọc từ bảng số. Số cánh bảng để trống thì đọc từ mặt bằng, nơi thư viện
-vẽ một cánh (`CANH_MAT_BANG`). Ghi chú phụ kiện lấy từ dữ liệu theo loại công
+lượng đọc từ bảng số. Mặt bằng vẽ đúng số cánh của mã: một cánh, hay một block hai
+cánh `CUA-<rộng>-2-T/P` (rộng 1200 tới 2400); cửa ba cánh trở lên chưa có block, hàm vẽ
+báo. Số cánh bảng để trống thì là một cánh, như mặt bằng vẽ (`CANH_MAT_BANG`). Ghi chú phụ kiện lấy từ dữ liệu theo loại công
 trình qua `lib/du_lieu.py`. Cả hai hiện trong danh sách trả về với chữ "mặc
 định:". Cỡ và cao bệ của một mã không do người đưa (`by` là `model` hay `default`)
 mang dấu `*` trong bảng thống kê, kèm một dòng giải thích dưới bảng.
@@ -56,7 +58,7 @@ rồi khoá dữ liệu ghi ở cột thứ ba.
 | Cao cửa ở hồ sơ `scheme` | Suy | Không đoán: hình đứng bỏ mã thiếu chiều cao, ghi vào danh sách giao | Không hỏi |
 | Cao bệ cửa sổ; kính an toàn hay lan can khi bệ thấp | Luật, Quyết | `sill` của mã, chốt ở trạm 5 theo `window_sill` và `guard_height`; `luat_check.py` kiểm với bảng luật | Trạm 5 |
 | Vật liệu khung, kính, kiểu mở của mỗi mã (`what`) | Quyết | Nhóm cửa chốt ở trạm 5. Chưa có thì bảng ghi "chưa chọn", danh sách giao nêu mã khi hồ sơ là `construction` | Trạm 5 |
-| Số cánh (`leaves`), chia ô cố định và ô mở | Có sẵn, Suy | Bản vẽ nếu đã vẽ; trống thì một cánh như mặt bằng. Chia ô theo `window_opening`; hình đứng chưa vẽ chia ô | Không hỏi |
+| Số cánh (`leaves`), chia ô cố định và ô mở | Có sẵn, Suy | Bản vẽ nếu đã vẽ; trống thì một cánh. Mặt bằng vẽ một hay hai cánh theo ô này. Chia ô theo `window_opening`; hình đứng chưa vẽ chia ô | Không hỏi |
 | Phụ kiện | Văn phòng | `hardware_note`, ghi dưới bảng thống kê | Không hỏi |
 | Ngạch cửa | Văn phòng | `threshold`; tờ cửa chưa vẽ ngạch | Không hỏi |
 | Cửa trên lối thoát nạn | Luật | `luat_check.py` kiểm theo bảng luật | Theo phép kiểm luật |

@@ -16,6 +16,8 @@ from lenh import text_width
 from mat_bang import box, grow, hang_kich_thuoc, overlaps
 
 KET_CAU = ("slab", "beam", "parapet", "footing_depth", "footing_width", "stair_waist", "rail_height")
+FOOTING = ("footing_depth", "footing_width")  # read only under a strip foundation
+MONG = {"strip": "móng băng", "pile": "móng cọc", "raft": "móng bè", "none": None}  # `foundation` values
 EARTH_BAND = 400  # mm of cut earth hatched below the ground line
 HEADROOM = 2000   # mm clear above any tread
 
@@ -28,9 +30,20 @@ def so(d, k, mac=None):
     return entry["value"] if entry is not None else du_lieu.lay(d, k, mac)
 
 
+def tren_dat(d):
+    """False for a flat (type apartment): it stands on the floors below it, with
+    no ground and no foundation of its own."""
+    return d["project"]["type"] != "apartment"
+
+
 def structure(d, todo):
+    """Structure sizes and the foundation kind (MONG)."""
     mac = {}
-    out = {k: so(d, k, mac) for k in KET_CAU}
+    kind = so(d, "foundation", mac) if tren_dat(d) else "none"
+    if kind not in MONG:
+        raise ValueError(f"kiểu móng {kind!r} không thuộc {', '.join(MONG)}")
+    out = {k: so(d, k, mac) for k in KET_CAU if kind == "strip" or k not in FOOTING}
+    out["foundation"] = kind
     todo += [f"mặt cắt: {what} lấy mặc định {du_lieu.chu(v)} ({src})" for what, v, src in mac.values()]
     return out
 
@@ -91,6 +104,7 @@ def mat_cat(L, d, section, origin, floors=None):
     z_of = {lv["name"]: lv["elevation"] for lv in levels}
     ground = d.get("site", {}).get("ground_elevation", 0)
     slab, (bw, bh) = S["slab"], S["beam"]
+    on_ground = tren_dat(d)  # a flat's lowest floor is suspended over another
     obstacles = []
 
     # The building's extent along the cut, from the walls the cut crosses.
@@ -100,7 +114,7 @@ def mat_cat(L, d, section, origin, floors=None):
         return [f"mặt cắt {section['name']}: đường cắt không qua tường nào"], None
     s_min, s_max = min(a for a, _ in spans), max(b for _, b in spans)
     plates = list(levels)              # every level has a floor plate…
-    lowest = levels[0]["name"]         # …the lowest one lies on the ground, without beams
+    lowest = levels[0]["name"]         # …the lowest one lies on the ground, without beams (but a flat's)
     top = max(z_of[lv["name"]] for lv in levels)
 
     def rect(s0, z0, s1, z1):
@@ -149,7 +163,7 @@ def mat_cat(L, d, section, origin, floors=None):
         for a, b in glass:
             L.line((a, z), (b, z), "A-GLAZ")
             L.line((a, z - slab / 3), (b, z - slab / 3), "A-GLAZ")
-        if lv["name"] != lowest:
+        if lv["name"] != lowest or not on_ground:
             for g in grid_s:
                 if s_min <= g <= s_max and not any(a < g < b for a, b in gaps + glass):
                     half = bw / 2
@@ -197,32 +211,41 @@ def mat_cat(L, d, section, origin, floors=None):
                     L.line((r[0], lo), (r[1], lo), layer)
             for a, b in pieces:
                 solid(rect(r[0], a, r[1], b), "S-CUTS")
-            if name == lowest:
+            if name == lowest and S["foundation"] == "strip":
                 footings.add((round(r[0]), round(r[1])))
 
-    # Footings under the walls cut on the ground floor, then the ground.
-    fd, fw = S["footing_depth"], S["footing_width"]
+    # Footings under the walls cut on the ground floor (a strip foundation), then the ground.
     z_ground_floor = z_of[lowest]
+    fd = S["footing_depth"] if S["foundation"] == "strip" else slab + EARTH_BAND  # how deep the drawing goes
     for a, b in sorted(footings):
         mid = (a + b) / 2
         foot = min(ground, z_ground_floor) - fd  # under the lowest floor, basement included
         solid(rect(a, foot + 300, b, z_ground_floor - slab))
-        solid(rect(mid - fw / 2, foot, mid + fw / 2, foot + 300))
+        solid(rect(mid - S["footing_width"] / 2, foot, mid + S["footing_width"] / 2, foot + 300))
     site = d.get("site", {}).get("outline")
     g0, g1 = (min(cut.s(p) for p in site), max(cut.s(p) for p in site)) if site else (s_min - 2000, s_max + 2000)
-    L.line((g0, ground), (s_min, ground), "C-TOPO")
-    L.line((s_max, ground), (g1, ground), "C-TOPO")
-    necks = sorted(footings)
-    xs = [g0] + [v for a, b in necks for v in (a, b)] + [g1]
-    for a, b in zip(xs[::2], xs[1::2]):
-        if b - a < 50:
-            continue
-        inside_house = s_min <= a and b <= s_max
-        ztop = (z_ground_floor - slab) if inside_house else ground
-        L.pline(rect(a, ztop - EARTH_BAND, b, ztop), "C-TOPO")
-        L.c("hatch", handles=["{last}"], pattern="ANSI31", scale=L.scale / 4)
-    if site:
-        todo.append("mặt cắt: mẫu tô đất ANSI31 cần người mở AutoCAD xem lại")
+    if not on_ground:
+        g0, g1 = s_min, s_max
+    else:
+        L.line((g0, ground), (s_min, ground), "C-TOPO")
+        L.line((s_max, ground), (g1, ground), "C-TOPO")
+        necks = sorted(footings) or [(s_min, s_min), (s_max, s_max)]  # no footing: earth under the house too
+        xs = [g0] + [v for a, b in necks for v in (a, b)] + [g1]
+        for a, b in zip(xs[::2], xs[1::2]):
+            if b - a < 50:
+                continue
+            inside_house = s_min <= a and b <= s_max
+            ztop = (z_ground_floor - slab) if inside_house else ground
+            L.pline(rect(a, ztop - EARTH_BAND, b, ztop), "C-TOPO")
+            L.c("hatch", handles=["{last}"], pattern="ANSI31", scale=L.scale / 4)
+        if site:
+            todo.append("mặt cắt: mẫu tô đất ANSI31 cần người mở AutoCAD xem lại")
+        if S["foundation"] in ("pile", "raft"):  # drawn by whoever does the structure, not guessed here
+            label = f"{MONG[S['foundation']].upper()}: THEO HỒ SƠ KẾT CẤU"
+            zl = min(ground, z_ground_floor - slab) - EARTH_BAND - 1.5 * L.size("text")
+            L.mtext(((s_min + s_max) / 2, zl), label, L.size("text"), "A-TEXT")
+            obstacles.append(box((s_min + s_max) / 2, zl, text_width(label, L.size("text")), L.size("text")))
+            fd += 3 * L.size("text")
 
     # Stairs: the flight the cut passes through, cut; the one behind it, seen.
     for name, f in floors.items():
@@ -267,7 +290,7 @@ def mat_cat(L, d, section, origin, floors=None):
 
     # Level marks right of the building, vertical dimensions left, grid below.
     xm = max(s_max, g1) + L.size("first_dim")
-    zs = sorted({ground} | {z_of[lv["name"]] for lv in plates} | ({z_of[roof["name"]] + S["parapet"]} if roof else set()))
+    zs = sorted(({ground} if on_ground else set()) | {z_of[lv["name"]] for lv in plates} | ({z_of[roof["name"]] + S["parapet"]} if roof else set()))
     prev, shift = None, 0
     for z in zs:  # marks closer than their own height step aside, alternately
         shift = (L.size("text") * 6 if shift == 0 else 0) if prev is not None and z - prev < L.size("text") * 2.6 else 0
@@ -276,7 +299,8 @@ def mat_cat(L, d, section, origin, floors=None):
     xd = min(s_min, g0) - L.size("first_dim")
     obstacles += hang_kich_thuoc(L, "y", zs, xd, s_min, obstacles)
     obstacles += hang_kich_thuoc(L, "y", [zs[0], zs[-1]], xd - L.size("dim_gap"), s_min, obstacles)
-    bottom = min(ground, z_ground_floor) - fd  # the footings' underside, below any basement
+    # the footings' underside, below any basement; a flat's lowest slab
+    bottom = min(ground, z_ground_floor) - fd if on_ground else z_ground_floor - slab - bh
     zb = bottom - L.size("first_dim")
     inside_grid = [g for g in grid_s if s_min - 1 <= g <= s_max + 1]
     if len(inside_grid) >= 2:
@@ -365,7 +389,9 @@ def mat_cat(L, d, section, origin, floors=None):
     tz = zr_ - r - 2 * L.size("title")
     mid = (s_min + s_max) / 2
     L.mtext((mid, tz), f"MẶT CẮT {section['name']} - TL 1:{d['project']['scale']}", L.size("title"), "A-TEXT")
-    note = (f"Sàn {slab}, dầm {bw}x{bh}, móng sâu {fd}: ước để vẽ, bên làm kết cấu tính. Cao độ: m.")
+    name = MONG[S["foundation"]]
+    mong = f", {name}" + (f" sâu {fd}" if S["foundation"] == "strip" else "") if name else ""
+    note = f"Sàn {slab}, dầm {bw}x{bh}{mong}: ước để vẽ, bên làm kết cấu tính. Cao độ: m."
     L.mtext((mid, tz - 1.6 * L.size("title")), note, L.size("text"), "A-TEXT")
     return todo, (min(xd, g0) - 3 * L.size("dim_gap"), tz - 3 * L.size("title"),
                   xm + 6 * L.size("text") + 2000, top + S["parapet"] + 1500)

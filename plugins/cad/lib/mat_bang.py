@@ -71,11 +71,15 @@ def cot(L, columns):
 
 
 def door_block(op):
-    """The leaf symbol for this door, or None when assets/blocks/ has no leaf of
-    its width (the caller then marks the door for the user)."""
+    """The leaf symbol for this door: one leaf, or a pair of leaves for a
+    two-leaf type; None when assets/blocks/ has no such symbol of its width
+    (the caller then marks the door for the user)."""
     left_of_leaf = (op.closed_dir[0] * op.open_dir[1] - op.closed_dir[1] * op.open_dir[0]) > 0
     width = int(op.width) if float(op.width).is_integer() else op.width
-    name = f"CUA-{width}-{'T' if left_of_leaf else 'P'}"
+    pair = {1: "", 2: "2-"}.get(op.leaves) if isinstance(op.leaves, int) else None
+    if pair is None:  # no block of three leaves or more: reported
+        return None
+    name = f"CUA-{width}-{pair}{'T' if left_of_leaf else 'P'}"
     return name if (L_BLOCKS / f"{name}.dxf").exists() else None
 
 
@@ -85,11 +89,17 @@ L_BLOCKS = BLOCKS
 def cua(L, op):
     """A door: the leaf block inserted at its hinge, on the face it opens toward.
     T blocks open to the left of their x axis, P blocks to the right; the block
-    is turned so its x axis follows the closed leaf."""
+    is turned so its x axis follows the closed leaf. A pair of leaves is one
+    block, its second hinge at the far jamb."""
     name = door_block(op)
     rot = math.degrees(math.atan2(op.closed_dir[1], op.closed_dir[0]))
     L.insert(name, op.hinge_point, "A-DOOR", rotation=rot, attribs={"ID": op.id})
-    x0, y0, x1, y1 = bbox(op.sector())  # the whole quarter square: what a reader sees as the door
+    if op.leaves == 1:
+        x0, y0, x1, y1 = bbox(op.sector())  # the whole quarter square: what a reader sees as the door
+    else:  # the leaves sweep a strip as deep as one leaf
+        (hx, hy), c, o, w = op.hinge_point, op.closed_dir, op.open_dir, op.width
+        x0, y0, x1, y1 = bbox([(hx + c[0] * a + o[0] * b, hy + c[1] * a + o[1] * b)
+                               for a in (0, w) for b in (0, op.reach)])
     return [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]]
 
 
@@ -110,7 +120,7 @@ def ve_o_cua(L, op):
         return [], f"ô cửa {op.id} nằm trên ranh ảo bề dày 0"
     if op.kind == "door":
         if door_block(op) is None:
-            return [], f"cửa {op.id} rộng {op.width}: chưa có block cánh cỡ này"
+            return [], f"cửa {op.id} rộng {op.width}, {op.leaves} cánh: chưa có block cửa cỡ này"
         return cua(L, op), None
     if op.kind == "window":
         return cua_so(L, op), None
@@ -126,10 +136,10 @@ def _tag_spots(op, r, gap):
     the leaf opens to, outside its sweep — then outside the door by the hinge."""
     h, c, o = op.hinge_point, op.closed_dir, op.open_dir
     d = r + gap
-    w = op.width
+    w, deep = op.width, op.reach
     inner = [(h[0] - c[0] * d + o[0] * d, h[1] - c[1] * d + o[1] * d),
              (h[0] + c[0] * (w + d) + o[0] * d, h[1] + c[1] * (w + d) + o[1] * d),
-             (h[0] + c[0] * w / 2 + o[0] * (w + d), h[1] + c[1] * w / 2 + o[1] * (w + d))]
+             (h[0] + c[0] * w / 2 + o[0] * (deep + d), h[1] + c[1] * w / 2 + o[1] * (deep + d))]
     t = op.wall.t
     outer = [(h[0] - c[0] * d - o[0] * (t + d), h[1] - c[1] * d - o[1] * (t + d)),
              (h[0] + c[0] * (w + d) - o[0] * (t + d), h[1] + c[1] * (w + d) - o[1] * (t + d)),

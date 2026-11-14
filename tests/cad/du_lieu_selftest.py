@@ -97,6 +97,12 @@ def main():
     check(du_lieu.lay(du_an("house", "renovation"), "wet_floor_drop", used) == 0
           and "mọi công trình cải tạo" in used["wet_floor_drop"][2],
           "nhà ở cải tạo nhận điều đúng cho mọi công trình cải tạo (sàn có sẵn không hạ được)")
+    # The foundation kind: a tall block stands on piles; a house takes the model's pick, said out loud.
+    used = {}
+    check(du_lieu.lay(du_an("apartment_building", "new"), "foundation") == "pile"
+          and du_lieu.lay(du_an("hotel", "new"), "foundation") == "pile"
+          and du_lieu.lay(du_an("house", "new"), "foundation", used) == "strip" and "AI chọn" in used["foundation"][2],
+          "kiểu móng: chung cư, khách sạn móng cọc; nhà ở theo số AI chọn, móng băng, và nói ra")
     # A bare flat fitted out (fit_out): the structure stands, so its slab, beams and wet floors are as cast.
     used = {}
     check(du_lieu.lay(du_an("apartment", "fit_out"), "wet_floor_drop", used) == 0

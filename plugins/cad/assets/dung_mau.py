@@ -12,6 +12,8 @@ x runs along the wall from its `from` end to its `to` end, y to its left.
   CUA-<w>-T  door leaf of width w hinged at the origin, closed along +x,
              opening to +y (arc 0..90 degrees)
   CUA-<w>-P  the same leaf opening to -y (arc 270..360 degrees)
+  CUA-<w>-2-T, CUA-<w>-2-P  a pair of leaves w/2 wide filling an opening w
+             wide, hinged at the origin and at (w, 0), opening to +y or -y
   CUA-SO     window, a unit square centred on the origin: insert it scaled
              to [width, wall thickness]
   CUA-CUON   rolling shutter, unit square like CUA-SO
@@ -25,6 +27,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 DOOR_WIDTHS = (600, 700, 800, 900, 1000, 1200)
+PAIR_WIDTHS = (1200, 1400, 1500, 1600, 1800, 2000, 2400)  # two-leaf doors, by the whole opening
 FONT = "arial.ttf"
 STYLE = "VN"
 
@@ -88,6 +91,16 @@ def main(argv):
                + cmd("arc", center=[0, 0], radius=w, start=0, end=90))
         symbol(f"CUA-{w}-P", cmd("line", points=[[0, 0], [0, -w]])
                + cmd("arc", center=[0, 0], radius=w, start=270, end=360))
+    for w in PAIR_WIDTHS:
+        h = w // 2
+        symbol(f"CUA-{w}-2-T", cmd("line", points=[[0, 0], [0, h]])
+               + cmd("arc", center=[0, 0], radius=h, start=0, end=90)
+               + cmd("line", points=[[w, 0], [w, h]])
+               + cmd("arc", center=[w, 0], radius=h, start=90, end=180))
+        symbol(f"CUA-{w}-2-P", cmd("line", points=[[0, 0], [0, -h]])
+               + cmd("arc", center=[0, 0], radius=h, start=270, end=360)
+               + cmd("line", points=[[w, 0], [w, -h]])
+               + cmd("arc", center=[w, 0], radius=h, start=180, end=270))
     # Window: jambs and a double glazing line across the wall.
     symbol("CUA-SO", cmd("line", points=[[-0.5, -0.5], [-0.5, 0.5]])
            + cmd("line", points=[[0.5, -0.5], [0.5, 0.5]])

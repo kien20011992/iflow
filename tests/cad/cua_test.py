@@ -60,6 +60,12 @@ COUNTS = {
     "chung-cu-ktdd5": {c: {"L1": {"D10": 8, "DS": 2}.get(c, 0), **{f"L{k}": TYP.get(c, 0) for k in range(2, 9)}}
                        for c in ("D7", "D8", "D10", "DS", "V12", "V18")},
 }
+# The schedule's floor columns, worked by hand: the apartment block's typical
+# floors L2–L8 hold the same openings, so they share one column; the
+# townhouse's L2 and L3 differ (V1 against V3), so each keeps its own.
+COLUMNS = {"chung-cu-ktdd5": [["L1"], [f"L{k}" for k in range(2, 9)]],
+           "bnb-ktdd5": [["L1"], [f"L{k}" for k in range(2, 8)]]}  # the B&B: one typical floor on L2–L7
+SINGLE = {"pho-da-nang": [["L1"], ["L2"], ["L3"]]}
 # The flat under renovation (hoan_thien_test.cai_tao) keeps every ground-floor
 # opening but o4 (a P2) as it stands: those leave the count to make for a
 # table of their own, and the codes only kept (P3, P4) get no elevation.
@@ -109,6 +115,16 @@ def part_one():
     oks.append(say(got == (CAI_TAO["new"], CAI_TAO["kept"]) and not any(re.search(r"\bP[34]\b", t) for t in todo),
                    "căn cải tạo: cửa giữ lại tách khỏi số cửa phải làm, mã chỉ giữ lại không bị hỏi cánh, vật liệu"
                    + ("" if got == (CAI_TAO["new"], CAI_TAO["kept"]) else f": {got}")))
+    for name in TABLES:  # typical floors alike share a column, and the table says so under it
+        L = Lenh(100)
+        cua.ve_bang_cua(L, table(name), (0, 0))
+        words = [json.loads(c.partition(" ")[2]).get("text", "") for c in L.cmds if c.startswith("mtext ")]
+        shared, d_ = name in COLUMNS, table(name)
+        got = cua._nhom(d_, cua.dem(d_))
+        oks.append(say(got == {**COLUMNS, **SINGLE}[name] and (cua.GOP in words) == shared
+                       and any("MỖI" in w for w in words) == shared,
+                       f"{name}: cột tầng đúng như tính tay ({len(got)} cột), dòng giải thích khi có gộp"
+                       + ("" if got == {**COLUMNS, **SINGLE}[name] else f": {got}")))
     for lv in d["floors"].values():  # every opening kept: only the kept table, no hardware for nothing
         for o in lv["openings"]:
             o["phase"] = "existing"
@@ -191,15 +207,17 @@ def part_two(cli):
                                    f"{sheet}: ghi chú phụ kiện lấy từ dữ liệu theo loại công trình"))
                 if not lv and want:  # the schedule, alone or under the elevations
                     rows, bad = schedule_rows(msp), []
-                    n = len(next(iter(want.values())))
+                    groups = COLUMNS.get(name, [[lv] for lv in next(iter(want.values()))])
+                    n = len(groups)
                     for code, per in want.items():
                         cells = rows.get(code, [])
-                        if cells[5:5 + n + 1] != [*map(str, per.values()), str(sum(per.values()))]:
+                        if cells[5:5 + n + 1] != [*(str(per[g[0]]) for g in groups), str(sum(per.values()))]:
                             bad.append(f"{code}: {cells}")
-                    sums = [str(sum(p[k] for p in want.values())) for k in next(iter(want.values()))]
-                    if rows.get("TỔNG", [])[5:5 + n + 1] != sums + [str(sum(map(int, sums)))]:
+                    sums = [str(sum(p[g[0]] for p in want.values())) for g in groups]
+                    total = sum(sum(p.values()) for p in want.values())
+                    if rows.get("TỔNG", [])[5:5 + n + 1] != sums + [str(total)]:
                         bad.append(f"TỔNG: {rows.get('TỔNG')}")
-                    oks.append(say(not bad, f"{sheet}: mỗi dòng mã đúng số từng tầng và tổng"
+                    oks.append(say(not bad, f"{sheet}: mỗi dòng mã đúng số từng cột tầng ({n} cột) và tổng"
                                    + (f": {bad}" if bad else "")))
                 if kept and "bang-cua" in sheet:  # the kept table below, its own counts, nothing to make
                     rows, n = schedule_rows(msp, kept=True), len(next(iter(kept.values())))

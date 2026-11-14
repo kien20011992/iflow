@@ -208,6 +208,49 @@ def main():
     sums = sorted(round(sum(v)) for v in vert.values())
     expect(len(sums) == 2 and sums[0] == sums[1] == 11500, f"kích thước đứng khép về tổng 11500: {sums}")
 
+    # A door's leaves: a pair is one block of two leaves, sweeping half the opening deep; three leaves
+    # or a number written as text have no block, and the plan reports the door instead of guessing.
+    import mat_bang
+    for leaves, want in ((2, "CUA-1400-2-"), (3, None), ("2", None)):
+        dl = json.loads(json.dumps(d))
+        dl["types"]["openings"]["P3"].update(width=1400, leaves=leaves)
+        op = next(o for o in bang_so.Floor(dl, "L1").openings if o.id == "o3")
+        name = mat_bang.door_block(op)
+        ok = name is None if want is None else name is not None and name.startswith(want)
+        if want and ok:
+            x0, y0, x1, y1 = hinh.bbox(mat_bang.cua(Lenh(100), op)[0])
+            ok = sorted((round(x1 - x0), round(y1 - y0))) == [700, 1400]
+        expect(ok, f"cửa {leaves!r} cánh rộng 1400: block {name}" + (", quét sâu 700" if want else ", báo thay vì vẽ"))
+
+    # The foundation by its kind: the townhouse's strip footings reach 1500 under the yard (-300);
+    # on piles nothing is drawn under the earth band, a label says who draws it; a flat has no ground.
+    def low(cmds):
+        return min(p[1] for cid, c in commands(cmds) if cid == "pline" for p in c["vertices"])
+
+    def texts(cmds):
+        return [c["text"] for cid, c in commands(cmds) if cid == "mtext"]
+    expect(low(Ls.cmds) <= -300 - 1500 and any("móng băng sâu 1500" in t for t in texts(Ls.cmds)),
+           f"nhà phố móng băng: móng xuống {low(Ls.cmds)}, ghi chú nói móng băng")
+    dp = json.loads(json.dumps(d))
+    dp["structure"]["foundation"] = {"value": "pile", "by": "discipline", "discipline": "kết cấu"}
+    Lp = Lenh(d["project"]["scale"])
+    todo_p, _ = mat_cat(Lp, dp, dp["sections"][0], (0, 0))
+    expect(low(Lp.cmds) >= -300 - 100 - 400 - 1 and "MÓNG CỌC: THEO HỒ SƠ KẾT CẤU" in texts(Lp.cmds)
+           and not any("footing" in t or "móng sâu" in t for t in todo_p),
+           f"móng cọc: không vẽ móng băng (thấp nhất {low(Lp.cmds)}), có nhãn, không lấy bề sâu móng")
+    da = json.loads(json.dumps(d))
+    da["project"]["type"] = "apartment"
+    La = Lenh(d["project"]["scale"])
+    mat_cat(La, da, da["sections"][0], (0, 0))
+    marks_a = {t for t in texts(La.cmds) if t[:1] in "+-±"}
+    db = json.loads(json.dumps(d))
+    db["defaults"] = {"foundation": {"value": "coc", "by": "user"}}
+    todo_b, ext_b = mat_cat(Lenh(d["project"]["scale"]), db, db["sections"][0], (0, 0))
+    expect(ext_b is None and any("coc" in t for t in todo_b), f"kiểu móng lạ: mặt cắt chưa vẽ và nói vì sao: {todo_b}")
+    expect("-0.300" not in marks_a and low(La.cmds) >= -100 - 300 - 1
+           and not any(c == 'layer.current {"name": "C-TOPO"}' for c in La.cmds),
+           f"căn hộ: không mặt đất, không móng, thấp nhất là dầm dưới sàn căn ({low(La.cmds)})")
+
     print(f"{len(passed)} passed, {len(fails)} failed")
     return 1 if fails else 0
 

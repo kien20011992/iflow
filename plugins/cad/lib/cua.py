@@ -75,12 +75,33 @@ def ve_dinh_vi(L, d, level, origin, floor=None):
     return todo, (ext[0], y - L.size("title"), ext[2], ext[3])
 
 
+def _nhom(d, counts):
+    """The schedule's floor columns, each a list of levels: a level alone, or
+    typical floors next to one another in the table with the same count of
+    every code, which share one column."""
+    kind = {lv["name"]: lv["kind"] for lv in d["levels"]}
+    at = {lv["name"]: i for i, lv in enumerate(d["levels"])}
+    groups = []
+    for lv in next(iter(counts.values()), {}):
+        last = groups[-1][-1] if groups else None
+        if (last and kind[lv] == kind[last] == "typical" and at[lv] == at[last] + 1
+                and all(per[lv] == per[last] for per in counts.values())):
+            groups[-1].append(lv)
+        else:
+            groups.append([lv])
+    return groups
+
+
+SAO = "Số có dấu *: AI chọn hay lấy mặc định, chưa có nguồn; KTS xem khi duyệt."
+GOP = "Cột gộp nhiều tầng điển hình ghi số mỗi tầng; cột TỔNG đã nhân số tầng."
+
+
 def _hang(d, counts, giu):
     """One table's columns and rows (a row per code, totals last), what it
-    leaves to defaults or open, and whether a number in it carries a star.
-    A kept opening is not made: no leaves or material to choose."""
+    leaves to defaults or open, and the notes its cells call for. A kept
+    opening is not made: no leaves or material to choose."""
     types, todo, rows, marked = d["types"]["openings"], [], [], False
-    levels = next(iter(counts.values()), {})
+    groups = _nhom(d, counts)
     for c, per in counts.items():
         t = types[c]
         leaf = t["kind"] in ("door", "window")  # a shutter rolls, an opening has nothing to make
@@ -97,34 +118,34 @@ def _hang(d, counts, giu):
         marked = marked or bool(star)
         rows.append([c, KIND[t["kind"]], f"{t['width']}×{t.get('height', '—')}{star}",
                      f"{t['sill']}{star}" if "sill" in t else "—",
-                     str(leaves), *map(str, per.values()), str(sum(per.values())), what])
-    rows.append(["TỔNG", "—", "—", "—", "—", *(str(sum(p[lv] for p in counts.values())) for lv in levels),
+                     str(leaves), *(str(per[g[0]]) for g in groups), str(sum(per.values())), what])
+    rows.append(["TỔNG", "—", "—", "—", "—", *(str(sum(p[g[0]] for p in counts.values())) for g in groups),
                  str(sum(sum(p.values()) for p in counts.values())), "—"])  # no empty cell: no empty text
     cols = [("MÃ", 14), ("LOẠI", 20), ("RỘNG×CAO", 26), ("BỆ", 12), ("CÁNH", 14)]
-    cols += [(build_mau.level_title(d, lv), 16) for lv in levels]
+    cols += [(build_mau.level_title(d, g[0]) if len(g) == 1 else
+              f"{build_mau.level_title(d, g[0])} – {build_mau.level_title(d, g[-1])}, MỖI TẦNG", 16) for g in groups]
     cols += [("TỔNG", 16), ("GHI CHÚ" if giu else "VẬT LIỆU, KIỂU MỞ", 50)]
-    return todo, cols, rows, marked
-
-
-SAO = "Số có dấu *: AI chọn hay lấy mặc định, chưa có nguồn; KTS xem khi duyệt."
+    notes = ([GOP] if any(len(g) > 1 for g in groups) else []) + ([SAO] if marked else [])
+    return todo, cols, rows, notes
 
 
 def _bang(L, d, x0, y_top):
-    """The schedule table: one row per code, a column per floor, totals. The
-    openings kept as they stand (phase existing) go in a second table below,
-    so the count to make holds only the new ones."""
+    """The schedule table: one row per code, a column per floor (typical
+    floors alike share one), totals. The openings kept as they stand (phase
+    existing) go in a second table below, so the count to make holds only
+    the new ones."""
     counts, kept = dem(d), dem(d, giu=True)
     todo, used, box_, y = [], {}, None, y_top
     if counts or not kept:  # every opening kept: no table of openings to make
-        todo, cols, rows, marked = _hang(d, counts, False)
+        todo, cols, rows, notes = _hang(d, counts, False)
         box_ = bang(L, x0, y, "BẢNG THỐNG KÊ CỬA", cols, rows,
                     ["Kích thước lỗ mở thô (mm). Bệ: cao bệ cửa sổ tính từ mặt sàn. Số lượng đếm theo tầng và mã loại.",
-                     f"Phụ kiện: {du_lieu.lay(d, 'hardware_note', used)}."] + ([SAO] if marked else []))
+                     f"Phụ kiện: {du_lieu.lay(d, 'hardware_note', used)}."] + notes)
         y = box_[1] - 3 * L.size("title")
     if kept:
-        _, cols, rows, marked = _hang(d, kept, True)
+        _, cols, rows, notes = _hang(d, kept, True)
         more = bang(L, x0, y, "CỬA HIỆN TRẠNG GIỮ LẠI", cols, rows,
-                    ["Cửa có sẵn, giữ nguyên chỗ và cỡ: không đặt làm, không có hình đứng."] + ([SAO] if marked else []))
+                    ["Cửa có sẵn, giữ nguyên chỗ và cỡ: không đặt làm, không có hình đứng."] + notes)
         box_ = more if box_ is None else (min(box_[0], more[0]), more[1], max(box_[2], more[2]), box_[3])
     return todo + du_lieu.dong(used), box_
 

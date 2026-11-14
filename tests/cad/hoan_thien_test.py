@@ -76,9 +76,10 @@ FINISHES = {
 # What each ground-floor room must show, worked by hand from the table, not
 # asked of the library: r1 and r2 by their lines, r3 (shared) and r4 (wet) by
 # use. Flat ceiling 3600 - slab 100 - beam 300 - gap 100 = 3100; the WC 300
-# under the lowest dry ceiling (r1's 3000) = 2700.
+# under the kitchen its door opens onto (r3's 3100) = 2800. The shop's lower
+# 3000 (r1) is not next to the WC, so it does not pull the WC down.
 EXPECT = {"r1": ("S1", "TR1", 3000), "r2": ("S3", "TR3", 3100), "r3": ("S1", "TR1", 3100),
-          "r4": ("S2", "TR2", 2700)}
+          "r4": ("S2", "TR2", 2800)}
 # r1's ceiling is the user's own number; the others come from the defaults, so
 # their labels carry the star for "chosen by the model or taken from a default".
 STAR = {"r1": "", "r2": " *", "r3": " *", "r4": " *"}
@@ -93,6 +94,8 @@ DEFECTS = [
     ("khe hắt sáng ghi bằng chữ", lambda f: f["rooms"][0].update(cove="150"), "cove"),
     ("khe hắt sáng không có giật cấp", lambda f: f["rooms"][1].update(cove=100), "cove"),
     ("khe hắt sáng rộng hơn giật cấp", lambda f: f["rooms"][0].update(cove=600), "cove"),
+    ("cao dầm âm", lambda f: f["rooms"][1].update(beam=-50), "beam"),
+    ("dầm sâu chạm sàn trên", lambda f: f["rooms"][1].update(beam=3500), "beam"),
 ]
 
 
@@ -203,6 +206,36 @@ def part_one():
     _, notes = hoan_thien.gan(d, Floor(d, LEVEL))
     tally(say(not any("chưa đo" in n for n in notes),
               "sàn, dầm đo được ghi ở defaults: không còn ghi chú \"chưa đo\""))
+    # A wet ceiling follows the dry rooms its doors open onto, and each room its own beam.
+    d = table()
+    d["finishes"]["rooms"].append({"level": LEVEL, "room": "r3", "ceiling_height": 2900, "by": "user"})
+    codes, _ = hoan_thien.gan(d, Floor(d, LEVEL))
+    tally(say(codes["r4"]["ceiling_height"] == 2600, f"WC 300 dưới trần bếp kề nó (2900): {codes['r4']['ceiling_height']}"))
+    d = table()
+    d["finishes"]["rooms"].append({"level": LEVEL, "room": "r2", "ceiling_height": 2400, "by": "user"})  # ducts
+    codes, _ = hoan_thien.gan(d, Floor(d, LEVEL))
+    tally(say(codes["r4"]["ceiling_height"] == 2800,
+              f"lối đi trần thấp 2400 không kề WC: WC không bị kéo xuống ({codes['r4']['ceiling_height']}, cần 2800)"))
+    d = table()
+    d["finishes"]["rooms"].append({"level": LEVEL, "room": "r3", "beam": 0, "by": "user"})  # a flat slab, no beam
+    codes, _ = hoan_thien.gan(d, Floor(d, LEVEL))
+    tally(say(codes["r3"]["ceiling_height"] == 3400 and codes["r4"]["ceiling_height"] == 2800,
+              "bếp không dầm: trần phẳng 3600 - 100 - 0 - 100 = 3400; WC vẫn dưới dầm của chính nó (3100 - 300): "
+              f"{codes['r3']['ceiling_height']}, {codes['r4']['ceiling_height']}"))
+    d = table()
+    d["finishes"]["rooms"].append({"level": LEVEL, "room": "r3", "beam": 3450, "by": "user"})  # deeper than the gap leaves
+    try:
+        hoan_thien.gan(d, Floor(d, LEVEL))
+        tally(say(False, "dầm quá sâu: trần phẳng âm phải bị chặn"))
+    except ValueError as e:
+        tally(say("quá sâu" in str(e), "dầm quá sâu: trần phẳng tính ra không dương thì dừng và nói vì sao"))
+    d = table()
+    d["finishes"]["rooms"] = [{"level": LEVEL, "rooms": [r["id"] for r in Floor(d, LEVEL).rooms], "beam": 0,
+                               "by": "user"}]
+    mac = {}
+    _, notes = hoan_thien.gan(d, Floor(d, LEVEL), mac)
+    tally(say("beam" not in mac and not any("dầm cao" in n for n in notes),
+              "mọi phòng ghi dầm của chính nó: không ghi dầm mặc định của mặt cắt vào danh sách giao"))
     # A bare flat fitted out (fit_out): its slab is cast, so a wet room is not lowered and its drain is waiting.
     d = cai_tao()
     d["project"]["work"] = "fit_out"

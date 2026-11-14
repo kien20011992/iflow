@@ -56,7 +56,8 @@ LAW_INPUTS = {  # what the rule checks need that a drawing cannot show
     "submit_date": lambda v: isinstance(v, str) and len(v) == 10 and v[4] == "-" and v[7] == "-",
 }
 STRUCTURE_KEYS = ("slab", "beam", "parapet", "footing_depth", "footing_width", "stair_waist",
-                  "rail_height")
+                  "rail_height", "foundation")
+FOUNDATIONS = ("strip", "pile", "raft", "none")  # móng băng, cọc, bè; none: not drawn (lib/mat_cat.MONG)
 NEEDS_SITE = ("house", "hotel", "apartment_building")
 
 
@@ -346,6 +347,8 @@ def stage_shape(d, rep):
                 rep.err(f"defaults.{k}", 'cần {"value": …, "by": …}')
             else:
                 check_provenance(v, f"defaults.{k}", rep)
+                if k == "foundation" and v["value"] not in FOUNDATIONS:
+                    rep.err(f"defaults.{k}.value", f"kiểu móng là một trong {', '.join(FOUNDATIONS)}")
                 work = proj.get("work")  # a bad `work` is named by one_of above
                 cell = keys[k].get(work) if work in WORKS else None
                 kind = cell.get("kind", keys[k]["kind"]) if isinstance(cell, dict) else keys[k]["kind"]
@@ -418,6 +421,8 @@ def stage_shape(d, rep):
             elif group == "openings":
                 kind = one_of(t, "kind", OPENING_KINDS, p, rep)
                 need(t, "width", p, rep, "pos")
+                if "leaves" in t and not (is_int(t["leaves"]) and t["leaves"] > 0):  # the plan draws them
+                    rep.err(f"{p}.leaves", "số cánh là số nguyên dương")
                 if proj.get("depth") in ("permit", "construction"):  # elevations need the heights
                     need(t, "height", p, rep, "pos")
                     if kind == "window":
@@ -497,6 +502,10 @@ def stage_shape(d, rep):
             continue
         check_provenance(entry, p, rep)
         v = entry["value"]
+        if key == "foundation":
+            if v not in FOUNDATIONS:
+                rep.err(f"{p}.value", f"kiểu móng là một trong {', '.join(FOUNDATIONS)}")
+            continue
         pair = key == "beam"
         ok = (isinstance(v, list) and len(v) == 2 and all(is_int(x) and x > 0 for x in v)) if pair \
             else (is_int(v) and v > 0)

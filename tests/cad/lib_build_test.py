@@ -8,7 +8,9 @@ lib/build_mau.py (the townhouse ground floor; the whole townhouse with its
 section; the apartment block's basement, ground and typical floors with its
 section), then read each file back with the two checkers that are not
 CADCraft (scripts/dxf_check.py, scripts/plan_check.py) and with CADCraft's
-own audit. No check may fail; warnings are listed.
+own audit. No check may fail; warnings are listed. A door type with two
+leaves comes out as one block holding both leaves, which plan_check.py finds
+where the table puts the door.
 
 Exit 77 (skipped) when cadcraft-cli is not installed. Run:
 uv run tests/cad/lib_build_test.py
@@ -27,6 +29,7 @@ sys.path.insert(0, str(ROOT / "plugins/cad/lib"))
 sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 import build_mau  # noqa: E402
+import ezdxf  # noqa: E402
 import dxf_check  # noqa: E402
 import plan_check  # noqa: E402
 from chay import find_cli  # noqa: E402
@@ -96,6 +99,26 @@ def main():
             warned = [r["title"] for r in results if r["status"] == "warn"]
             print(f"{'ok  ' if ok else 'FAIL'} {name}: {len(results) - len(bad)}/{len(results)} phép đạt hoặc cần xem"
                   + (f"; cần xem: {', '.join(warned)}" if warned else ""))
+        # A two-leaf door: the plan draws the pair of leaves its type says, one block at the hinge jamb.
+        d = json.loads((ROOT / "tests/cad/bang-so/pho-da-nang.json").read_text(encoding="utf-8"))
+        d["types"]["openings"]["P3"].update(width=1400, leaves=2)  # o3, the way in from the street
+        d["drawings"] = [x for x in d["drawings"] if x["id"] == "plan:L1"]
+        params, out = pathlib.Path(tmp) / "hai-canh.json", pathlib.Path(tmp) / "hai-canh.dxf"
+        params.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = build_mau.main([str(params), str(out)])
+        ok = code == 0 and out.exists()
+        if ok:
+            msp = ezdxf.readfile(str(out)).modelspace()
+            pair = [e for e in msp.query('INSERT[layer=="A-DOOR"]') if e.has_attrib("ID")
+                    and e.get_attrib_text("ID") == "o3"]
+            arcs = [v for e in pair for v in e.virtual_entities() if v.dxftype() == "ARC"]
+            results = plan_check.check(str(out), d)
+            ok = (len(pair) == 1 and pair[0].dxf.name.startswith("CUA-1400-2-") and len(arcs) == 2
+                  and not [r for r in results if r["status"] == "fail"])
+        print(f"{'ok  ' if ok else 'FAIL'} cửa hai cánh: một block hai cánh ở má bản lề, plan_check không phép nào trượt")
+        passed += ok
+        failed += not ok
         # A project keeps a copy of build_mau.py as build.py and runs it from its own folder.
         proj = pathlib.Path(tmp) / "du-an"
         (proj / "out").mkdir(parents=True)
