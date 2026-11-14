@@ -5,7 +5,8 @@ read through plugins/cad/lib/du_lieu.py) and of what the rules say about it.
 1. The lookup follows the order of references/luat-hoi.md: the project's own
    type, then its kind of work, then `common`, then the model's pick; a
    measurement with nothing to go on stops with a message instead of a guess,
-   also where a renovation turns a design number into a measurement. A cell
+   also where a renovation or a bare flat fitted out (fit_out) turns a design
+   number into a measurement. A cell
    called a convention was seen in two projects or has a source.
 2. A model's pick sits only on design numbers and conventions.
 3. Every data key the step code reads exists in the data.
@@ -96,6 +97,24 @@ def main():
     check(du_lieu.lay(du_an("house", "renovation"), "wet_floor_drop", used) == 0
           and "mọi công trình cải tạo" in used["wet_floor_drop"][2],
           "nhà ở cải tạo nhận điều đúng cho mọi công trình cải tạo (sàn có sẵn không hạ được)")
+    # A bare flat fitted out (fit_out): the structure stands, so its slab, beams and wet floors are as cast.
+    used = {}
+    check(du_lieu.lay(du_an("apartment", "fit_out"), "wet_floor_drop", used) == 0
+          and "nhận thô" in used["wet_floor_drop"][2], "căn nhận thô không hạ cốt khu ướt, theo lớp kiểu việc fit_out")
+    for key in ("slab", "beam", "floor_height"):
+        try:
+            du_lieu.lay(du_an("apartment", "fit_out"), key)
+            check(False, f"nhận thô: {key} trống là số đo, không đoán")
+        except ValueError as e:
+            check("measure" in str(e), f"nhận thô: {key} trống là số đo, không đoán")
+    try:
+        du_lieu.lay({**du_an("apartment", "fit_out"), "defaults": {"slab": {"value": 100, "by": "model"}}}, "slab")
+        check(False, "nhận thô: số AI ghi ở defaults không thay được số đo")
+    except ValueError as e:
+        check("by của người" in str(e), "nhận thô: số AI ghi ở defaults không thay được số đo")
+    copies = (du_lieu.CO_SAN, params_check.ON_EXISTING, cua_vao.ON_EXISTING)
+    check(len(set(copies)) == 1 and set(du_lieu.DATA["works"]) == set(params_check.WORKS) == {"new", *du_lieu.CO_SAN},
+          f"thư viện, trình kiểm bảng số và phiếu cùng một tập kiểu việc trên kết cấu có sẵn: {copies[0]}")
     try:
         du_lieu.lay(du_an("hotel", "renovation"), "wet_ceiling_drop")
         check(False, "cải tạo: trần khu ướt là số đo, không lấy số AI chọn")

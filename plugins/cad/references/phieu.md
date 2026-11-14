@@ -41,10 +41,10 @@ Mỗi ô là một bảng:
 | Ô | Bắt buộc | Giá trị |
 |---|---|---|
 | `type` | có | `house`, `apartment`, `hotel` hay `apartment_building`. |
-| `work` | có | `new` (xây mới) hay `renovation` (cải tạo). |
+| `work` | có | `new` (xây mới), `renovation` (cải tạo) hay `fit_out` (nhận thô làm nội thất: kết cấu và sàn đã đổ). |
 | `depth` | có | Giai đoạn hồ sơ: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở) hay `construction` (kỹ thuật thi công). |
 | `place` | có | `{"province": …, "ward": …, "street": …}`; tỉnh không được trống. |
-| `site` | trừ căn hộ | `{"edges_mm": [cạnh 0, cạnh 1, …]}` (ít nhất ba cạnh, milimét) hoặc `{"from_dxf": "<file>"}`. Số đo thế giới thật. |
+| `site` | khi xây mới, trừ căn hộ | `{"edges_mm": [cạnh 0, cạnh 1, …]}` (ít nhất ba cạnh, milimét) hoặc `{"from_dxf": "<file>"}`. Số đo thế giới thật. |
 | `street_edge` | không | Số của cạnh giáp đường. |
 | `street_width_mm` | không | Bề rộng đường. Số đo thế giới thật. |
 | `setbacks` | không | `[{"edge": số cạnh, "mm": khoảng lùi}]`. |
@@ -60,8 +60,7 @@ Phần riêng theo loại công trình, đều bắt buộc với loại đó:
 | Nhà ở | `occupants` | Ai ở: `[{"who": …, "count": …}]`. |
 | | `rooms_needed` | Các phòng cần có: `[{"room": …, "count": …, "area_m2"?: …}]`. |
 | | `floors_wanted` | Số tầng mong muốn. |
-| Căn hộ cải tạo | `existing_dxf` | File DXF căn hộ có sẵn. Số đo thế giới thật. |
-| | `keep_untouched` | Phần không được đụng: `["cột", "hộp kỹ thuật", …]`. |
+| Căn hộ | `keep_untouched` | Phần không được đụng: `["cột", "hộp kỹ thuật", …]`. |
 | | `rooms_needed` | Như nhà ở. |
 | Khách sạn | `room_types` | `[{"type": …, "count": …, "area_m2"?: …}]`. |
 | | `stars` | Hạng sao, số. |
@@ -71,7 +70,11 @@ Phần riêng theo loại công trình, đều bắt buộc với loại đó:
 | | `basements` | Số tầng hầm. |
 | | `podium` | Khối đế: chữ mô tả, hoặc `"none"`. |
 
-Ô không có trong hai bảng trên được giữ nhưng script báo "không thuộc phiếu",
+Phần riêng theo kiểu việc: cải tạo (`renovation`) và nhận thô (`fit_out`) bắt buộc
+`existing_dxf`, file DXF hiện trạng, với mọi loại công trình; căn hộ luôn cần nó. Đó là số đo thế giới thật.
+Hai kiểu việc này không đòi `site`: công trình vẽ từ hiện trạng, lô đất nằm ngoài việc.
+
+Ô không thuộc các phần trên được giữ nhưng script báo "không thuộc phiếu",
 để lỗi gõ tên ô không bị bỏ qua im lặng.
 
 ## File DXF hình có sẵn

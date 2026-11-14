@@ -63,6 +63,7 @@ class Opening:
         t = types["openings"][raw["type"]]
         self.id = prefix + raw["id"]
         self.label = raw["type"]
+        self.phase = raw.get("phase", "new")
         self.kind = t["kind"]
         self.width = t["width"]
         self.wall = wall

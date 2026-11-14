@@ -11,7 +11,8 @@ cửa nằm trong cụm đặt lặp. Hàm vẽ ở `lib/cua.py`:
 
 Mỗi hàm trả về danh sách việc còn lại và khung bao của hình. `kiem(d)` phải
 trả danh sách rỗng; hàm vẽ tự gọi lại và dừng nếu còn lỗi. `dem(d)` trả số
-cửa theo mã và theo tầng, để đọc ra khi trình tờ.
+cửa phải làm theo mã và theo tầng, để đọc ra khi trình tờ; `dem(d, giu=True)`
+trả số cửa giữ lại (`phase: existing`).
 
 Không con số, mã hay tên phòng nào nằm trong hàm vẽ. Kích thước, mã và số
 lượng đọc từ bảng số. Số cánh bảng để trống thì đọc từ mặt bằng, nơi thư viện
@@ -59,7 +60,7 @@ rồi khoá dữ liệu ghi ở cột thứ ba.
 | Phụ kiện | Văn phòng | `hardware_note`, ghi dưới bảng thống kê | Không hỏi |
 | Ngạch cửa | Văn phòng | `threshold`; tờ cửa chưa vẽ ngạch | Không hỏi |
 | Cửa trên lối thoát nạn | Luật | `luat_check.py` kiểm theo bảng luật | Theo phép kiểm luật |
-| Cửa có sẵn: giữ hay thay | Quyết | `phase` của ô cửa (`existing` giữ, `demolish` phá). Hàm vẽ còn đếm cửa giữ lại chung với cửa mới | Trạm 5, khi dự án là cải tạo |
+| Cửa có sẵn: giữ hay thay | Quyết | `phase` của ô cửa (`existing` giữ, `demolish` phá). Cửa giữ lại nằm trong bảng "Cửa hiện trạng giữ lại" dưới bảng thống kê, không vào số cửa phải làm, không có hình đứng | Trạm 5, khi dự án là cải tạo hay nhận thô |
 
 ## Chuẩn ký hiệu
 

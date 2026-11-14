@@ -16,9 +16,11 @@ floor placed on seven levels, itself placing twelve flats).
    opening is either tagged with its code or listed as having no spot; each
    row of the schedule holds the hand counts and the totals; the elevations
    draw one outline per code with a height. dxf_check.py fails nothing and
-   CADCraft's audit counts no error. The schedule of the B&B hotel and of the
-   flat under renovation (hoan_thien_test.cai_tao) builds too, and every
-   schedule carries the hardware note from the data by building type.
+   CADCraft's audit counts no error. The schedule of the B&B hotel builds
+   too, and every schedule carries the hardware note from the data by
+   building type. The flat under renovation (hoan_thien_test.cai_tao) counts
+   its kept openings in a table of their own, apart from those to make, and
+   draws elevations of the codes to make only.
 
 Exit 77 (skipped) when cadcraft-cli is missing, once part 1 has passed. Run:
 uv run tests/cad/cua_test.py
@@ -58,6 +60,13 @@ COUNTS = {
     "chung-cu-ktdd5": {c: {"L1": {"D10": 8, "DS": 2}.get(c, 0), **{f"L{k}": TYP.get(c, 0) for k in range(2, 9)}}
                        for c in ("D7", "D8", "D10", "DS", "V12", "V18")},
 }
+# The flat under renovation (hoan_thien_test.cai_tao) keeps every ground-floor
+# opening but o4 (a P2) as it stands: those leave the count to make for a
+# table of their own, and the codes only kept (P3, P4) get no elevation.
+CAI_TAO = {"new": {**COUNTS["pho-da-nang"], "P1": {"L1": 0, "L2": 2, "L3": 2}},
+           "kept": {"P1": {"L1": 1}, "P3": {"L1": 1}, "P4": {"L1": 1}}}
+del CAI_TAO["new"]["P3"], CAI_TAO["new"]["P4"]
+KEPT_TITLE = "CỬA HIỆN TRẠNG GIỮ LẠI"
 # Each planted defect: table, change, a word its error line must hold.
 DEFECTS = [
     ("một cửa mang mã P1 mà rộng khác", "pho-da-nang",
@@ -94,6 +103,21 @@ def part_one():
         total = sum(sum(p.values()) for p in want.values())
         oks.append(say(got == want, f"{name}: đếm theo mã và tầng khớp số tính tay, tổng {total}"
                        + ("" if got == want else f": {got}")))
+    d = cai_tao()
+    got = (cua.dem(d), cua.dem(d, giu=True))
+    todo, _ = cua.ve_bang_cua(Lenh(100), d, (0, 0))
+    oks.append(say(got == (CAI_TAO["new"], CAI_TAO["kept"]) and not any(re.search(r"\bP[34]\b", t) for t in todo),
+                   "căn cải tạo: cửa giữ lại tách khỏi số cửa phải làm, mã chỉ giữ lại không bị hỏi cánh, vật liệu"
+                   + ("" if got == (CAI_TAO["new"], CAI_TAO["kept"]) else f": {got}")))
+    for lv in d["floors"].values():  # every opening kept: only the kept table, no hardware for nothing
+        for o in lv["openings"]:
+            o["phase"] = "existing"
+    L = Lenh(100)
+    todo, ext = cua.ve_bang_cua(L, d, (0, 0))
+    words = [json.loads(c.partition(" ")[2]).get("text", "") for c in L.cmds if c.startswith("mtext ")]
+    oks.append(say(KEPT_TITLE in words and "BẢNG THỐNG KÊ CỬA" not in words and ext is not None
+                   and not any(w.startswith("Phụ kiện") for w in words) and not todo,
+                   "mọi cửa đều giữ lại: chỉ bảng cửa giữ lại, không bảng cửa phải làm, không ghi chú phụ kiện"))
     # Who chose a size (by): a code the model sized carries a star in the schedule, with its footnote.
     d = table("pho-da-nang")
     d["types"]["openings"]["P1"]["by"] = "model"
@@ -113,12 +137,16 @@ def texts(msp, layer):
             for e in msp.query(f'MTEXT[layer=="{layer}"]')]
 
 
-def schedule_rows(msp):
+def schedule_rows(msp, kept=False):
     """{first cell: cells of that row, left to right}: the first line of every
-    cell of a row stands at the same height."""
-    by_y = collections.defaultdict(list)
+    cell of a row stands at the same height. The table of openings to make,
+    or with kept=True the table of those kept, drawn below its own title."""
+    by_y, cut = collections.defaultdict(list), None
     for t, x, y in texts(msp, "A-TEXT"):
-        by_y[y].append((x, t))
+        cut = y if t == KEPT_TITLE else cut
+    for t, x, y in texts(msp, "A-TEXT"):
+        if cut is None and not kept or cut is not None and (y < cut if kept else y > cut):
+            by_y[y].append((x, t))
     return {cells[0][1]: [t for _, t in cells] for cells in (sorted(v) for v in by_y.values())}
 
 
@@ -135,10 +163,11 @@ def build(cli, tmp, name, draw, scale, d):
 def part_two(cli):
     oks = []
     with tempfile.TemporaryDirectory() as tmp:
-        for name, levels, d in (("pho-da-nang", ("L1", "L2", "L3"), table("pho-da-nang")),
-                                ("chung-cu-ktdd5", ("L2",), table("chung-cu-ktdd5")),
-                                ("bnb-ktdd5", (), table("bnb-ktdd5")), ("cai-tao", (), cai_tao())):
-            want = COUNTS.get(name)
+        for name, levels, d, want, kept in (
+                ("pho-da-nang", ("L1", "L2", "L3"), table("pho-da-nang"), COUNTS["pho-da-nang"], None),
+                ("chung-cu-ktdd5", ("L2",), table("chung-cu-ktdd5"), COUNTS["chung-cu-ktdd5"], None),
+                ("bnb-ktdd5", (), table("bnb-ktdd5"), None, None),
+                ("cai-tao", (), cai_tao(), CAI_TAO["new"], CAI_TAO["kept"])):
             sheets = [(f"{name}-dinh-vi-{lv}", lambda L, d, lv=lv: cua.ve_dinh_vi(L, d, lv, (0, 0)), None, lv)
                       for lv in levels]
             sheets += [(f"{name}-bang-cua", lambda L, d: cua.ve_bang_cua(L, d, (0, 0)), None, None)]
@@ -171,6 +200,15 @@ def part_two(cli):
                     if rows.get("TỔNG", [])[5:5 + n + 1] != sums + [str(sum(map(int, sums)))]:
                         bad.append(f"TỔNG: {rows.get('TỔNG')}")
                     oks.append(say(not bad, f"{sheet}: mỗi dòng mã đúng số từng tầng và tổng"
+                                   + (f": {bad}" if bad else "")))
+                if kept and "bang-cua" in sheet:  # the kept table below, its own counts, nothing to make
+                    rows, n = schedule_rows(msp, kept=True), len(next(iter(kept.values())))
+                    bad = [f"{code}: {rows.get(code)}" for code, per in kept.items()
+                           if rows.get(code, [])[5:5 + n + 1] != [*map(str, per.values()), str(sum(per.values()))]
+                           or not rows[code][-1].startswith("giữ lại")]  # the last cell's first line
+                    bad += [f"{code}: mã chỉ làm mới mà nằm trong bảng giữ lại" for code in want
+                            if code not in kept and code in rows]
+                    oks.append(say(not bad, f"{sheet}: bảng cửa giữ lại riêng, đúng số, ghi không làm mới"
                                    + (f": {bad}" if bad else "")))
                 if "chi-tiet" in sheet:
                     tall = [c for c in want if "height" in d["types"]["openings"][c]]

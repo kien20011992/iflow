@@ -22,7 +22,8 @@ HEADROOM = 2000   # mm clear above any tread
 
 def so(d, k, mac=None):
     """A structure size: the table's `structure`, or else the data by building
-    type (du_lieu.lay, which stops on a renovation's unmeasured slab or beam)."""
+    type (du_lieu.lay, which stops on an existing structure's unmeasured slab
+    or beam)."""
     entry = d.get("structure", {}).get(k)
     return entry["value"] if entry is not None else du_lieu.lay(d, k, mac)
 
@@ -80,7 +81,7 @@ def mat_cat(L, d, section, origin, floors=None):
     todo = []
     try:
         S = structure(d, todo)
-    except ValueError as e:  # a renovation's slab or beam not measured yet: ask, do not guess
+    except ValueError as e:  # an existing slab or beam (renovation, fit_out) not measured yet: ask, do not guess
         return [f"mặt cắt {section['name']}: chưa vẽ, {e}"], None
     cut = Cut(section, d["grid"])
     if not cut.segments:

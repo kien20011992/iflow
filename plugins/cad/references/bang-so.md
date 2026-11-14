@@ -57,8 +57,8 @@ Ranh đất là ngoại lệ: nó không nằm trên lưới, nên viết bằng
 | Phần | Bắt buộc | Chứa gì |
 |---|---|---|
 | `schema` | có | Luôn là `"cad-params/1"`. Script từ chối bản khác. |
-| `project` | có | `name`; `type` là `house`, `apartment`, `hotel` hay `apartment_building`; `work` là `new` (xây mới) hay `renovation` (cải tạo), chép từ phiếu, để chọn dữ liệu theo loại công trình; `depth` là giai đoạn hồ sơ: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở) hay `construction` (kỹ thuật thi công); `scale`. |
-| `site` | trừ căn hộ | Khu đất. Xem dưới. |
+| `project` | có | `name`; `type` là `house`, `apartment`, `hotel` hay `apartment_building`; `work` là `new` (xây mới), `renovation` (cải tạo) hay `fit_out` (nhận thô làm nội thất: kết cấu và sàn đã đổ, vách và hoàn thiện làm mới), chép từ phiếu, để chọn dữ liệu theo loại công trình; `depth` là giai đoạn hồ sơ: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở) hay `construction` (kỹ thuật thi công); `scale`. |
+| `site` | khi xây mới, trừ căn hộ | Khu đất. Xem dưới. Cải tạo và nhận thô không bắt buộc, vì lô đất nằm ngoài việc; có ghi thì vẫn kiểm. Cải tạo thêm một tầng toàn tường mới thì bắt buộc, để kiểm mật độ, tổng sàn, khoảng lùi. Không có khu đất thì `luat_check.py` báo ba phép đó chưa kiểm. |
 | `grid` | có | `x` và `y`, mỗi bên là bảng tên trục → tọa độ. |
 | `levels` | có | Danh sách tầng từ dưới lên. |
 | `types` | có | Loại tường, ô cửa, thang, cột. |
@@ -130,7 +130,7 @@ Mọi đối tượng, trừ lần đặt cụm, có `id` không trùng trong t�
 | `phase` | Nghĩa | Ví dụ |
 |---|---|---|
 | `new` (mặc định) | Xây mới. | Nhà xây mới. |
-| `existing` | Có sẵn, giữ lại. | Cột và hộp kỹ thuật của căn hộ cải tạo. |
+| `existing` | Có sẵn, giữ lại. | Cột và hộp kỹ thuật của căn hộ cải tạo. Ô cửa giữ lại nằm trong bảng riêng dưới bảng thống kê cửa, không vào số cửa phải làm. Ô cửa trên tường `existing` phải ghi `phase`: giữ, trổ mới hay bịt lại không suy được. |
 | `demolish` | Có sẵn, phá bỏ. | Vách cũ trong căn hộ cải tạo. |
 | `future` | Xây sau. | Phần mở rộng của nhà xây dần. |
 
@@ -223,7 +223,7 @@ Các khoá: `slab` bề dày sàn, `beam` [rộng, cao] của dầm, `parapet` c
 chắn mái, `footing_depth` và `footing_width` của móng, `stair_waist` bề dày
 bản thang, `rail_height` cao tay vịn thang. Mọi số là ước để vẽ; bên làm kết cấu tính.
 Thiếu khoá nào thì thư viện lấy ô cùng tên của file dữ liệu theo loại công trình và ghi
-vào danh sách giao. Khi cải tạo, `slab` và `beam` là số đo, ghi `by` của người đo (`user`,
+vào danh sách giao. Khi kết cấu có sẵn (`renovation`, `fit_out`), `slab` và `beam` là số đo, ghi `by` của người đo (`user`,
 `owner` hay `discipline`); ghi khác thì `params_check.py` báo lỗi, thiếu thì khâu dừng và
 xin.
 

@@ -20,12 +20,12 @@ import sys
 SCHEMA = "cad-brief/1"
 TYPES = ("house", "apartment", "hotel", "apartment_building")
 LABELS = {  # every field, in words a reader understands
-    "type": "loại công trình", "work": "xây mới hay cải tạo", "depth": "giai đoạn hồ sơ",
+    "type": "loại công trình", "work": "xây mới, cải tạo hay nhận thô làm nội thất", "depth": "giai đoạn hồ sơ",
     "place": "nơi xây", "site": "khu đất (các cạnh, hoặc file DXF)", "street_edge": "cạnh giáp đường",
     "street_width_mm": "bề rộng đường", "setbacks": "khoảng lùi", "north": "hướng bắc",
     "limits": "chỉ tiêu quy hoạch", "budget": "tiền", "rules": "luật áp dụng",
     "occupants": "ai ở", "rooms_needed": "các phòng cần có", "floors_wanted": "số tầng mong muốn",
-    "existing_dxf": "file DXF căn hộ có sẵn", "keep_untouched": "phần không được đụng",
+    "existing_dxf": "file DXF hiện trạng", "keep_untouched": "phần không được đụng",
     "room_types": "số phòng theo loại", "stars": "hạng sao", "services": "các khu dịch vụ",
     "unit_types": "số căn theo loại", "floors": "số tầng nổi", "basements": "số tầng hầm",
     "podium": "khối đế",
@@ -38,6 +38,8 @@ BY_TYPE = {
     "hotel": ("room_types", "stars", "services"),
     "apartment_building": ("unit_types", "floors", "basements", "podium"),
 }
+ON_EXISTING = ("renovation", "fit_out")  # work on what already stands: drawn from its plan, not from a plot
+BY_WORK = {w: ("existing_dxf",) for w in ON_EXISTING}
 MEASURED = ("site", "street_width_mm", "existing_dxf")  # the real world: never estimated
 SEEN_ONLY = {  # files the skill reads to understand, never to measure
     ".pdf": "bản PDF", ".png": "ảnh", ".jpg": "ảnh", ".jpeg": "ảnh", ".tif": "bản quét",
@@ -69,7 +71,7 @@ def text(v):
 
 SHAPES = {  # field: (test, what it should look like)
     "type": (lambda v: v in TYPES, "một trong " + ", ".join(TYPES)),
-    "work": (lambda v: v in ("new", "renovation"), "new hoặc renovation"),
+    "work": (lambda v: v in ("new", *ON_EXISTING), "new, renovation hoặc fit_out"),
     "depth": (lambda v: v in ("scheme", "permit", "construction"), "scheme, permit hoặc construction"),
     "place": (lambda v: isinstance(v, dict) and text(v.get("province")), '{"province": …, "ward": …, "street": …}'),
     "site": (lambda v: isinstance(v, dict) and (
@@ -107,10 +109,13 @@ def check_brief(d):
         return [("schema", f"phiếu phải ghi \"schema\": \"{SCHEMA}\"")]
     kind = d.get("type", {}).get("value") if isinstance(d.get("type"), dict) else None
     kind = kind if isinstance(kind, str) else None  # a wrong shape is reported below, not used as a key
-    required = list(COMMON) + list(BY_TYPE.get(kind, ()))
-    if kind == "apartment":
-        required.remove("site")  # a flat is drawn from its existing plan, not from a plot
-    known = set(COMMON) | set(OPTIONAL) | {f for fs in BY_TYPE.values() for f in fs} | {"schema", "note"}
+    work = d.get("work", {}).get("value") if isinstance(d.get("work"), dict) else None
+    work = work if isinstance(work, str) else None
+    required = list(dict.fromkeys([*COMMON, *BY_TYPE.get(kind, ()), *BY_WORK.get(work, ())]))
+    if kind == "apartment" or work in ON_EXISTING:
+        required.remove("site")  # drawn from its existing plan, not from a plot
+    known = set(COMMON) | set(OPTIONAL) | {f for fs in (*BY_TYPE.values(), *BY_WORK.values()) for f in fs}
+    known |= {"schema", "note"}
     for key in d:
         if key not in known:
             out.append((key, f"ô \"{key}\" không thuộc phiếu {SCHEMA}"))

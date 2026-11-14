@@ -203,6 +203,32 @@ def part_one():
     _, notes = hoan_thien.gan(d, Floor(d, LEVEL))
     tally(say(not any("chưa đo" in n for n in notes),
               "sàn, dầm đo được ghi ở defaults: không còn ghi chú \"chưa đo\""))
+    # A bare flat fitted out (fit_out): its slab is cast, so a wet room is not lowered and its drain is waiting.
+    d = cai_tao()
+    d["project"]["work"] = "fit_out"
+    wet = [r["id"] for r in d["floors"][LEVEL]["rooms"] if r["use"] == "wet"]
+    codes, _ = hoan_thien.gan(d, Floor(d, LEVEL), tran=False)
+    todo, _ = hoan_thien.ve_lat_san(Lenh(100), d, LEVEL, (0, 0))
+    d["project"]["work"] = "new"  # the same flat with a slab still to cast: its wet room is lowered
+    lowered, _ = hoan_thien.gan(d, Floor(d, LEVEL), tran=False)
+    tally(say(wet and all(codes[w]["drop"] == 0 and lowered[w]["drop"] > 0 for w in wet)
+              and any("nhận thô" in t and "= 0" in t for t in todo) and any("phễu có sẵn thì đo" in t for t in todo),
+              "căn nhận thô: khu ướt không hạ cốt (xây mới thì hạ), phễu chờ có sẵn thì xin số đo"))
+    d = cai_tao()
+    d["project"]["work"] = "fit_out"
+    del d["structure"]["slab"]
+    try:
+        hoan_thien.gan(d, Floor(d, LEVEL))
+        tally(say(False, "căn nhận thô chưa đo sàn: tờ trần phải dừng và xin số đo"))
+    except ValueError as e:
+        tally(say("kết cấu có sẵn" in str(e), "căn nhận thô chưa đo sàn: tờ trần dừng và xin số đo"))
+    d = cai_tao()
+    d["project"]["work"] = "fit_out"  # slab and beam measured; the pipes from upstairs hang in the WC ceiling
+    try:
+        hoan_thien.gan(d, Floor(d, LEVEL))
+        tally(say(False, "căn nhận thô: trần khu ướt là số đo, phải dừng và xin"))
+    except ValueError as e:
+        tally(say("wet_ceiling_drop" in str(e) and "measure" in str(e), "căn nhận thô: trần khu ướt là số đo, dừng và xin"))
     # Edges the review of the patches found.
     d = table()
     d["defaults"] = {"tile_sizes": {"value": {"tile": [800, 800]}, "by": "user"}}
@@ -290,11 +316,11 @@ def part_three(cli):
     passed = failed = 0
     bnb = json.loads((ROOT / "tests/cad/bang-so/bnb-ktdd5.json").read_text(encoding="utf-8"))
     for name, change, word in (("trần khu ướt chưa đo", lambda d: None, "measure"),
-                               ("dầm chưa đo", lambda d: d["structure"]["beam"].update(by="default"), "cải tạo"),
+                               ("dầm chưa đo", lambda d: d["structure"]["beam"].update(by="default"), "kết cấu có sẵn"),
                                ("chưa có số kết cấu nào, một phòng có trần đo được",
                                 lambda d: (d.pop("structure"), d["finishes"].update(
                                     rooms=[{"level": LEVEL, "room": "r1", "ceiling_height": 2700, "by": "user"}])),
-                                "cải tạo")):
+                                "kết cấu có sẵn")):
         d = cai_tao()
         d["finishes"] = copy.deepcopy(ALL_USES)
         change(d)

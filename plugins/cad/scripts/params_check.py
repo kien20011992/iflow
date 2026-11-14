@@ -18,7 +18,8 @@ import sys
 
 SCHEMA = "cad-params/1"
 PROJECT_TYPES = ("house", "apartment", "hotel", "apartment_building")
-WORKS = ("new", "renovation")
+WORKS = ("new", "renovation", "fit_out")
+ON_EXISTING = ("renovation", "fit_out")  # works on a structure already cast (lib/du_lieu.CO_SAN)
 DEPTHS = ("scheme", "permit", "construction")  # hồ sơ phương án, xin phép hay thiết kế cơ sở, kỹ thuật thi công
 LEVEL_KINDS = ("basement", "ground", "typical", "roof")
 PHASES = ("existing", "demolish", "new", "future")
@@ -317,14 +318,22 @@ def stage_shape(d, rep):
     one_of(proj, "depth", DEPTHS, "project", rep)
     need(proj, "scale", "project", rep, "pos")
     if proj.get("type") in NEEDS_SITE and "site" not in d:
-        rep.err("site", f"loại công trình {proj['type']} cần phần khu đất")
+        if proj.get("work") not in ON_EXISTING:
+            rep.err("site", f"loại công trình {proj['type']} xây mới cần phần khu đất")
+        elif proj.get("work") == "renovation":  # work on what stands leaves the plot out, unless it adds a storey
+            for lv in d.get("levels") if isinstance(d.get("levels"), list) else ():
+                walls = (d.get("floors", {}).get(lv.get("name")) or {}).get("walls", []) if isinstance(lv, dict) else []
+                if lv.get("kind") != "roof" and walls and all(w.get("phase", "new") in ("new", "future") for w in walls):
+                    rep.err("site", f"tầng {lv.get('name')} toàn tường mới: cải tạo thêm tầng cần phần khu đất "
+                            "để kiểm mật độ, tổng sàn, khoảng lùi")
+                    break
 
-    if proj.get("work") == "renovation":  # an existing slab or beam is measured, never assumed
+    if proj.get("work") in ON_EXISTING:  # an existing slab or beam is measured, never assumed
         st = d.get("structure")
         for k in ("slab", "beam"):
             s = st.get(k) if isinstance(st, dict) else None  # a malformed `structure` is named below
             if isinstance(s, dict) and not is_person(s.get("by")):
-                rep.err(f"structure.{k}.by", "cải tạo: sàn và dầm có sẵn là số đo, ghi by của người đo (user, owner hay discipline); chưa đo thì bỏ ô này")
+                rep.err(f"structure.{k}.by", f"kết cấu có sẵn (work {proj['work']}): sàn và dầm là số đo, ghi by của người đo (user, owner hay discipline); chưa đo thì bỏ ô này")
     own = d.get("defaults")
     if own is not None:  # the project's own number for a key of the data by building type
         keys = json.loads(DATA_FILE.read_text(encoding="utf-8"))["defaults"]
@@ -662,6 +671,9 @@ def check_plan_refs(block, grid, path, d, rep, level_names):
         if w is None:
             rep.err(f"{p}.wall", f"không có tường {o.get('wall')!r} ở {path}")
             continue
+        if w.get("phase") == "existing" and "phase" not in o:  # kept, cut new or filled in: never assumed
+            rep.err(f"{p}.phase", "ô cửa trên tường có sẵn: ghi phase, existing nếu giữ, new nếu trổ mới, "
+                    "demolish nếu bịt lại")
         t = types.get("openings", {}).get(o.get("type"))
         a, b = resolve(w["from"], grid), resolve(w["to"], grid)
         if t is None or a is None or b is None:

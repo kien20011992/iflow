@@ -131,6 +131,15 @@ def too_dense_hotel(d, o):
     return d, o, "plot", "warn"
 
 
+def renovation_without_plot(d, o):
+    d["project"]["work"] = "renovation"  # the plot is left out: the three plot rules say they went unchecked
+    del d["site"]
+    for f in d["floors"].values():
+        for x in f.get("walls", []) + f.get("openings", []):
+            x["phase"] = "existing"
+    return d, o, "plot", "skip"
+
+
 def no_parking(d, o):
     d["floors"]["L1"]["parking"] = []
     return d, o, "services", "fail"
@@ -138,7 +147,7 @@ def no_parking(d, o):
 
 DEFECTS = [small_bedroom, small_flat, narrow_stair, short_tread, narrow_stair_no_inputs, hotel_one_stair,
            hotel_one_stair_small, crowded_stair, small_house_tread, flat_without_outline, upper_floor_not_drawn,
-           too_dense, too_dense_hotel, no_parking]
+           too_dense, too_dense_hotel, renovation_without_plot, no_parking]
 
 
 def main():

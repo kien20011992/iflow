@@ -36,11 +36,11 @@ phác thảo hay bản vẽ.
 
 Khoá dữ liệu ghép từ hai ô của phiếu: `phieu.type` và `phieu.work`. Ví dụ `house` với
 `new` là khoá `house_new`. Bảng khoá nằm ở mục `types` của file dữ liệu. Mỗi ô đọc theo
-thứ tự: ô của loại; rồi ô của kiểu việc (`renovation` cho mọi công trình cải tạo, `new`
-cho mọi công trình xây mới), vì điều đúng cho mọi công trình cải tạo không gắn vào một
-loại; rồi `common`. Ví dụ nhà ở cải tạo chưa có khoá loại, nhưng vẫn nhận "sàn có sẵn không
-hạ được" từ ô `renovation`. Ô kiểu việc có thể đổi `kind`: cải tạo biến cao trần khu ướt từ
-số thiết kế thành số đo. Bảng số chép hai ô này vào
+thứ tự: ô của loại; rồi ô của kiểu việc (`renovation` cho mọi công trình cải tạo,
+`fit_out` cho mọi công trình nhận thô làm nội thất, `new` cho mọi công trình xây mới), vì điều
+đúng cho mọi công trình cải tạo không gắn vào một loại; rồi `common`. Ví dụ nhà ở cải tạo chưa có khoá loại, nhưng vẫn nhận "sàn có sẵn không
+hạ được" từ ô `renovation`; công trình nhận thô nhận đúng điều đó từ ô `fit_out`, vì sàn đã đổ. Ô
+kiểu việc có thể đổi `kind`: cải tạo biến cao trần khu ướt từ số thiết kế thành số đo. Bảng số chép hai ô này vào
 `project.type` và `project.work`. Code khâu đọc dữ liệu qua `lib/du_lieu.py` theo đúng thứ
 tự của mục này, nên phần hỏi và phần vẽ dùng cùng một số.
 
@@ -259,7 +259,7 @@ chéo theo mục trên.
 | Điều phải đi qua | Loại | Lấy từ đâu |
 |---|---|---|
 | Loại công trình | Có sẵn, Suy | Lời KTS. Không nói thì suy từ tài liệu theo `recognize` của từng loại, và đọc ra để KTS sửa. Tài liệu không đủ để suy thì hỏi ngay: mọi mặc định đứng trên nó. Ghi `phieu.type`. |
-| Xây mới hay cải tạo | Có sẵn, Suy | Lời KTS. Tài liệu có tường hiện trạng hay tường phá thì là cải tạo. Ghi `phieu.work`. |
+| Xây mới, cải tạo hay nhận thô | Có sẵn, Suy | Lời KTS. Tài liệu có tường hiện trạng hay tường phá thì là cải tạo (`renovation`). Căn hay toà bàn giao thô, chỉ có kết cấu, hộp kỹ thuật và vỏ ngoài, thì là nhận thô (`fit_out`). Ghi `phieu.work`. |
 | Giai đoạn hồ sơ | Có sẵn | Lời KTS, ô giai đoạn trên khung tên. Ghi `depth`: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở), `construction` (kỹ thuật thi công). |
 | Ai làm từng bộ môn | Xin | Mỗi bộ môn trong `disciplines` mà công trình có, một dòng: văn phòng anh, kỹ sư hay công ty ngoài, nhà thầu, hay chưa có ai. Câu trả lời đặt tên cho nhãn "chờ …" trên tờ, và cho biết tờ của bộ môn đó có vào danh mục không. Không giả định sẵn là kỹ sư làm. |
 | File mẫu văn phòng: khung tên, mã tờ, tỉ lệ theo loại tờ, layer, font | Xin, rồi Văn phòng | File KTS gửi mang khung tên của văn phòng thì đọc từ đó. File do bên khác lập thì không mang quy ước văn phòng: xin file mẫu, hay một bộ hồ sơ cũ cùng loại. KTS nói không có thì lấy `title_block_fields`, `sheet_codes`, `scales` của dữ liệu; báo một dòng. |
@@ -310,7 +310,7 @@ Dùng bảng "Tra gì, hỏi gì" của `references/thiet-ke.md`, dòng 1 và 2,
 | Kết cấu | Có sẵn, Xin, Suy | Phần đã xây: đo. Phần chưa xây: hồ sơ kết cấu; chưa có thì ước theo nhịp, ghi `by: model`, khoanh "chờ <bên làm kết cấu>". |
 | Góc chung | — | Đi hết bảy góc. |
 
-**Khi cải tạo, thêm:** hiện trạng kết cấu (tường chịu lực, cột, dầm), hộp và trục kỹ
+**Khi cải tạo hay nhận thô, thêm:** hiện trạng kết cấu (tường chịu lực, cột, dầm), hộp và trục kỹ
 thuật, thiết bị thuộc hệ chung, đều đo, không ước; quy định của từng bên trong `approvers`;
 khi một phòng đổi công năng, các dòng luật của loại cho phòng đó. Các dòng luật về lô đất
 chỉ bỏ khi lô đất nằm ngoài phạm vi việc.

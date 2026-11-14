@@ -2,17 +2,19 @@
 
 The question rules (references/luat-hoi.md, "Chọn dữ liệu theo loại công
 trình") and the sheet steps read the same file in the same order: the
-project's own type, then its kind of work (every renovation, every new
-building), then `common`, then the number the model picked (`model_pick`,
-only for design numbers and conventions). A measurement or a decision has no
-pick: an empty one stops the step, to be asked or measured. A work cell may
-change the kind, as a renovation turns a design number into a measurement.
+project's own type, then its kind of work (every renovation, every
+building fitted out from bare, every new building), then `common`, then the
+number the model picked (`model_pick`, only for design numbers and
+conventions). A measurement or a decision has no pick: an empty one stops
+the step, to be asked or measured. A work cell may change the kind, as a
+renovation turns a design number into a measurement.
 """
 import json
 import pathlib
 
 FILE = pathlib.Path(__file__).resolve().parents[1] / "assets" / "du-lieu-theo-loai.json"
 DATA = json.loads(FILE.read_text(encoding="utf-8"))
+CO_SAN = ("renovation", "fit_out")  # kinds of work on a structure already cast: its slab, beams, drains are measured
 
 
 def loai(d):

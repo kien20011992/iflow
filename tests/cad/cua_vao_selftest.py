@@ -6,7 +6,8 @@
 """Self-test of plugins/cad/scripts/cua_vao.py, the skill's one door for input:
 the townhouse brief is accepted; the two studio briefs are turned away at the
 plot (it exists only on the brief's map); each planted defect is turned away
-for its own reason; DXF files built here with ezdxf are judged by units,
+for its own reason; a work on what stands (renovation, fit_out) asks the
+existing plan whatever the building type, and never the plot; DXF files built here with ezdxf are judged by units,
 layer and closure; a PDF and a photo are turned away with what to bring.
 
 Run: uv run tests/cad/cua_vao_selftest.py
@@ -81,6 +82,32 @@ def main_test():
         d.pop("floors_wanted")
         d["keep_untouched"] = {"value": ["cột", "hộp kỹ thuật"], "by": "user"}
     planted("pho-da-nang", flat, "existing_dxf")
+    planted("pho-da-nang", lambda d: (flat(d), d["work"].update(value="new")), "existing_dxf")  # a flat always has one
+
+    def house_renovation(d):  # the plot is outside the work: the existing plan is asked, not the plot
+        d["work"]["value"] = "renovation"
+        d.pop("site")
+    planted("pho-da-nang", house_renovation, "existing_dxf")
+
+    def accepted(name, change, what):
+        d = copy.deepcopy(brief(name))
+        change(d)
+        got = check_brief(d)
+        expect(got == [], what, got)
+    accepted("pho-da-nang", lambda d: (house_renovation(d), d.update(existing_dxf={"value": "hien-trang.dxf",
+                                                                                   "by": "user"})),
+             "nhà cải tạo có bản vẽ hiện trạng, không khu đất: được nhận")
+
+    def fit_out(d):  # a bare flat fitted out: no plot, its existing plan required
+        flat(d)
+        d["work"]["value"] = "fit_out"
+    planted("pho-da-nang", fit_out, "existing_dxf")
+    accepted("pho-da-nang", lambda d: (fit_out(d), d.update(existing_dxf={"value": "can-tho.dxf", "by": "user"})),
+             "căn nhận thô có bản vẽ hiện trạng: được nhận")
+    planted("pho-da-nang", lambda d: (fit_out(d), d.update(existing_dxf={"value": "can-tho.dxf", "by": "user"}),
+                                      d["work"].update(value="fitout")), "work")
+    planted("pho-da-nang", lambda d: (fit_out(d), d.update(existing_dxf={"value": "can-tho.dxf", "by": "model"})),
+            "existing_dxf")
     planted("chung-cu-ktdd5", lambda d: (d["site"].update(value={"edges_mm": [66200, 29400, 66200, 29400]},
                                                           by="user", pending=False), d.pop("floors")), "floors")
     planted("bnb-ktdd5", lambda d: (d["site"].update(value={"from_dxf": "khu-dat-2.dxf"}, by="user",

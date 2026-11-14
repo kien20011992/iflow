@@ -200,7 +200,57 @@ def by_the_owner(d):
     d["types"]["openings"][next(iter(d["types"]["openings"]))]["by"] = "owner"
 
 
-SOUND = [("pho-da-nang.json", by_a_discipline), ("pho-da-nang.json", by_the_owner)]
+def house_renovation_without_plot(d):
+    """Sound: a house renovation within its storeys keeps its plot outside the work, so no `site` is asked."""
+    d["project"]["work"] = "renovation"
+    for k in ("slab", "beam"):
+        d["structure"][k]["by"] = "user"
+    del d["site"]
+    for f in d["floors"].values():
+        for x in f.get("walls", []) + f.get("openings", []):
+            x["phase"] = "existing"
+
+
+def fit_out_flat(d):
+    """Sound: a bare flat fitted out, its slab and beam measured, no plot."""
+    d["project"].update(type="apartment", work="fit_out")
+    for k in ("slab", "beam"):
+        d["structure"][k]["by"] = "user"
+    del d["site"]
+
+
+SOUND = [("pho-da-nang.json", by_a_discipline), ("pho-da-nang.json", by_the_owner),
+         ("pho-da-nang.json", house_renovation_without_plot), ("pho-da-nang.json", fit_out_flat)]
+
+
+def new_house_without_plot(d):
+    del d["site"]
+    return "site"
+
+
+def renovation_adds_a_storey(d):
+    d["project"]["work"] = "renovation"
+    for k in ("slab", "beam"):
+        d["structure"][k]["by"] = "user"
+    del d["site"]
+    for name in ("L1", "L2"):  # the two lower storeys stand; L3, all new walls, is added
+        for x in d["floors"][name]["walls"] + d["floors"][name]["openings"]:
+            x["phase"] = "existing"
+    return ("site", "L3")
+
+
+def opening_on_kept_wall_without_phase(d):
+    d["floors"]["L1"]["walls"][0]["phase"] = "existing"
+    i = next(k for k, o in enumerate(d["floors"]["L1"]["openings"]) if o["wall"] == d["floors"]["L1"]["walls"][0]["id"])
+    return f"floors.L1.openings[{i}].phase"
+
+
+def fit_out_slab_by_model(d):
+    d["project"].update(type="apartment", work="fit_out")
+    del d["site"]
+    d["structure"]["slab"]["by"] = "model"
+    d["structure"]["beam"]["by"] = "user"
+    return "structure.slab.by"
 
 
 def sheet_on_missing_level(d):
@@ -282,6 +332,10 @@ DEFECTS = [
     ("pho-da-nang.json", unknown_by),
     ("pho-da-nang.json", level_without_by),
     ("pho-da-nang.json", renovation_slab_by_model),
+    ("pho-da-nang.json", new_house_without_plot),
+    ("pho-da-nang.json", fit_out_slab_by_model),
+    ("pho-da-nang.json", renovation_adds_a_storey),
+    ("pho-da-nang.json", opening_on_kept_wall_without_phase),
     ("pho-da-nang.json", discipline_without_name),
     ("pho-da-nang.json", discipline_as_prefix),
     ("pho-da-nang.json", sheet_on_missing_level),

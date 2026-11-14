@@ -3,7 +3,8 @@ floor, the schedule of opening types counted floor by floor, and the type
 elevations built from that schedule.
 
 `kiem` checks what these sheets read, `dem` counts the openings standing on
-each floor by type code (every cluster placement unrolled), and `ve_dinh_vi`,
+each floor by type code (every cluster placement unrolled), those to make
+apart from those kept as they stand (phase existing), and `ve_dinh_vi`,
 `ve_bang_cua`, `ve_chi_tiet` draw onto a `Lenh`, each returning (todo, extent).
 Codes, sizes and counts come from the table. A number of leaves it leaves
 open is read off the plan, which draws one leaf (CANH_MAT_BANG); the hardware
@@ -44,10 +45,13 @@ def kiem(d):
     return errs
 
 
-def dem(d):
-    """{code: {level: count}}: codes in the table's order, only those used;
-    levels in order, only those with an opening."""
-    n = Counter((op.label, lv["name"]) for lv in d["levels"] for op in Floor(d, lv["name"]).openings)
+def dem(d, giu=False):
+    """{code: {level: count}} of the openings to make (phase new), or with
+    giu=True of those kept as they stand (phase existing): codes in the
+    table's order, only those used; levels in order, only those with one."""
+    phase = "existing" if giu else "new"
+    n = Counter((op.label, lv["name"]) for lv in d["levels"] for op in Floor(d, lv["name"]).openings
+                if op.phase == phase)
     levels = [lv["name"] for lv in d["levels"] if any(name == lv["name"] for _, name in n)]
     return {c: {lv: n[(c, lv)] for lv in levels} for c in d["types"]["openings"] if any(k == c for k, _ in n)}
 
@@ -71,34 +75,57 @@ def ve_dinh_vi(L, d, level, origin, floor=None):
     return todo, (ext[0], y - L.size("title"), ext[2], ext[3])
 
 
-def _bang(L, d, x0, y_top):
-    """The schedule table: one row per code, a column per floor, totals."""
-    counts, types = dem(d), d["types"]["openings"]
+def _hang(d, counts, giu):
+    """One table's columns and rows (a row per code, totals last), what it
+    leaves to defaults or open, and whether a number in it carries a star.
+    A kept opening is not made: no leaves or material to choose."""
+    types, todo, rows, marked = d["types"]["openings"], [], [], False
     levels = next(iter(counts.values()), {})
-    todo, rows, marked = [], [], False
     for c, per in counts.items():
         t = types[c]
         leaf = t["kind"] in ("door", "window")  # a shutter rolls, an opening has nothing to make
-        leaves = t.get("leaves", CANH_MAT_BANG) if leaf else "—"
-        if leaf and "leaves" not in t:
-            todo.append(f"mặc định: {c} {leaves} cánh, như mặt bằng")
-        if leaf and "what" not in t and d["project"].get("depth") == "construction":
-            todo.append(f"chưa chọn: vật liệu, kiểu mở của {c}")
+        if giu:
+            leaves, what = t.get("leaves", "—") if leaf else "—", "giữ lại, không làm mới"
+        else:
+            leaves = t.get("leaves", CANH_MAT_BANG) if leaf else "—"
+            what = t.get("what", "chưa chọn" if leaf else "—")
+            if leaf and "leaves" not in t:
+                todo.append(f"mặc định: {c} {leaves} cánh, như mặt bằng")
+            if leaf and "what" not in t and d["project"].get("depth") == "construction":
+                todo.append(f"chưa chọn: vật liệu, kiểu mở của {c}")
         star = "" if du_lieu.nguoi_dua(t.get("by")) else "*"  # no space: the table wraps at spaces
         marked = marked or bool(star)
         rows.append([c, KIND[t["kind"]], f"{t['width']}×{t.get('height', '—')}{star}",
                      f"{t['sill']}{star}" if "sill" in t else "—",
-                     str(leaves), *map(str, per.values()), str(sum(per.values())),
-                     t.get("what", "chưa chọn" if leaf else "—")])
+                     str(leaves), *map(str, per.values()), str(sum(per.values())), what])
     rows.append(["TỔNG", "—", "—", "—", "—", *(str(sum(p[lv] for p in counts.values())) for lv in levels),
                  str(sum(sum(p.values()) for p in counts.values())), "—"])  # no empty cell: no empty text
     cols = [("MÃ", 14), ("LOẠI", 20), ("RỘNG×CAO", 26), ("BỆ", 12), ("CÁNH", 14)]
-    cols += [(build_mau.level_title(d, lv), 16) for lv in levels] + [("TỔNG", 16), ("VẬT LIỆU, KIỂU MỞ", 50)]
-    used = {}
-    box_ = bang(L, x0, y_top, "BẢNG THỐNG KÊ CỬA", cols, rows,
-                ["Kích thước lỗ mở thô (mm). Bệ: cao bệ cửa sổ tính từ mặt sàn. Số lượng đếm theo tầng và mã loại.",
-                 f"Phụ kiện: {du_lieu.lay(d, 'hardware_note', used)}."]
-                + (["Số có dấu *: AI chọn hay lấy mặc định, chưa có nguồn; KTS xem khi duyệt."] if marked else []))
+    cols += [(build_mau.level_title(d, lv), 16) for lv in levels]
+    cols += [("TỔNG", 16), ("GHI CHÚ" if giu else "VẬT LIỆU, KIỂU MỞ", 50)]
+    return todo, cols, rows, marked
+
+
+SAO = "Số có dấu *: AI chọn hay lấy mặc định, chưa có nguồn; KTS xem khi duyệt."
+
+
+def _bang(L, d, x0, y_top):
+    """The schedule table: one row per code, a column per floor, totals. The
+    openings kept as they stand (phase existing) go in a second table below,
+    so the count to make holds only the new ones."""
+    counts, kept = dem(d), dem(d, giu=True)
+    todo, used, box_, y = [], {}, None, y_top
+    if counts or not kept:  # every opening kept: no table of openings to make
+        todo, cols, rows, marked = _hang(d, counts, False)
+        box_ = bang(L, x0, y, "BẢNG THỐNG KÊ CỬA", cols, rows,
+                    ["Kích thước lỗ mở thô (mm). Bệ: cao bệ cửa sổ tính từ mặt sàn. Số lượng đếm theo tầng và mã loại.",
+                     f"Phụ kiện: {du_lieu.lay(d, 'hardware_note', used)}."] + ([SAO] if marked else []))
+        y = box_[1] - 3 * L.size("title")
+    if kept:
+        _, cols, rows, marked = _hang(d, kept, True)
+        more = bang(L, x0, y, "CỬA HIỆN TRẠNG GIỮ LẠI", cols, rows,
+                    ["Cửa có sẵn, giữ nguyên chỗ và cỡ: không đặt làm, không có hình đứng."] + ([SAO] if marked else []))
+        box_ = more if box_ is None else (min(box_[0], more[0]), more[1], max(box_[2], more[2]), box_[3])
     return todo + du_lieu.dong(used), box_
 
 
@@ -117,7 +144,8 @@ def ve_chi_tiet(L, d, origin):
     L.origin = origin
     types, todo, x = d["types"]["openings"], [], 0
     first, r = L.size("first_dim"), L.size("tag") / 2
-    for c in dem(d):
+    made = dem(d)
+    for c in made:
         t = types[c]
         if "height" not in t:
             todo.append(f"{c}: bảng chưa có chiều cao, chưa vẽ hình đứng")
@@ -147,7 +175,7 @@ def ve_chi_tiet(L, d, origin):
     y = -first - 5 * r - 2 * L.size("title")
     tieu_de(L, (x / 2, y), f"HÌNH ĐỨNG CÁC LOẠI CỬA - TL 1:{L.scale}")
     more, (x0, y0, x1, _) = _bang(L, d, 0, y - 3 * L.size("title"))
-    top = max([t["height"] + t.get("sill", 0) for t in types.values() if "height" in t] + [0])
+    top = max([types[c]["height"] + types[c].get("sill", 0) for c in made if "height" in types[c]] + [0])
     return todo + more, (min(x0, 0), y0, max(x1, x + first), top + first)
 
 

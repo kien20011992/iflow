@@ -529,6 +529,9 @@ def check(dxf_path, d, rules):
             if gap + 1 < need:
                 law.put(r, bad, warn, f"lùi {gap:.0f} mm so với cạnh giáp đường, cần ≥ {need:.0f} mm {tag(r)}")
         add("plot", "Mật độ, tổng sàn, khoảng lùi", bad, warn)
+    elif d["project"]["type"] != "apartment":  # a flat has no plot of its own; anything else says what went unchecked
+        add("plot", "Mật độ, tổng sàn, khoảng lùi", [], skip="không có khu đất: chưa kiểm mật độ, tổng sàn, "
+            "khoảng lùi; việc thêm tầng hay nới chỗ xây thì đưa khu đất vào bảng số")
 
     # 7. Lifts and parking for flats.
     unit_keys = {(n, unit_of(r["id"])) for n in names for r in flat[n]["rooms"]
