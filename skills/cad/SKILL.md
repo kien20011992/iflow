@@ -282,6 +282,15 @@ name what is wrong; fold in what holds, give each rejected finding one
 line, then return to the approval. Say once, at the third approval, that
 this read is available.
 
+## Sheets beyond the floor plan
+
+A sheet the sample build does not draw has its own craft file and drawing
+function; read the craft file before drawing that sheet.
+
+| Sheet | Craft file | Function |
+|---|---|---|
+| Floor finish plan and ceiling plan | [references/khau/hoan-thien.md](references/khau/hoan-thien.md) | `lib/hoan_thien.py` |
+
 ## Who does what
 
 | Work | The model | The architect |
