@@ -257,7 +257,7 @@ def check(path, area_layer, wall_layer, want_version, object_layers=("A-FURN", "
     # depend on which fonts this machine has.
     boxes = []
     for e in texts:
-        boxes.append((text_box(e), f"{text_of(e).splitlines()[0][:20]!r} tại {at(e)}"))
+        boxes.append((text_box(e), f"{(text_of(e).splitlines() or [''])[0][:20]!r} tại {at(e)}"))  # an empty text has no line
     for e in msp:  # labels drawn inside blocks, such as door and window tags
         if e.dxftype() != "INSERT":
             continue

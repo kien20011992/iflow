@@ -85,7 +85,7 @@ done
 
 # Each skill points at the layers below it that it uses, and each file it points at exists.
 for pair in project:scripts/cua_vao.py project:scripts/params_check.py draw:scripts/dxf_check.py \
-            draw:scripts/plan_check.py draw:scripts/luat_check.py draw:lib/build_mau.py; do
+            draw:scripts/plan_check.py draw:scripts/luat_check.py draw:lib/dung.py; do
   name=${pair%%:*}; tool=${pair#*:}
   if grep -q "$tool" "$cad/skills/$name/SKILL.md" && [ -f "$cad/$tool" ]
   then ok "$name/SKILL.md points at $tool, and it exists"

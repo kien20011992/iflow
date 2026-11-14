@@ -118,7 +118,7 @@ def cai_tao():
             o["phase"] = "existing"
     d["structure"].update(slab={"value": 120, "by": "user"}, beam={"value": [220, 350], "by": "user"})
     fl["walls"].append({"id": "wX", "from": [["1", 2000], ["A", 1000]], "to": [["1", 2000], ["A", 3000]],
-                        "type": "int", "align": "center", "phase": "demolish"})
+                        "type": "int", "align": "center", "phase": "demolish", "by": "user"})
     return d
 
 

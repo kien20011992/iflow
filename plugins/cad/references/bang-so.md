@@ -249,6 +249,30 @@ hơn hai là cắt gãy. Mỗi hình trong `drawings` có `id` dạng `plan:<t�
 `site`, và `origin` là gốc của hình đó trong không gian mô hình. Hình `site`
 cần phần `site`. Hai hình cùng `id`, hay hai mặt cắt cùng tên, là lỗi.
 
+### Tờ và khung tên
+
+Phần tuỳ chọn cho lệnh dựng theo từng tờ (`lib/dung.py`): mỗi dòng của `sheets` thành một
+file `to/<id>.dxf` có khung tên.
+
+```json
+"sheets": [{"id": "A-000", "name": "DANH MỤC BẢN VẼ", "drawing": "list"},
+           {"id": "A-101", "name": "MẶT BẰNG TẦNG 1", "drawing": "plan:L1", "paper": "A3"},
+           {"id": "A-301", "name": "MẶT BẰNG LÁT SÀN TẦNG 1", "drawing": "finish:L1"}],
+"title_block": {"client": "…", "firm": "…", "lead": "…", "manager": "…",
+                "item": "Kiến trúc", "discipline": "Kiến trúc", "approvals": ["Kiểm", "Duyệt"]}
+```
+
+`drawing` là loại hình của tờ: `plan:<tầng>`, `finish:<tầng>` (lát sàn), `ceiling:<tầng>`
+(trần), `doors:<tầng>` (định vị cửa), `door_schedule` (bảng cửa), `door_details` (hình đứng
+cửa), `section:<tên>` hay `list` (danh mục, dựng sau cùng từ khung tên các tờ). Loại khác thì
+lệnh dựng báo "chưa có khâu" và không dựng. `paper` là A3, A2, A1 hay A0; bỏ trống thì lệnh
+dựng chọn khổ nhỏ nhất lọt hình. Hai tờ trùng `id` hay trùng `name` là lỗi.
+
+`title_block` ghi chữ của khung tên: `client` (chủ đầu tư), `firm` (đơn vị thiết kế),
+`lead` (chủ trì), `manager` (chủ nhiệm), `item` (hạng mục), `discipline` (bộ môn), và
+`approvals`, các bước duyệt theo thứ tự. Thiếu thì ô khung tên để "-" cho KTS điền;
+`approvals` thiếu thì có một bước "Duyệt". Giai đoạn trên khung tên đọc từ `project.depth`.
+
 ## Bảng số hiện lên file DXF thế nào
 
 Thư viện vẽ ghi file theo các điều dưới đây, và `scripts/plan_check.py` đọc

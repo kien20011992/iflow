@@ -35,6 +35,8 @@ def drawing(defect=None):
     outer = [(-220, -220), (4220, -220), (4220, 3220), (-220, 3220)]
     if defect == "walls":
         outer[2], outer[3] = outer[3], outer[2]  # a bow-tie crosses itself
+    if defect == "empty":  # an empty text, as a table cell left blank writes: named, not a crash
+        msp.add_mtext("", dxfattribs={"layer": "A-TEXT", "insert": (9000, 9000), "char_height": 250})
     if defect == "touch":  # two wall masses meeting at one corner, in one outline
         outer = [(-220, -220), (0, -220), (0, 0), (220, 0), (220, 220), (0, 220), (0, 0), (-220, 0)]
     msp.add_lwpolyline(outer, close=True, dxfattribs={"layer": "A-WALL"})
@@ -99,19 +101,19 @@ def drawing(defect=None):
 def main():
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
-        for defect in (None, "version", "text", "fontname", "walls", "touch", "clash", "onobjects", "edge", "onlines", "areas", "leader", "leaderbad", "layer0", "dims", "chain"):
+        for defect in (None, "version", "text", "fontname", "walls", "touch", "clash", "onobjects", "edge", "onlines", "areas", "leader", "leaderbad", "layer0", "dims", "chain", "empty"):
             path = f"{tmp}/{defect or 'sound'}.dxf"
             drawing(defect).saveas(path)
             results = {r["id"]: r for r in check(path, "X-AREA", "A-WALL", "AC1032")}
             flagged = {k for k, r in results.items() if r["status"] in ("fail", "warn")}
-            want = set() if defect in (None, "leader") else {{"chain": "dims", "fontname": "text", "touch": "walls", "edge": "onobjects", "leaderbad": "areas"}.get(defect, defect)}
+            want = set() if defect in (None, "leader") else {{"chain": "dims", "fontname": "text", "empty": "text", "touch": "walls", "edge": "onobjects", "leaderbad": "areas"}.get(defect, defect)}
             ok = flagged == want and (defect != "chain" or results["dims"]["status"] == "warn")
             print(f"{'ok  ' if ok else 'FAIL'} {defect or 'sound':8} flagged: {sorted(flagged) or '-'}")
             if not ok:
                 failures.append(defect or "sound")
                 for key in sorted(flagged ^ want):
                     print(f"       {key}: {results[key]['details']}")
-    print(f"{16 - len(failures)} passed, {len(failures)} failed")
+    print(f"{17 - len(failures)} passed, {len(failures)} failed")
     return 1 if failures else 0
 
 

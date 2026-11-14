@@ -295,7 +295,7 @@ is available.
 | Facts | Finds, sources, classifies. | Supplies papers and site measurements; confirms. |
 | Ideas | Lays out options, does the arithmetic, names the price. | Chooses, mixes, brings their own. Taste is theirs. |
 | Structure, fire, services | Sizes by rule of thumb to draw, marked as an estimate. | Whoever the user names for it calculates and answers for it. Removing a wall of an existing building needs eyes on site. |
-| Drawing | Geometry, dimensions, text, DXF, in `/cad:draw`. | Title block, plotting, large-scale details, line polish. |
+| Drawing | Geometry, dimensions, text, title block, one DXF per sheet, in `/cad:draw`. | Plotting, large-scale details, line polish, signature. |
 | Permit and signature | Says what was checked and what was not. | Signs and carries the legal responsibility. |
 
 Never present an estimate as a calculation, a rule of thumb as law, or an

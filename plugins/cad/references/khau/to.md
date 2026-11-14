@@ -1,10 +1,14 @@
 # Tờ: khung tên, bảng sửa đổi, danh mục
 
-Thư viện chưa có hàm vẽ khung tên. Tới khi có, khung tên của mọi tờ là phần KTS gắn
-(bảng "Who does what" của `/cad:project`); nhãn của từng tờ không đổi vì thế, và danh sách giao
-ghi một dòng "khung tên: KTS gắn". Tờ danh mục bản vẽ mang nhãn "anh tự làm", lý do "thư
-viện vẽ chưa có loại hình đó". Các ô dưới đây là thứ khâu
-này sẽ cần, đã xếp loại để phần hỏi không hỏi thừa ngay từ bây giờ.
+Lệnh dựng `lib/dung.py` làm khâu này: mỗi tờ trong `sheets` của bảng số thành một file
+`to/<số hiệu>.dxf`, có khung là block `KHUNG-TEN` (dựng bằng `assets/dung_mau.py`, mỗi trường
+của `title_block_fields` một ô, gồm chủ trì, chủ nhiệm và phê duyệt nhiều bước) và bảng sửa đổi
+ngay trên khung tên. Tờ danh mục (`"drawing": "list"`) dựng sau cùng từ khung tên đọc lại của
+các tờ; tờ nào khung tên lệch bảng số thì lệnh dựng báo. Mỗi tờ có dấu vân nội dung trong
+`trang-thai.json`: dựng lại mà nội dung không đổi thì giữ lần sửa; đổi thì sang lần sửa sau, và
+tờ đã duyệt thành "phải xem lại". Chữ ký vẫn là việc của KTS (bảng "Who does what" của
+`/cad:project`). Cách viết `sheets` và `title_block` nằm ở mục "Tờ và khung tên" của
+[bang-so.md](../bang-so.md).
 
 ## Ô quyết định
 

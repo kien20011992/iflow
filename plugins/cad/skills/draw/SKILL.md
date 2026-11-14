@@ -101,24 +101,23 @@ again, then is rebuilt. Read the part on product 7 of
 [ve.md](../../references/ve.md) before the first group, and a sheet's
 craft file before drawing that sheet.
 
-1. **Build.** For the first group, copy
-   `${CLAUDE_SKILL_DIR}/../../lib/build_mau.py` into the project as
-   `build.py`, change only what this project needs, and run it with
-   `CAD_SKILL_DIR=${CLAUDE_SKILL_DIR}/../.. python3 build.py params.json out/<name>-NN.dxf --png`.
-   A sheet with a craft file is drawn by its function, which reads its own
-   keys from `params.json`. What the library cannot draw is never drawn
-   by hand: the build marks it with a cloud and lists it, and that list
-   goes to the handover.
-2. **Check**, on the saved file: `uv run
-   ${CLAUDE_SKILL_DIR}/../../scripts/dxf_check.py <dxf>` (the file against
-   itself, text overlaps included), `uv run
-   ${CLAUDE_SKILL_DIR}/../../scripts/plan_check.py <dxf> params.json` (the
-   file against the number table, and whether every room can be reached),
-   `uv run ${CLAUDE_SKILL_DIR}/../../scripts/luat_check.py <dxf>
-   params.json` (the law, read from a rules table with clause and
-   certainty; give it `law_inputs`) and CADCraft's `audit`. Fix what they
-   report, or say why it stands. A check that could not run — no shell, no
-   `uv`, no CADCraft — is reported as not checked, never as passed.
+1. **Build.** The sheets are the `sheets` of `params.json`
+   ([bang-so.md](../../references/bang-so.md), "Tờ và khung tên"). When the
+   table has none, write them from the approved list of drawings — numbers
+   by `sheet_codes`, names in the user's language — as the presentation of
+   that list, not a change to it. Build the group's sheets with `uv run
+   ${CLAUDE_SKILL_DIR}/../../lib/dung.py dung <project folder> --sheets
+   <ids>`, adding `--reason "<what changed>"` after the first issue. Each
+   sheet becomes `to/<id>.dxf` with its title block and revision table; the
+   list sheet is rebuilt from the title blocks. A sheet's craft file names
+   the keys its step reads. What the library cannot draw is never drawn by
+   hand: the build lists it, and that list goes to the handover.
+2. **Check.** The build command runs `scripts/dxf_check.py` on every sheet
+   and `scripts/plan_check.py` and `scripts/luat_check.py` (give it
+   `law_inputs`) on the plans, and prints what fails; a sheet that fails is
+   `failed`. Fix what they report, or say why it stands. CADCraft's `audit`
+   and any check that could not run — no shell, no `uv`, no CADCraft — are
+   reported as not checked, never as passed.
 3. **Show** an image exported from the DXF itself, looked at by you first,
    with a few lines of reasons in everyday words, the checks' output, the
    grounds weaker than an opened document or the user's own word, and the
@@ -132,7 +131,11 @@ craft file before drawing that sheet.
    told to change nothing, reads the brief, the number table, the DXF and
    its images to name what is wrong; fold in what holds, give each
    rejected finding one line, then return to the approval. Say once, at
-   the first group, that this read is available.
+   the first group, that this read is available. Record an approval for
+   every sheet of the group, each step `title_block.approvals` lists
+   (one "Duyệt" when it lists none): `uv run
+   ${CLAUDE_SKILL_DIR}/../../lib/dung.py duyet <project folder> <id> --step
+   <step>`. A sheet changed since its build is refused: rebuild it first.
 
 A built group is `done`; an approved one `approved`. Product 7 is
 `approved` when every group is `approved` or `skipped`; then hand over as
@@ -179,7 +182,7 @@ Short form of [luat-hoi.md](../../references/luat-hoi.md) for drawing.
 |---|---|---|
 | Floor finish plan and ceiling plan | [hoan-thien.md](../../references/khau/hoan-thien.md) | `lib/hoan_thien.py` |
 | Door location plan, door schedule, door elevations | [cua.md](../../references/khau/cua.md) | `lib/cua.py` |
-| Title block, revision table, sheet list | [to.md](../../references/khau/to.md) | none yet |
+| Title block, revision table, sheet list | [to.md](../../references/khau/to.md) | `lib/dung.py` |
 | Masonry wall plan | [tuong-xay.md](../../references/khau/tuong-xay.md) | none yet |
 
 A craft file's "Ô quyết định" types each cell as in
@@ -190,8 +193,8 @@ label for what the library cannot draw.
 
 The split agreed in `/cad:project` holds: whoever the user named for
 structure, fire or services calculates and answers for them. The model
-draws geometry, dimensions, text and the DXF; the architect does the title
-block, plotting, large-scale details, line polish, and signs. Never
+draws geometry, dimensions, text, the title block and the DXF of each sheet;
+the architect does plotting, large-scale details, line polish, and signs. Never
 present an estimate as a calculation, a rule of thumb as law, or an
 unchecked drawing as checked.
 

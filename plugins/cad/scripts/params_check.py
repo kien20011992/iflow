@@ -513,6 +513,63 @@ def stage_shape(d, rep):
     if not (isinstance(rules, list) and all(isinstance(r, str) for r in rules)):
         rep.err("rules", "là danh sách mã dòng luật")
 
+    check_sheets(d, rep)
+
+
+SHEET_PAPERS = ("A3", "A2", "A1", "A0")
+SHEET_LEVEL_KINDS = ("plan", "finish", "ceiling", "doors")  # drawing "<kind>:<level>"
+TITLE_TEXTS = ("client", "firm", "lead", "manager", "item", "discipline")
+
+
+def check_sheets(d, rep):
+    """The optional sheet list the build command (lib/dung.py) draws, one file per sheet,
+    and the title-block texts. A drawing kind no step draws yet is not an error here:
+    the build command lists it as not drawn."""
+    sheets = d.get("sheets")
+    if sheets is not None:
+        if not isinstance(sheets, list):
+            rep.err("sheets", "phải là một danh sách")
+            sheets = []
+        levels = {lv.get("name") for lv in d.get("levels", []) if isinstance(lv, dict)}
+        sections = {s.get("name") for s in d.get("sections", []) if isinstance(s, dict)}
+        first_id, first_name = {}, {}
+        for i, sh in enumerate(sheets):
+            p = f"sheets[{i}]"
+            if not isinstance(sh, dict):
+                rep.err(p, "phải là một bảng")
+                continue
+            sid, name, drawing = need(sh, "id", p, rep, "str"), need(sh, "name", p, rep, "str"), need(sh, "drawing", p, rep, "str")
+            if "paper" in sh:
+                one_of(sh, "paper", SHEET_PAPERS, p, rep)
+            if isinstance(sid, str):
+                if sid in first_id:
+                    rep.err(f"{p}.id", f"số hiệu {sid!r} trùng sheets[{first_id[sid]}]")
+                first_id.setdefault(sid, i)
+            if isinstance(name, str):
+                if name in first_name:
+                    rep.err(f"{p}.name", f"tên tờ {name!r} trùng sheets[{first_name[name]}]")
+                first_name.setdefault(name, i)
+            if isinstance(drawing, str):
+                kind, _, ref = drawing.partition(":")
+                if kind in SHEET_LEVEL_KINDS and ref not in levels:
+                    rep.err(f"{p}.drawing", f"không có tầng {ref!r}")
+                elif kind == "section" and ref not in sections:
+                    rep.err(f"{p}.drawing", f"không có mặt cắt {ref!r} trong sections")
+    tb = d.get("title_block")
+    if tb is not None:
+        if not isinstance(tb, dict):
+            rep.err("title_block", "phải là một bảng")
+            return
+        for k, v in tb.items():
+            if k in TITLE_TEXTS:
+                if not isinstance(v, str):
+                    rep.err(f"title_block.{k}", "phải là chữ")
+            elif k == "approvals":
+                if not (isinstance(v, list) and v and all(isinstance(x, str) and x.strip() for x in v)):
+                    rep.err("title_block.approvals", "là danh sách các bước duyệt, ví dụ [\"Kiểm\", \"Duyệt\"]")
+            elif k != "note":
+                rep.err(f"title_block.{k}", f"không thuộc {', '.join(TITLE_TEXTS)}, approvals")
+
 
 # ---- stage 2: names that point somewhere, fit, clusters --------------------
 

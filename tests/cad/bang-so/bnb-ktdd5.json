@@ -6,7 +6,7 @@
   "work": "new",
   "depth": "scheme",
   "scale": 200,
-  "note": "Bảng thử khuôn: bố cục do Claude phác để thử độ phủ của khuôn, không phải lời giải của đề và không ghi by trên từng đối tượng."
+  "note": "Bảng thử khuôn: bố cục do Claude phác để thử độ phủ của khuôn, không phải lời giải của đề; by: user trên mọi đối tượng giữ nghĩa cũ \"thiếu by là người dùng đưa\"."
  },
  "site": {
   "outline": [

@@ -203,6 +203,22 @@ def by_the_owner(d):
 SOUND = [("pho-da-nang.json", by_a_discipline), ("pho-da-nang.json", by_the_owner)]
 
 
+def sheet_on_missing_level(d):
+    d["sheets"] = [{"id": "A-101", "name": "MẶT BẰNG", "drawing": "plan:L9"}]
+    return "sheets[0].drawing"
+
+
+def sheet_twice(d):
+    d["sheets"] = [{"id": "A-101", "name": "MẶT BẰNG", "drawing": "plan:L1"},
+                   {"id": "A-101", "name": "MẶT BẰNG KHÁC", "drawing": "plan:L2"}]
+    return "sheets[1].id"
+
+
+def approvals_not_a_list(d):
+    d["title_block"] = {"lead": "KTS", "approvals": "Duyệt"}
+    return "title_block.approvals"
+
+
 def drawing_twice(d):
     d["drawings"].append({"id": "plan:L1", "origin": [0, 90000]})
     return "drawings[4].id"
@@ -240,6 +256,9 @@ DEFECTS = [
     ("pho-da-nang.json", renovation_slab_by_model),
     ("pho-da-nang.json", discipline_without_name),
     ("pho-da-nang.json", discipline_as_prefix),
+    ("pho-da-nang.json", sheet_on_missing_level),
+    ("pho-da-nang.json", sheet_twice),
+    ("pho-da-nang.json", approvals_not_a_list),
 ]
 
 

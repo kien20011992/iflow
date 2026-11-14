@@ -119,6 +119,32 @@ def main(argv):
     plain("CHAU-RUA-BEP", rect(800, 450) + rect(340, 330, -190, -20) + rect(340, 330, 190, -20))
     plain("BAN-BEP", rect(600, 2000))
     plain("MAY-GIAT", rect(600, 600) + cmd("circle", center=[0, 0], radius=230))
+    # Title block, in paper millimetres (inserted at the sheet's scale), origin at its lower
+    # left: one cell per field of title_block_fields; lib/dung.py fills the attributes by tag
+    # (dung.TAGS, which tests/cad/dung_test.py holds to this list). The revision table is
+    # drawn above it on each sheet, not part of the block.
+    cells = [  # tag, label, x, row from the top, width
+        ("DU_AN", "DỰ ÁN", 0, 0, 180),
+        ("CHU_DAU_TU", "CHỦ ĐẦU TƯ", 0, 1, 90), ("DON_VI", "ĐƠN VỊ THIẾT KẾ", 90, 1, 90),
+        ("HANG_MUC", "HẠNG MỤC", 0, 2, 90), ("BO_MON", "BỘ MÔN", 90, 2, 90),
+        ("CHU_NHIEM", "CHỦ NHIỆM", 0, 3, 90), ("CHU_TRI", "CHỦ TRÌ", 90, 3, 90),
+        ("PHE_DUYET", "PHÊ DUYỆT", 0, 4, 180),
+        ("TEN_TO", "TÊN TỜ", 0, 5, 180),
+        ("GIAI_DOAN", "GIAI ĐOẠN", 0, 6, 90), ("NGAY", "NGÀY PHÁT HÀNH", 90, 6, 90),
+        ("SO_HIEU", "SỐ HIỆU", 0, 7, 45), ("TI_LE", "TỈ LỆ", 45, 7, 45),
+        ("KHO", "KHỔ", 90, 7, 45), ("LAN_SUA", "LẦN SỬA", 135, 7, 45),
+    ]
+    rows, rh = 8, 8
+    body = cmd("pline", vertices=[[0, 0], [180, 0], [180, rows * rh], [0, rows * rh]], closed=True)
+    for k in range(1, rows):
+        body += cmd("line", points=[[0, k * rh], [180, k * rh]])
+    for tag, label, x, row, w in cells:
+        y = (rows - 1 - row) * rh
+        if x:
+            body += cmd("line", points=[[x, y], [x, y + rh]])
+        body += cmd("mtext", at=[x + 1, y + rh - 0.6], text=label, height=1.6, attach=1, style=STYLE)
+        body += cmd("attdef", tag=tag, prompt=label, default="-", at=[x + 1, y + 1], height=2.8)
+    plain("KHUNG-TEN", cmd("style", name=STYLE, font=FONT, current=True) + body)
     for bak in list(HERE.glob("*.bak")) + list(blocks.glob("*.bak")):
         bak.unlink()  # CADCraft keeps the previous file as .bak when it overwrites
     print(f"mau.dxf và {len(list(blocks.glob('*.dxf')))} block ở {HERE}")
