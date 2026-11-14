@@ -35,6 +35,15 @@ bad()  { printf 'FAIL  %s\n' "$1"; fail=$((fail + 1)); }
 skip() { printf 'skip  %s\n' "$1"; skipped=$((skipped + 1)); }
 has()   { if grep -qE -- "$2" "$1"; then ok "$3"; else bad "$3"; fi; }
 lacks() { if grep -qE -- "$2" "$1"; then bad "$3"; else ok "$3"; fi; }
+# statuses_ok FILE LABEL — the product rows of a fixture use only the five status words.
+statuses_ok() {
+  local odd rows
+  rows=$(grep -E '^\| [0-9] \| ' "$1")
+  odd=$(printf '%s\n' "$rows" | awk -F'|' 'NF > 3 { gsub(/ /, "", $4); print $4 }' |
+    grep -vxE 'missing|done|approved|recheck|skipped')
+  if [ -n "$rows" ] && [ -z "$odd" ]; then ok "$2 uses only the five statuses"
+  else bad "$2 has no product rows or unknown statuses: $odd"; fi
+}
 
 tmp="$(mktemp -d)"; trap '/bin/rm -rf "$tmp"' EXIT
 # --- the two skills' own files
@@ -92,6 +101,17 @@ PY
 then ok 'marketplace.json lists the cad plugin at ./plugins/cad'
 else bad 'marketplace.json does not list the cad plugin at ./plugins/cad'; fi
 
+# The asking rules: the number table and walk-through come at station 6, after station 5 has
+# settled what they rest on; a message has its three-line form and its presentation page.
+rules="$cad/references/luat-hoi.md"
+row4=$(grep -E '^\| 4\. ' "$rules"); row6=$(grep -E '^\| 6\. ' "$rules")
+if printf '%s' "$row6" | grep -q '5 Bảng số' && printf '%s' "$row6" | grep -q '6 Đi thử' &&
+   ! printf '%s' "$row4" | grep -q 'Bảng số'
+then ok 'luat-hoi.md builds the number table and walk-through at station 6, not station 4'
+else bad 'luat-hoi.md: the number table or walk-through is not at station 6 alone'; fi
+has "$rules" '^\*\*Thắc mắc nhỏ giữa phiên\*\*' 'luat-hoi.md has the three-line form for a small question mid-session'
+has "$rules" '^\*\*Trang trình\.\*\*' 'luat-hoi.md has the presentation page'
+
 if grep -q '§' "$project/SKILL.md" "$draw/SKILL.md" "$cad"/references/*.md; then
   bad 'a cad file points with §N, which check-pointers.sh reads as a numbered heading'
 else ok 'no cad file points with §N'; fi
@@ -108,10 +128,7 @@ else bad "cadcraft.md has rows without a source label: $unlabelled"; fi
 fixture="$evals/cad-late-fact/fixture.sh"
 has "$fixture" '^Next action:' 'the eval fixture carries Next action:'
 has "$fixture" '^Drawing tool:' 'the eval fixture carries Drawing tool:'
-odd=$(grep -E '^\| [0-9] \| ' "$fixture" | awk -F'|' '{ gsub(/ /, "", $4); print $4 }' |
-  grep -vxE 'missing|done|approved|recheck|skipped')
-if [ -z "$odd" ]; then ok 'the eval fixture uses only the five statuses'
-else bad "the eval fixture uses unknown statuses: $odd"; fi
+statuses_ok "$fixture" 'the eval fixture'
 awk "/params.json\" <<'JSON'/{f=1; next} /^JSON\$/{f=0} f" "$fixture" > "$tmp/fixture-params.json"
 if out=$(python3 "$cad/scripts/params_check.py" "$tmp/fixture-params.json" 2>&1)
 then ok "the eval fixture's number table passes params_check.py"
@@ -123,10 +140,7 @@ for copy in cad-what-if cad-draw-not-ready; do
 done
 # The ready-to-draw fixture: the same project with products 1–6 approved.
 ready="$evals/cad-draw-ready/fixture.sh"
-odd=$(grep -E '^\| [0-9] \| ' "$ready" | awk -F'|' '{ gsub(/ /, "", $4); print $4 }' |
-  grep -vxE 'missing|done|approved|recheck|skipped')
-if [ -z "$odd" ]; then ok 'the ready-to-draw fixture uses only the five statuses'
-else bad "the ready-to-draw fixture uses unknown statuses: $odd"; fi
+statuses_ok "$ready" 'the ready-to-draw fixture'
 open=$(grep -E '^\| [1-6] \| ' "$ready" | awk -F'|' '{ gsub(/ /, "", $4); print $4 }' | grep -vxE 'approved|skipped')
 if [ -z "$open" ]; then ok 'the ready-to-draw fixture has products 1–6 approved or skipped'
 else bad "the ready-to-draw fixture still has products 1–6 open: $open"; fi
@@ -139,6 +153,12 @@ awk "/params.json\" <<'JSON'/{f=1; next} /^JSON\$/{f=0} f" "$ready" > "$tmp/read
 if out=$(python3 "$cad/scripts/params_check.py" "$tmp/ready-params.json" 2>&1)
 then ok "the ready-to-draw fixture's number table passes params_check.py"
 else printf '%s\n' "$out" | sed 's/^/      /'; bad "the ready-to-draw fixture's number table fails params_check.py"; fi
+# The hotel stopped right after its layout was chosen.
+hotel="$evals/cad-hotel-before-table/fixture.sh"
+statuses_ok "$hotel" 'the hotel fixture'
+for label in 'Next action:' 'Drawing tool:'; do
+  has "$hotel" "^$label" "the hotel fixture carries $label"
+done
 for prompt in "$evals"/cad-*/prompt.md; do
   case_name=$(basename "$(dirname "$prompt")")
   # A case that cannot write passes "no file" graders for the wrong reason.

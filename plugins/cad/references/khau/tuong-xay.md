@@ -16,4 +16,5 @@ Loại theo sáu loại của [luat-hoi.md](../luat-hoi.md).
 | Lanh tô, giằng, trụ bổ tường | Văn phòng, Suy | Lanh tô trên mọi ô cửa mới; tường vượt ngưỡng `masonry_stiffener` thì đánh dấu; mọi chỗ ghi "theo kết cấu" | Không hỏi |
 | Chân tường khu ướt | Suy | `wet_wall_base` | Không hỏi |
 | Ký hiệu tô | Văn phòng | Một mẫu tô cho mỗi loại tường hay vách có trong bảng số | Không hỏi |
-| Tường lửng, tường thấp | Có sẵn, Suy | Đọc bản vẽ; cao theo `structure.parapet` | Không hỏi |
+| Tường chắn mái | Suy | Cao theo `structure.parapet`, cùng số mặt cắt dùng | Không hỏi |
+| Tường lửng khác | Có sẵn, Suy | Đọc bản vẽ hay bảng số; tường lửng làm lan can thì không thấp hơn chiều cao lan can đã chốt | Không hỏi |

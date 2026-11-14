@@ -106,7 +106,11 @@ building type whose rules demand something more adds a row.
 
 The work to do at any moment is every product 1–6 that is `missing` or
 `recheck`. When several can be worked, take the earliest in the table:
-what is hardest to change is settled first. Read
+what is hardest to change is settled first. Whatever the start, product 5
+waits until `project.md` holds the floor heights and levels — and for an
+alteration, what is renewed — as settled or given, never as the estimate a
+layout used; the other station-5 cells ride with the second approval
+([luat-hoi.md](../../references/luat-hoi.md), station 5). Read
 [thiet-ke.md](../../references/thiet-ke.md) before working products
 1–4 and [ve.md](../../references/ve.md) before 5–6. Which sheets have a drawing
 step, and the craft files whose decision cells are asked at the stations,
@@ -225,7 +229,8 @@ Short form of [luat-hoi.md](../../references/luat-hoi.md).
   divided — is chosen, marked as chosen by the model, and read out when
   the table is submitted.
 - A design choice that moves a hard-to-move thing, adds or removes a
-  wall, or changes how a room is reached is not chosen: lay out every
+  wall, changes how a room is reached, or shares out among rooms a
+  length or area that a new fact took away is not chosen: lay out every
   branch — what it means, what it costs and gains, how it reverses —
   then ask, one choice per question, through `AskUserQuestion`, so a bare
   "ok" is never mistaken for picking a branch.
@@ -266,6 +271,8 @@ reasons in everyday words — why the stair sits there, what the
 alternative would block — so that someone who never studied architecture
 can still catch what makes no sense. Look at a picture yourself before
 showing it; when the machine cannot render it, say it went out unseen.
+A station that needs a look to decide shows its blocks on a page, as
+"Trang trình" in [luat-hoi.md](../../references/luat-hoi.md) says.
 
 Before each approval, name the grounds weaker than an opened document or
 the user's own word that the product stands on, and the numbers the

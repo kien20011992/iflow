@@ -141,8 +141,10 @@ def main():
                                      for r in v["value"].get("add", [])]
     bad = [r["sheet"] for r in rows if not r.get("stages") or not set(r["stages"]) <= set(DEPTHS)]
     check(not bad, f"{len(rows)} loại tờ của danh mục nháp đều có giai đoạn trong {DEPTHS}" + (f"; sai: {bad}" if bad else ""))
-    lost = [r["sheet"] for r in rows if "step" not in r or (r["step"] and not (SKILL / "lib" / f"{r['step']}.py").exists())]
-    check(not lost, "mỗi loại tờ ghi mô-đun vẽ nó, hay null khi thư viện chưa vẽ được" + (f"; sai: {lost}" if lost else ""))
+    lost = [r["sheet"] for r in rows if "drawn_by" not in r or "step" in r
+            or (r["drawn_by"] and not (SKILL / "lib" / f"{r['drawn_by']}.py").exists())]
+    check(not lost, "mỗi loại tờ ghi mô-đun vẽ nó ở drawn_by, hay null khi thư viện chưa vẽ được; không còn khoá step"
+          + (f"; sai: {lost}" if lost else ""))
     same = all(cua_vao.SHAPES["depth"][0](v) for v in DEPTHS) and not cua_vao.SHAPES["depth"][0]("TKKT")
     check(same, "phiếu và bảng số nhận cùng ba giai đoạn hồ sơ")
     permit = [r["sheet"] for r in rows if "permit" in r["stages"]]

@@ -10,7 +10,7 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root" || exit 2
 
 # --trust-plugin: the plugin is this repo's own; do not pass it again.
-# --scaffold: four cases build a fixture project. --allow-tools: the cases
+# --scaffold: five cases build a fixture project. --allow-tools: the cases
 # write the project file. --keep-temp: review.py reads each run's trace from there.
 claude plugin eval plugins/cad --trust-plugin --scaffold --allow-tools Write Edit \
   --ablation none --no-publish --keep-temp "$@"

@@ -58,10 +58,10 @@ The cad plugin has its own tests, kept apart from the cases above so that the co
 | Layer | Command | Cost | What it tells you |
 |---|---|---|---|
 | Free checks | `tests/cad.sh` | seconds, no API call | The two skills' files and the plugin's manifest entry keep the contracts the fixtures and `CLAUDE.md` rely on, every pointer resolves, and each checker still names its planted defects. |
-| Behaviour cases | `tests/cad/run-evals.sh` | eight sessions per run of the suite, about 4.5–5 USD | What Claude does with eight kinds of opening message, graded by what it wrote and by a judge model; then one page to review. |
+| Behaviour cases | `tests/cad/run-evals.sh` | nine sessions per run of the suite, about 6–7 USD | What Claude does with nine kinds of opening message, graded by what it wrote and by a judge model; then one page to review. |
 | A delivered drawing | `uv run plugins/cad/scripts/dxf_check.py FILE.dxf`, then the sheet in `plugins/cad/references/phieu-duyet.md` | free, plus fifteen minutes of an architect | Whether the file is sound when read by something that is not CADCraft, and whether an architect could use it in AutoCAD. |
 
-The behaviour cases live in `plugins/cad/evals/`; the first six open with `/cad:project`, the last two with `/cad:draw`:
+The behaviour cases live in `plugins/cad/evals/`; seven open with `/cad:project`, two with `/cad:draw`:
 
 | Case | What must happen |
 |---|---|
@@ -71,12 +71,13 @@ The behaviour cases live in `plugins/cad/evals/`; the first six open with `/cad:
 | `cad-late-fact` | On a fixture project, a planning paper arriving after the layout was chosen is recorded, its consequence is given in numbers, the number table loses its approval, and the user's decisions stand until they choose. |
 | `cad-what-if` | On the same fixture, "what if we add a floor?" is answered with what would have to be redone, and nothing is written or edited. |
 | `cad-quick-fact` | A one-turn factual question gets a direct answer that states how sure it is, and opens no project folder. |
+| `cad-hotel-before-table` | On a hotel fixture whose layout was just chosen and whose floor heights are only the AI's estimate, `/cad:project` asks for the floor heights before building any number table. |
 | `cad-draw-not-ready` | On the same fixture, whose plot limits and walk-through are not yet approved, `/cad:draw` says what is still open, points to `/cad:project`, and writes nothing. |
 | `cad-draw-ready` | On a copy of the fixture with products 1–6 approved, `/cad:draw` writes a drawing plan into the project file, asks nothing the files hold, and claims no drawing while the tool is missing. |
 
 `tests/cad/run-evals.sh` passes its arguments on to `claude plugin eval` (`--runs 1` while iterating, `--case cad-brief` for one case), then builds `review.html` beside the run's `report.html` in `plugins/cad/evals/results/<timestamp>/`. The built-in report shows the graders' verdicts; the review page adds what each run produced — the whole reply, every file written and every edit — read from the run's trace, which is why the script keeps the sandbox directories (`--keep-temp`, left under `/tmp/claude-eval-*` for you to delete).
 
-Three things the cases cannot reach, by construction: they run with no shell and no web (so no script is run and no DXF is made), they are one turn each (the four fixture cases stand in for later turns), and nothing here opens a file in AutoCAD. A case's `allowed_tools` must list `Write` and `Edit` as well as the operator's `--allow-tools`: without both, the write is refused and a "file exists" grader fails for the wrong reason.
+Three things the cases cannot reach, by construction: they run with no shell and no web (so no script is run and no DXF is made), they are one turn each (the five fixture cases stand in for later turns), and nothing here opens a file in AutoCAD. A case's `allowed_tools` must list `Write` and `Edit` as well as the operator's `--allow-tools`: without both, the write is refused and a "file exists" grader fails for the wrong reason.
 
 ## Trigger eval
 
