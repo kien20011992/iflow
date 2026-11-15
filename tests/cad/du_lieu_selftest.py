@@ -28,7 +28,6 @@ SKILL = ROOT / "plugins/cad"
 sys.path.insert(0, str(SKILL / "lib"))
 sys.path.insert(0, str(SKILL / "scripts"))
 sys.dont_write_bytecode = True
-import cua_vao  # noqa: E402
 import du_lieu  # noqa: E402
 import mat_cat  # noqa: E402
 from params_check import DEPTHS  # noqa: E402
@@ -125,9 +124,9 @@ def main():
         check(False, "nhận thô: số AI ghi ở defaults không thay được số đo")
     except ValueError as e:
         check("by của người" in str(e), "nhận thô: số AI ghi ở defaults không thay được số đo")
-    copies = (du_lieu.CO_SAN, params_check.ON_EXISTING, cua_vao.ON_EXISTING)
+    copies = (du_lieu.CO_SAN, params_check.ON_EXISTING)
     check(len(set(copies)) == 1 and set(du_lieu.DATA["works"]) == set(params_check.WORKS) == {"new", *du_lieu.CO_SAN},
-          f"thư viện, trình kiểm bảng số và phiếu cùng một tập kiểu việc trên kết cấu có sẵn: {copies[0]}")
+          f"thư viện và trình kiểm bảng số cùng một tập kiểu việc trên kết cấu có sẵn: {copies[0]}")
     try:
         du_lieu.lay(du_an("hotel", "renovation"), "wet_ceiling_drop")
         check(False, "cải tạo: trần khu ướt là số đo, không lấy số AI chọn")
@@ -183,8 +182,6 @@ def main():
             or (r["drawn_by"] and not (SKILL / "lib" / f"{r['drawn_by']}.py").exists())]
     check(not lost, "mỗi loại tờ ghi mô-đun vẽ nó ở drawn_by, hay null khi thư viện chưa vẽ được; không còn khoá step"
           + (f"; sai: {lost}" if lost else ""))
-    same = all(cua_vao.SHAPES["depth"][0](v) for v in DEPTHS) and not cua_vao.SHAPES["depth"][0]("TKKT")
-    check(same, "phiếu và bảng số nhận cùng ba giai đoạn hồ sơ")
     permit = [r["sheet"] for r in rows if "permit" in r["stages"]]
     check(not any("lát sàn" in s or "trần" in s for s in permit) and any("Mặt đứng ngoài" in s for s in permit),
           "hồ sơ xin phép có mặt đứng, không có tờ lát sàn hay tờ trần")

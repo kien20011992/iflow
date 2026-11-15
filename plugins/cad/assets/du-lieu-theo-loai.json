@@ -47,13 +47,13 @@
       "phieu": {"type": "hotel", "work": "new"},
       "name": "Khách sạn xây mới",
       "seen_in": [],
-      "recognize": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Phiếu có room_types, stars, services thì là khách sạn (references/phieu.md)."}
+      "recognize": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Đề bài nói loại phòng, số sao, dịch vụ thì là khách sạn."}
     },
     "apartment_building_new": {
       "phieu": {"type": "apartment_building", "work": "new"},
       "name": "Toà chung cư xây mới",
       "seen_in": [],
-      "recognize": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Phiếu có unit_types, floors, basements thì là toà chung cư (references/phieu.md). Vòng B1, B2 mới chạy phần vẽ trên một bảng số chung cư, chưa chạy phần hỏi."}
+      "recognize": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Đề bài nói loại căn hộ, số tầng, số tầng hầm thì là toà chung cư. Vòng B1, B2 mới chạy phần vẽ trên một bảng số chung cư, chưa chạy phần hỏi."}
     }
   },
   "defaults": {

@@ -331,7 +331,8 @@ def tu_ban_ve(d, section, reading, todo):
       has it and as thick (`by: drawing`).
     - An opening in it becomes an opening of the kind, height and sill the architect gave in the
       section's `openings` (matched by level and by `at`, the position along the cut's axis, within
-      300 mm); without an answer the sheet stops, as for any opening on a cut.
+      300 mm); without an answer the sheet stops, as for any opening on a cut, after naming every
+      opening still unanswered (scripts/thieu.py asks them in one round).
     - A stair flight read on the cut becomes a straight stair, or a U when a flight runs beside it,
       with as many risers as tread lines drawn (the library draws a flight of n risers with n lines);
       the section's `stairs` says which way the flight climbs (`up`) and, for a U, whether the flight
@@ -357,7 +358,7 @@ def tu_ban_ve(d, section, reading, todo):
     for k in ("walls", "openings", "stairs"):
         types.setdefault(k, {})
     names_up = [lv["name"] for lv in d["levels"]]
-    raw_floors = {}
+    raw_floors, unanswered = {}, 0
 
     def pt(p):
         return [["O", round(p[0], 1)], ["O", round(p[1], 1)]]
@@ -395,7 +396,8 @@ def tu_ban_ve(d, section, reading, todo):
                     todo.append(f"mặt cắt {section['name']}: chưa vẽ, {'cửa' if w['door'] else 'ô trống'} tầng {name} ở "
                                 f"{doc_ban_ve._o_truc(f, mid)} trên đường cắt chưa có loại, cao và bệ: ghi vào "
                                 f"sections[].openings (level {name}, at {at})")
-                    return None
+                    unanswered += 1
+                    continue
                 width = round(min(w.get("width") or 900, 1900))
                 label = f"ban-ve-{name}-{at}"
                 types["openings"][label] = {"kind": ans["kind"], "width": width, "height": ans["height"],
@@ -412,6 +414,8 @@ def tu_ban_ve(d, section, reading, todo):
         if not crossed:
             todo.append(f"mặt cắt {section['name']}: đường cắt không qua bức tường nào ở tầng {name} trên bản vẽ "
                         "(xem đường cắt có sượt đầu tường không)")
+    if unanswered:
+        return None
     cut_down = {**d, "grid": grid, "types": types, "floors": raw_floors, "placements": [], "clusters": {}}
     return cut_down, {lv["name"]: Floor(cut_down, lv["name"]) for lv in d["levels"]}
 

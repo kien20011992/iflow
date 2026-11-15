@@ -12,8 +12,6 @@
 #      each planted defect (needs uv or ezdxf);
 #   6. the drawing library matches hand-worked numbers, and a floor it builds
 #      through CADCraft passes both DXF checkers (skipped without cadcraft-cli);
-#   7. the input door accepts the sample brief, turns away each planted defect,
-#      judges input DXF files, and turns away images and PDFs (needs uv or ezdxf).
 #   8. the law checker reads its rules table and names each planted defect;
 #   9. the machine part of the common rubric (tests/cad/loop/diem_may.py)
 #      scores a sound drawing and docks each planted defect from its own item.
@@ -84,8 +82,9 @@ for word in missing done approved recheck skipped; do
 done
 
 # Each skill points at the layers below it that it uses, and each file it points at exists.
-for pair in project:scripts/cua_vao.py project:scripts/params_check.py draw:scripts/dxf_check.py \
-            draw:scripts/plan_check.py draw:scripts/luat_check.py draw:lib/dung.py; do
+for pair in project:scripts/doc_ban_ve.py project:scripts/params_check.py draw:scripts/doc_ban_ve.py \
+            draw:scripts/thieu.py draw:scripts/dxf_check.py draw:scripts/plan_check.py draw:scripts/luat_check.py \
+            draw:lib/dung.py; do
   name=${pair%%:*}; tool=${pair#*:}
   if grep -q "$tool" "$cad/skills/$name/SKILL.md" && [ -f "$cad/$tool" ]
   then ok "$name/SKILL.md points at $tool, and it exists"
@@ -193,7 +192,6 @@ ezdxf_selftest 'drawing library built through CADCraft' "$root/tests/cad/lib_bui
 for t in "$root"/tests/cad/*_test.py; do
   case $t in */lib_build_test.py) ;; *) ezdxf_selftest "step $(basename "$t" _test.py)" "$t" ;; esac
 done
-ezdxf_selftest 'input door (brief form, DXF, images)' "$root/tests/cad/cua_vao_selftest.py"
 ezdxf_selftest 'law checker' "$root/tests/cad/luat_check_selftest.py"
 ezdxf_selftest 'machine part of the common rubric' "$root/tests/cad/diem_may_selftest.py"
 

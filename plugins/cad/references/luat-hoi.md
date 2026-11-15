@@ -24,7 +24,7 @@ phác thảo hay bản vẽ.
 
 | Trạm | Sản phẩm | Lần duyệt |
 |---|---|---|
-| 1. Nhận dự án | Lượt đầu: `project.md`, `phieu.json`; danh mục nháp; khối "Cần anh gửi" | — |
+| 1. Nhận dự án | Lượt đầu: `project.md`; danh mục nháp; khối "Cần anh gửi" | — |
 | 2. Thông tin cần tìm | 1 Nhu cầu; 2 Giới hạn | — |
 | 3. Bài toán | 3 Phép tính vừa hay không | — |
 | 4. Ý tưởng | 4 Phương án | Lần 1: chọn phương án |
@@ -115,9 +115,11 @@ ghi thời gian, và hỏi KTS thường đo mất bao lâu.
 vào (thiết bị, đồ đóng sẵn, thang) chờ số đo tại chỗ. Danh sách đo có thêm các mục để đối
 chiếu bản đó với thực tế.
 
-**File DWG.** Công cụ kiểm cửa vào (`scripts/cua_vao.py`) không lấy số từ DWG. Partner tự
-đổi sang DXF nếu máy có công cụ đổi, và ghi công cụ đã dùng. Không đổi được thì một dòng
-Xin: "anh lưu giúp em bản DXF 2018". PDF và ảnh không cho số đo: xin file CAD.
+**File DWG hay DXF.** `scripts/doc_ban_ve.py` đọc bản vẽ như văn phòng vẽ: đổi DWG sang DXF,
+nhận layer theo tên văn phòng đặt, tìm các mặt bằng trong một file, đọc đơn vị. Chỗ không chắc
+thành dòng Xin, lần đầu gặp bản vẽ của một văn phòng thì KTS xác nhận cách đọc một lần. Không
+đổi được DWG thì một dòng Xin: "anh lưu giúp em bản DXF 2018". PDF và ảnh không cho số đo: xin
+file CAD.
 
 **Một lần tra phải đóng.** Lượt sau lượt mở ra lần tra, điều đó phải là một trong hai: đã
 tra ra, kèm nguồn; hay "không tra ra sau ba cách tìm", kèm giả định đang dùng. Không báo
@@ -263,7 +265,7 @@ chéo theo mục trên.
 | Giai đoạn hồ sơ | Có sẵn | Lời KTS, ô giai đoạn trên khung tên. Ghi `depth`: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở), `construction` (kỹ thuật thi công). |
 | Ai làm từng bộ môn | Xin | Mỗi bộ môn trong `disciplines` mà công trình có, một dòng: văn phòng anh, kỹ sư hay công ty ngoài, nhà thầu, hay chưa có ai. Câu trả lời đặt tên cho nhãn "chờ …" trên tờ, và cho biết tờ của bộ môn đó có vào danh mục không. Không giả định sẵn là kỹ sư làm. |
 | File mẫu văn phòng: khung tên, mã tờ, tỉ lệ theo loại tờ, layer, font | Xin, rồi Văn phòng | File KTS gửi mang khung tên của văn phòng thì đọc từ đó. File do bên khác lập thì không mang quy ước văn phòng: xin file mẫu, hay một bộ hồ sơ cũ cùng loại. KTS nói không có thì lấy `title_block_fields`, `sheet_codes`, `scales` của dữ liệu; báo một dòng. |
-| KTS mang tới gì | Có sẵn | Kiểm từng file bằng `scripts/cua_vao.py`. DWG, PDF, ảnh và bản của bên thứ ba: theo mục "Sáu loại thông tin". |
+| KTS mang tới gì | Có sẵn | Đọc từng file DWG hay DXF bằng `scripts/doc_ban_ve.py`. PDF, ảnh và bản của bên thứ ba: theo mục "Sáu loại thông tin". |
 | Giấy tờ và nơi xây | Có sẵn, Xin | `documents` của loại. Mỗi giấy tờ một dòng Xin. |
 | Hình khối: số tầng, phần trên mái, mái | Có sẵn | Đếm trên bản vẽ. |
 | Kết cấu | Có sẵn, Xin | Hồ sơ kết cấu, khi danh mục có tờ cần cao trần hay mặt cắt. Phần đã xây thì đo, không ước. |
