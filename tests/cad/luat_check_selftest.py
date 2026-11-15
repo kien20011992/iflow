@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "tests/cad"))
 sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 import params_check  # noqa: E402
-from luat_check import Law, check, hotel_one_exit, lifts_needed, rules_errors, travel_limits  # noqa: E402
+from luat_check import Law, check, check_data, hotel_one_exit, lifts_needed, rules_errors, travel_limits  # noqa: E402
 from plan_check_selftest import P, R, build, outlines, table, with_by  # noqa: E402
 
 RULES = json.loads((ROOT / "plugins/cad/assets/luat/vn.json").read_text(encoding="utf-8"))
@@ -43,6 +43,9 @@ def flat_table():
         {"id": "oto", "vehicle": "car", "count": 1, "from": P("1", -2000, "A", -3000), "to": P("1", 1000, "A", -200)},
         {"id": "xm", "vehicle": "motorbike", "count": 4, "from": P("2", 0, "A", -3000), "to": P("3", 0, "A", -200)}]
     d["law_inputs"] = {k: {"value": v, "by": "model"} for k, v in INPUTS.items()}
+    # 3000 storeys: a 200 beam and no service gap leave 2700 under a flat ceiling, 2400 in a WC
+    d["structure"] = {"slab": {"value": 100, "by": "user"}, "beam": {"value": [200, 200], "by": "user"}}
+    d["defaults"] = {"ceiling_service_gap": {"value": 0, "by": "user"}}
     return with_by(d)
 
 
@@ -150,6 +153,82 @@ DEFECTS = [small_bedroom, small_flat, narrow_stair, short_tread, narrow_stair_no
            too_dense, too_dense_hotel, renovation_without_plot, no_parking]
 
 
+def house_table():
+    """The two-storey house itself: QCVN 06 does not govern it, QCXDVN 05 only recommends."""
+    d = flat_table()
+    d["project"]["type"] = "house"
+    d["clusters"]["can"]["kind"] = "other"
+    d["law_inputs"]["volume_m3"] = {"value": 300, "by": "model"}
+    return d
+
+
+def data_status(d, key):
+    got = {r["id"]: r for r in check_data(d, RULES)}
+    return got.get(key, {}).get("status"), got.get(key, {}).get("details", [])
+
+
+def ceiling(d, level, room, mm):
+    d["finishes"] = {"floor": {}, "ceiling": {}, "rooms": [{"level": level, "rooms": [room], "ceiling_height": mm,
+                                                             "by": "user"}]}
+    return d
+
+
+def data_checks(expect):
+    """The checks that need no drawing: stairs and room heights, from the table and the numbers the
+    build works out (`derived`)."""
+    d = house_table()
+    d["types"]["stairs"]["T"]["tread"] = 240  # TCVN 13967 and QCXDVN 05 ask 250; neither binds a house
+    status, details = data_status(d, "stairs_law")
+    expect(status == "warn" and any("TCVN 13967" in x for x in details) and any("tự nguyện" in x for x in details),
+           "nhà riêng lẻ mặt bậc 240: chỉ cần xem, nói TCVN 13967 tự nguyện", (status, details))
+    d["law_inputs"]["standards"] = {"value": ["TCVN 1", "TCVN"], "by": "user"}
+    status, _ = data_status(d, "stairs_law")
+    expect(status == "warn", "viện dẫn 'TCVN 1' hay 'TCVN' không phải viện dẫn TCVN 13967", status)
+    for cited in ("TCVN 13967:2024", "TCVN 13967"):
+        d["law_inputs"]["standards"] = {"value": [cited], "by": "user"}
+        status, details = data_status(d, "stairs_law")
+        expect(status == "fail", f"hợp đồng viện dẫn {cited!r}: mặt bậc 240 rớt", (status, details))
+    d = flat_table()
+    d["floors"]["L1"]["stairs"][0]["risers"] = 15  # 3000 / 15 = 200: under QCVN 06's 220, over QCXDVN 05's 190
+    status, details = data_status(d, "stairs_law")
+    expect(status == "fail" and any("QCXDVN 05" in x and "200" in x for x in details)
+           and any("đề nghị 16 bậc" in x for x in details),
+           "chung cư cổ bậc 200: rớt theo QCXDVN 05, kèm đề nghị số bậc", (status, details))
+    d = flat_table()
+    d["types"]["stairs"]["T"]["tread"] = 400  # 2 x 167 + 400 = 733 > 700
+    status, details = data_status(d, "stairs_law")
+    expect(status == "fail" and any("2H + B" in x for x in details), "chung cư 2H + B 733: rớt", (status, details))
+    d = flat_table()
+    d["types"]["stairs"]["T"]["tread"] = 220
+    _, on_route = data_status(d, "stairs_law")
+    d["floors"]["L1"]["stairs"][0]["escape"] = False
+    _, off_route = data_status(d, "stairs_law")
+    expect(any("q06-mat-bac" in x for x in on_route) and not any("q06-mat-bac" in x for x in off_route)
+           and any("QCXDVN 05" in x for x in off_route),
+           "thang không thoát nạn: bỏ dòng QCVN 06, vẫn theo QCXDVN 05", (on_route, off_route))
+    status, details = data_status(ceiling(flat_table(), "L1", "khach", 2500), "room_height")
+    expect(status == "fail" and any("khach" in x and "2500" in x for x in details),
+           "chung cư phòng ở cao 2500: rớt theo QCVN 04", (status, details))
+    status, _ = data_status(ceiling(house_table(), "L1", "khach", 2500), "room_height")
+    expect(status == "warn", "nhà riêng lẻ phòng cao 2500: chỉ cần xem (TCVN 13967 tự nguyện)", status)
+    d = flat_table()
+    d["defaults"]["ceiling_service_gap"]["value"] = 300  # 3000 - 100 - 200 - 300 = 2400 under the ceiling
+    status, details = data_status(d, "room_height")
+    expect(status == "fail" and any("2400" in x and "tính từ cao tầng" in x for x in details),
+           "trần tính từ cao tầng, sàn, dầm, khe kỹ thuật: 2400 rớt ở chung cư", (status, details))
+    d = flat_table()
+    d["project"]["work"] = "renovation"
+    del d["structure"]  # an existing slab not measured: no ceiling to work out, said so
+    status, details = data_status(d, "room_height")
+    expect(status == "skip" and any("phải đo" in x for x in details),
+           "cải tạo chưa đo sàn: phép chiều cao phòng bỏ qua, nói vì sao", (status, details))
+    d = flat_table()
+    d["floors"]["L1"]["stairs"][0].pop("risers")
+    status, details = data_status(d, "stairs_law")
+    expect(status == "pass" and not any("thiếu số bậc" in x for x in details),
+           "thang thiếu số bậc: trình kiểm tự chia theo riser_target rồi kiểm", (status, details))
+
+
 def main():
     passed, failed = [], []
 
@@ -167,9 +246,11 @@ def main():
             got = run(d, o, tmp, plant.__name__)
             status = got.get(key, {}).get("status")
             expect(status == want, f"{plant.__name__}: {key} = {want}", (status, got.get(key, {}).get("details")))
-        # A row read only second-hand never fails, whatever the drawing does.
+        # A row read only second-hand never fails, whatever the drawing does: every tread row made second-hand.
         weak = copy.deepcopy(RULES)
-        next(r for r in weak["rules"] if r["id"] == "q06-mat-bac")["certainty"] = "thuat_lai"
+        for r in weak["rules"]:
+            if r["check"] == "tread_min":
+                r["certainty"] = "thuat_lai"
         d, o, key, _ = short_tread(flat_table(), outlines())
         status = run(d, o, tmp, "weak_row", weak)[key]["status"]
         expect(status == "warn", "dòng luật thuật lại chỉ cho cần xem", status)
@@ -204,6 +285,7 @@ def main():
            and hotel_one_exit(ex, dict(base, fire_height_mm=18000), 150).startswith("được một lối")
            and hotel_one_exit(ex, dict(base, fire_resistance="V"), 100) is None,
            "khách sạn một lối theo 3.2.6.2 a")
+    data_checks(expect)
     # A broken rules table is reported, not a traceback.
     broken = copy.deepcopy(RULES)
     broken["rules"][0].pop("clause")

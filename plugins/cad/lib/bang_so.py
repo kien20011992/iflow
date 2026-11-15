@@ -5,10 +5,40 @@ scripts/params_check.py; nothing here re-validates it.
 import json
 import math
 
+import du_lieu
+
 
 def load(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def chia_bac(d, st, rise, used=None):
+    """(risers, flights, by) of a stair over a storey `rise` mm high: risers in all, risers of
+    each flight, and who settled them. The table's own numbers stand. Without risers, the storey is
+    split by the data's target riser (riser_target), rounded up, and the model chose them. Without
+    flights, a U-turn stair splits its risers in two, the first flight taking the odd one; any other
+    kind has one flight. `used` records the data keys read, for the handover list."""
+    kind = d["types"]["stairs"][st["type"]]["kind"]
+    n, by, flights = st.get("risers"), st.get("by", "user"), st.get("flights")
+    if not n and flights:  # flights without the total: the total is their sum
+        n = sum(flights)
+    if not n:
+        n, by = math.ceil(rise / du_lieu.lay(d, "riser_target", used)), "model"
+    if not flights:
+        flights = [(n + 1) // 2, n - (n + 1) // 2] if kind in ("u_turn", "l_turn") else [n]
+    return n, list(flights), by
+
+
+def level_title(d, level):
+    """"TẦNG 2" for a level named L2, "TẦNG 1" for the ground level, "TẦNG HẦM B1"…"""
+    kind = next(lv["kind"] for lv in d["levels"] if lv["name"] == level)
+    if kind == "ground":
+        return "TẦNG 1"
+    if kind == "basement":
+        return f"TẦNG HẦM {level}"
+    digits = "".join(ch for ch in level if ch.isdigit())
+    return f"TẦNG {digits}" if level.upper().startswith("L") and digits else f"TẦNG {level}"
 
 
 def resolve(p, grid):
@@ -151,6 +181,8 @@ class Floor:
                     "furniture", "railings", "outside", "shafts", "skipped_openings", "unbuilt"):
             setattr(self, key, [])
         names = [lv["name"] for lv in d["levels"]]
+        self.elevations = {lv["name"]: lv["elevation"] for lv in d["levels"]}
+        self.used = {}  # data keys read while loading (riser_target for a stair without risers)
         k = names.index(level) if level in names else -1
         self.next_level = names[k + 1] if 0 <= k < len(names) - 1 else None
         ident = (lambda p: p, lambda v: v)
@@ -210,8 +242,14 @@ class Floor:
             dx, dy = vec(DIRS[st["dir"]])
             direction = next(k for k, v in DIRS.items() if v == (round(dx), round(dy)))
             up = self.next_level if st["up_to"] == "next" else st["up_to"]
-            self.stairs.append(dict(st, id=prefix + st["id"], start=pt(st["start"]), dir=direction,
-                                    turn=flip(st.get("turn", "left"), mirrored), up_to=up))
+            one = dict(st, id=prefix + st["id"], start=pt(st["start"]), dir=direction,
+                       turn=flip(st.get("turn", "left"), mirrored), up_to=up)
+            if up in self.elevations and self.level in self.elevations:
+                n, flights, by = chia_bac(self.d, st, self.elevations[up] - self.elevations[self.level], self.used)
+                one.update(risers=n, flights=flights, risers_by=by)
+            else:  # no storey above (up_to "next" on the top level): nothing to split, the stair is not drawn
+                one.update(risers=st.get("risers"), risers_by=st.get("by", "user"))
+            self.stairs.append(one)
         for f in standing("furniture"):
             # the placement turns the piece too: follow its axis through the placement
             a = math.radians(f.get("rotate", 0))

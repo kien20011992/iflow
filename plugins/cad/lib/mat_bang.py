@@ -413,7 +413,7 @@ def bang(L, x0, y_top, title, cols, rows, notes=()):
                 cur = word
             else:
                 cur = f"{cur} {word}".strip()
-        return out + [cur] if cur else out or [""]
+        return out + [cur] if cur else out  # an empty cell draws no text: an empty MTEXT fails dxf_check
     L.mtext((x0, y_top + 1.2 * L.size("room")), title, L.size("room"), "A-TEXT", attach=4)
     y = y_top
     body = [[c for c, _ in cols]] + rows

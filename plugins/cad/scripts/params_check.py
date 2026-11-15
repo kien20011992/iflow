@@ -54,11 +54,32 @@ LAW_INPUTS = {  # what the rule checks need that a drawing cannot show
     "road_width_m": lambda v: is_num(v) and v > 0,
     "sprinkler": lambda v: isinstance(v, bool),
     "submit_date": lambda v: isinstance(v, str) and len(v) == 10 and v[4] == "-" and v[7] == "-",
+    "standards": lambda v: isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v),
 }
 STRUCTURE_KEYS = ("slab", "beam", "parapet", "footing_depth", "footing_width", "stair_waist",
                   "rail_height", "foundation")
 FOUNDATIONS = ("strip", "pile", "raft", "none")  # móng băng, cọc, bè; none: not drawn (lib/mat_cat.MONG)
 NEEDS_SITE = ("house", "hotel", "apartment_building")
+# What each kind of sheet needs of the table beyond its drawing's own parts: "site" the plot,
+# "opening_sizes" the height (and a window's sill) of every opening type. The section step needs
+# the size only of the openings its cut crosses, and says which are missing itself. The steps keep
+# their own list (lib/mat_cat.DOC); tests/cad/mat_cat_test.py holds the two to the same answer.
+NEEDS = {"plan": ("site", "opening_sizes"), "site": ("site",), "elevation": ("opening_sizes",),
+         "doors": ("opening_sizes",), "door_schedule": ("opening_sizes",), "door_details": ("opening_sizes",),
+         "ceiling": ("opening_sizes",), "finish": (), "section": (), "list": ()}
+
+
+def needs(d):
+    """What the planned sheets need, by NEEDS; a table with no sheets is held to everything, as before
+    sheets were planned. A kind of sheet NEEDS does not know needs everything too."""
+    sheets = d.get("sheets")
+    if not isinstance(sheets, list) or not sheets:
+        return {"site", "opening_sizes"}
+    out = set()
+    for sh in sheets:
+        kind = sh.get("drawing", "").partition(":")[0] if isinstance(sh, dict) and isinstance(sh.get("drawing"), str) else ""
+        out |= set(NEEDS.get(kind, ("site", "opening_sizes")))
+    return out
 
 
 class Report:
@@ -186,8 +207,9 @@ def check_provenance(obj, path, rep):
             rep.err(f"{path}.pending", "phải là true hoặc false")
 
 
-def check_plan_shape(block, path, rep, is_cluster=False):
-    """A floor or a cluster: lists of objects, each with an id and a phase."""
+def check_plan_shape(block, path, rep, is_cluster=False, stair_types=None):
+    """A floor or a cluster: lists of objects, each with an id and a phase. `stair_types`: the
+    table's types.stairs, to hold a stair's flights to its kind."""
     if not isinstance(block, dict):
         rep.err(path, "phải là một bảng")
         return
@@ -249,6 +271,21 @@ def check_plan_shape(block, path, rep, is_cluster=False):
                 one_of(o, "dir", DIRS, p, rep)
                 one_of(o, "turn", ("left", "right"), p, rep, required=False)
                 need(o, "up_to", p, rep, "str")
+                if "risers" in o:
+                    need(o, "risers", p, rep, "pos")
+                fl = o.get("flights")
+                if fl is not None:
+                    t = (stair_types.get(o.get("type")) or {}) if isinstance(stair_types, dict) else {}
+                    want = {"u_turn": 2, "l_turn": 2, "straight": 1}.get(t.get("kind"))
+                    if not (isinstance(fl, list) and fl and all(is_int(x) and x > 0 for x in fl)):
+                        rep.err(f"{p}.flights", "số bậc từng vế: danh sách số nguyên dương")
+                    elif want and len(fl) != want:
+                        rep.err(f"{p}.flights", f"thang {t['kind']} có {want} vế, ghi {len(fl)} số")
+                    elif is_int(o.get("risers")) and sum(fl) != o["risers"]:
+                        rep.err(f"{p}.flights", f"các vế cộng ra {sum(fl)} bậc, khác risers {o['risers']}")
+                for k in ("escape", "outside"):
+                    if k in o and not isinstance(o[k], bool):
+                        rep.err(f"{p}.{k}", "phải là true hoặc false")
             elif name == "rooms":
                 need(o, "name", p, rep, "str")
                 if "at" not in o:
@@ -299,6 +336,13 @@ def check_grid_shape(grid, path, rep):
                 rep.err(f"{path}.{axis}.{name}", "tọa độ trục phải là số")
 
 
+def assembly_ref(d, code, path, rep):
+    """A floor, a level or a stair points at a code of the table's `assemblies`."""
+    table = d.get("assemblies") if isinstance(d.get("assemblies"), dict) else {}
+    if not (isinstance(code, str) and code in table):
+        rep.err(path, f"mã cấu tạo {code!r} không có trong assemblies")
+
+
 def stage_shape(d, rep):
     if not isinstance(d, dict):
         rep.err("", "bảng số phải là một bảng JSON")
@@ -318,7 +362,8 @@ def stage_shape(d, rep):
     one_of(proj, "work", WORKS, "project", rep)
     one_of(proj, "depth", DEPTHS, "project", rep)
     need(proj, "scale", "project", rep, "pos")
-    if proj.get("type") in NEEDS_SITE and "site" not in d:
+    planned = needs(d)
+    if proj.get("type") in NEEDS_SITE and "site" not in d and "site" in planned:
         if proj.get("work") not in ON_EXISTING:
             rep.err("site", f"loại công trình {proj['type']} xây mới cần phần khu đất")
         elif proj.get("work") == "renovation":  # work on what stands leaves the plot out, unless it adds a storey
@@ -401,6 +446,8 @@ def stage_shape(d, rep):
         need(lv, "height", p, rep, "nonneg")
         one_of(lv, "kind", LEVEL_KINDS, p, rep)
         check_provenance(lv, p, rep)
+        if "assembly" in lv:
+            assembly_ref(d, lv["assembly"], f"{p}.assembly", rep)
 
     types = need(d, "types", "", rep, "dict") or {}
     for group in ("walls", "openings", "stairs", "columns"):
@@ -423,14 +470,22 @@ def stage_shape(d, rep):
                 need(t, "width", p, rep, "pos")
                 if "leaves" in t and not (is_int(t["leaves"]) and t["leaves"] > 0):  # the plan draws them
                     rep.err(f"{p}.leaves", "số cánh là số nguyên dương")
-                if proj.get("depth") in ("permit", "construction"):  # elevations need the heights
-                    need(t, "height", p, rep, "pos")
+                if proj.get("depth") in ("permit", "construction") and "opening_sizes" in planned:
+                    need(t, "height", p, rep, "pos")  # elevations need the heights
                     if kind == "window":
+                        need(t, "sill", p, rep, "nonneg")
+                else:  # optional, but sound when given
+                    if "height" in t:
+                        need(t, "height", p, rep, "pos")
+                    if "sill" in t:
                         need(t, "sill", p, rep, "nonneg")
             elif group == "stairs":
                 one_of(t, "kind", STAIR_KINDS, p, rep)
                 need(t, "flight_width", p, rep, "pos")
                 need(t, "tread", p, rep, "pos")
+                for k in ("assembly", "landing_assembly"):
+                    if k in t:
+                        assembly_ref(d, t[k], f"{p}.{k}", rep)
             elif group == "columns":
                 size = need(t, "size", p, rep, "list")
                 if size is not None and not (len(size) == 2 and all(is_int(s) and s > 0 for s in size)):
@@ -438,7 +493,7 @@ def stage_shape(d, rep):
 
     floors = need(d, "floors", "", rep, "dict") or {}
     for name, block in floors.items():
-        check_plan_shape(block, f"floors.{name}", rep)
+        check_plan_shape(block, f"floors.{name}", rep, stair_types=types.get("stairs"))
     clusters = d.get("clusters", {})
     if not isinstance(clusters, dict):
         rep.err("clusters", "phải là một bảng")
@@ -448,7 +503,12 @@ def stage_shape(d, rep):
             rep.err(f"clusters.{name}.grid", "cụm cần lưới riêng")
             continue
         check_grid_shape(block["grid"], f"clusters.{name}.grid", rep)
-        check_plan_shape(block, f"clusters.{name}", rep, is_cluster=True)
+        check_plan_shape(block, f"clusters.{name}", rep, is_cluster=True, stair_types=types.get("stairs"))
+    for where, block in [(f"floors.{k}", v) for k, v in floors.items()] + [(f"clusters.{k}", v) for k, v in clusters.items()]:
+        rooms = block.get("rooms", []) if isinstance(block, dict) else []
+        for j, r in enumerate(rooms if isinstance(rooms, list) else []):
+            if isinstance(r, dict) and "assembly" in r:
+                assembly_ref(d, r["assembly"], f"{where}.rooms[{j}].assembly", rep)
     for i, pl in tables(d, "placements", "", rep):
         p = f"placements[{i}]"
         need(pl, "cluster", p, rep, "str")
@@ -511,6 +571,37 @@ def stage_shape(d, rep):
             else (is_int(v) and v > 0)
         if not ok:
             rep.err(f"{p}.value", "[rộng, cao] milimét dương" if pair else "milimét dương")
+
+    assemblies = d.get("assemblies", {})
+    if not isinstance(assemblies, dict):
+        rep.err("assemblies", "phải là một bảng {mã: {what, layers, by}}")
+        assemblies = {}
+    for code, a in assemblies.items():
+        p = f"assemblies.{code}"
+        if not isinstance(a, dict):
+            rep.err(p, "phải là một bảng")
+            continue
+        need(a, "what", p, rep, "str")
+        check_provenance(a, p, rep)
+        layers = need(a, "layers", p, rep, "list") or []
+        if not layers:
+            rep.err(f"{p}.layers", "cần ít nhất một lớp")
+        for j, layer in enumerate(layers):
+            q = f"{p}.layers[{j}]"
+            if not isinstance(layer, dict):
+                rep.err(q, "phải là {material, thickness}")
+                continue
+            need(layer, "material", q, rep, "str")
+            th = layer.get("thickness")
+            if th is not None and not (is_int(th) and th > 0):
+                rep.err(f"{q}.thickness", "milimét dương, hay null cho lớp kết cấu theo hồ sơ kết cấu")
+        if "total" in a:
+            if not (is_int(a["total"]) and a["total"] > 0):
+                rep.err(f"{p}.total", "milimét dương")
+            else:
+                got = sum(x["thickness"] for x in layers if isinstance(x, dict) and is_int(x.get("thickness")))
+                if got != a["total"]:
+                    rep.warn(f"{p}.total", f"tổng ghi {a['total']} mà các lớp có bề dày cộng ra {got}")
 
     law = d.get("law_inputs", {})
     if not isinstance(law, dict):

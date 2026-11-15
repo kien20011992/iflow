@@ -1,7 +1,7 @@
 {
  "schema": "cad-rules/1",
  "country": "VN",
- "note": "Ngưỡng đọc từ bản gốc ngày 2026-11-13; chi tiết và trích nguyên văn trong file source của từng dòng.",
+ "note": "Ngưỡng đọc từ bản gốc ngày 2026-11-13; chi tiết và trích nguyên văn trong file source của từng dòng. Trường binding: bat_buoc (mặc định), khuyen_khich, tu_nguyen; applies.recommended_types: loại nhà mà văn bản chỉ khuyến khích.",
  "rules": [
   {
    "id": "q04-can-ho",
@@ -20,7 +20,7 @@
    "doc": "QCVN 04:2021/BXD",
    "effective_from": "2021-07-05",
    "read_on": "2026-11-13",
-   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/95-vbhn-bxd.signed.pdf"
+   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf"
   },
   {
    "id": "q04-phong-ngu",
@@ -39,7 +39,7 @@
    "doc": "QCVN 04:2021/BXD",
    "effective_from": "2021-07-05",
    "read_on": "2026-11-13",
-   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/95-vbhn-bxd.signed.pdf"
+   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf"
   },
   {
    "id": "q04-thang-may",
@@ -71,7 +71,7 @@
    "doc": "QCVN 04:2021/BXD",
    "effective_from": "2021-07-05",
    "read_on": "2026-11-13",
-   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/95-vbhn-bxd.signed.pdf"
+   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf"
   },
   {
    "id": "q04-cho-xe",
@@ -94,7 +94,7 @@
    "doc": "QCVN 04:2021/BXD",
    "effective_from": "2021-07-05",
    "read_on": "2026-11-13",
-   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/95-vbhn-bxd.signed.pdf"
+   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf"
   },
   {
    "id": "q04-cho-xe-dien",
@@ -144,7 +144,7 @@
    "doc": "QCVN 04:2021/BXD",
    "effective_from": "2021-07-05",
    "read_on": "2026-11-13",
-   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/95-vbhn-bxd.signed.pdf"
+   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf"
   },
   {
    "id": "q06-ban-thang",
@@ -164,7 +164,8 @@
      "fire_height_min_mm": 25000,
      "volume_min_m3": 5000,
      "basements_min": 2
-    }
+    },
+    "escape_only": true
    },
    "clause": "3.4.1",
    "certainty": "goc",
@@ -194,7 +195,8 @@
      "fire_height_min_mm": 25000,
      "volume_min_m3": 5000,
      "basements_min": 2
-    }
+    },
+    "escape_only": true
    },
    "clause": "3.4.1 (Sửa đổi 1:2023)",
    "certainty": "goc",
@@ -222,7 +224,8 @@
      "volume_min_m3": 5000,
      "basements_min": 2
     },
-    "people_per_floor_over": 200
+    "people_per_floor_over": 200,
+    "escape_only": true
    },
    "clause": "3.4.1",
    "certainty": "goc",
@@ -250,14 +253,17 @@
      "fire_height_min_mm": 25000,
      "volume_min_m3": 5000,
      "basements_min": 2
-    }
+    },
+    "escape_only": true,
+    "except_outside": true
    },
    "clause": "3.4.2",
    "certainty": "goc",
    "doc": "QCVN 06:2022/BXD kèm Sửa đổi 1:2023",
    "effective_from": "2023-01-16",
    "read_on": "2026-11-13",
-   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf"
+   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf",
+   "note": "Chỉ thang trên đường thoát nạn; không áp cho thang ngoài nhà."
   },
   {
    "id": "q06-co-bac",
@@ -280,14 +286,411 @@
      "fire_height_min_mm": 25000,
      "volume_min_m3": 5000,
      "basements_min": 2
-    }
+    },
+    "escape_only": true
    },
    "clause": "3.4.2",
    "certainty": "goc",
    "doc": "QCVN 06:2022/BXD kèm Sửa đổi 1:2023",
    "effective_from": "2023-01-16",
    "read_on": "2026-11-13",
-   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf"
+   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf",
+   "note": "Chỉ thang trên đường thoát nạn."
+  },
+  {
+   "id": "q05-co-bac-nha-o",
+   "what": "Chiều cao cổ bậc tối đa, cầu thang nhà ở",
+   "check": "riser_range",
+   "value": [
+    null,
+    190
+   ],
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house",
+     "apartment",
+     "apartment_building"
+    ],
+    "recommended_types": [
+     "house"
+    ]
+   },
+   "clause": "3.4.1.1 a; Bảng 3.1",
+   "certainty": "goc",
+   "note": "Bảng 1.1: nhà ở riêng lẻ chỉ khuyến khích áp dụng. Ngày hiệu lực theo bản chép dulieuphapluat.vn.",
+   "doc": "QCXDVN 05:2008/BXD",
+   "effective_from": "2008-07-10",
+   "read_on": "2026-11-15",
+   "source": "https://moc.gov.vn/Images/editor/files/Quy%20Chu%E1%BA%A9n/QCXDVN%2005-2008-BXD.pdf"
+  },
+  {
+   "id": "q05-mat-bac-nha-o",
+   "what": "Chiều rộng mặt bậc tối thiểu, cầu thang nhà ở",
+   "check": "tread_min",
+   "value": 250,
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house",
+     "apartment",
+     "apartment_building"
+    ],
+    "recommended_types": [
+     "house"
+    ]
+   },
+   "clause": "3.4.1.1 a; Bảng 3.1",
+   "certainty": "goc",
+   "doc": "QCXDVN 05:2008/BXD",
+   "effective_from": "2008-07-10",
+   "read_on": "2026-11-15",
+   "source": "https://moc.gov.vn/Images/editor/files/Quy%20Chu%E1%BA%A9n/QCXDVN%2005-2008-BXD.pdf"
+  },
+  {
+   "id": "q05-co-bac-cong-cong",
+   "what": "Chiều cao cổ bậc tối đa, công trình công cộng",
+   "check": "riser_range",
+   "value": [
+    null,
+    180
+   ],
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "hotel"
+    ]
+   },
+   "clause": "3.4.1.1 a; Bảng 3.1",
+   "certainty": "goc",
+   "note": "Khách sạn xếp vào công trình công cộng theo Bảng 1.1.",
+   "doc": "QCXDVN 05:2008/BXD",
+   "effective_from": "2008-07-10",
+   "read_on": "2026-11-15",
+   "source": "https://moc.gov.vn/Images/editor/files/Quy%20Chu%E1%BA%A9n/QCXDVN%2005-2008-BXD.pdf"
+  },
+  {
+   "id": "q05-mat-bac-cong-cong",
+   "what": "Chiều rộng mặt bậc tối thiểu, công trình công cộng",
+   "check": "tread_min",
+   "value": 280,
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "hotel"
+    ]
+   },
+   "clause": "3.4.1.1 a; Bảng 3.1",
+   "certainty": "goc",
+   "note": "250 khi một sàn của công trình nhỏ hơn 100 m² (chưa kiểm tự động).",
+   "doc": "QCXDVN 05:2008/BXD",
+   "effective_from": "2008-07-10",
+   "read_on": "2026-11-15",
+   "source": "https://moc.gov.vn/Images/editor/files/Quy%20Chu%E1%BA%A9n/QCXDVN%2005-2008-BXD.pdf"
+  },
+  {
+   "id": "q05-2h-b",
+   "what": "Hai lần cổ bậc cộng mặt bậc (2H + B)",
+   "check": "step_rule",
+   "value": [
+    550,
+    700
+   ],
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house",
+     "apartment",
+     "hotel",
+     "apartment_building"
+    ],
+    "recommended_types": [
+     "house"
+    ]
+   },
+   "clause": "3.4.1.1 a",
+   "certainty": "goc",
+   "doc": "QCXDVN 05:2008/BXD",
+   "effective_from": "2008-07-10",
+   "read_on": "2026-11-15",
+   "source": "https://moc.gov.vn/Images/editor/files/Quy%20Chu%E1%BA%A9n/QCXDVN%2005-2008-BXD.pdf"
+  },
+  {
+   "id": "q05-chieu-nghi",
+   "what": "Chiếu tới, chiếu nghỉ dài và rộng ít nhất bằng bề rộng nhỏ nhất của vế",
+   "check": "landing_min",
+   "value": {
+    "of_flight_width": 1
+   },
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house",
+     "apartment",
+     "hotel",
+     "apartment_building"
+    ],
+    "recommended_types": [
+     "house"
+    ]
+   },
+   "clause": "3.4.1.4",
+   "certainty": "goc",
+   "doc": "QCXDVN 05:2008/BXD",
+   "effective_from": "2008-07-10",
+   "read_on": "2026-11-15",
+   "source": "https://moc.gov.vn/Images/editor/files/Quy%20Chu%E1%BA%A9n/QCXDVN%2005-2008-BXD.pdf"
+  },
+  {
+   "id": "q05-thong-thuy-thang",
+   "what": "Chiều cao thông thủy của cầu thang bộ và lối đi",
+   "check": "headroom_min",
+   "value": 2000,
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house",
+     "apartment",
+     "hotel",
+     "apartment_building"
+    ],
+    "recommended_types": [
+     "house"
+    ]
+   },
+   "clause": "3.4.1.3",
+   "certainty": "goc",
+   "note": "Cách đo theo Hình 3.2 (ảnh, chưa đọc được); plugin đo từ mặt bậc.",
+   "doc": "QCXDVN 05:2008/BXD",
+   "effective_from": "2008-07-10",
+   "read_on": "2026-11-15",
+   "source": "https://moc.gov.vn/Images/editor/files/Quy%20Chu%E1%BA%A9n/QCXDVN%2005-2008-BXD.pdf"
+  },
+  {
+   "id": "q05-lan-can-thang",
+   "what": "Chiều cao lan can vế thang",
+   "check": "stair_rail_min",
+   "value": 900,
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house",
+     "apartment",
+     "hotel",
+     "apartment_building"
+    ],
+    "recommended_types": [
+     "house"
+    ]
+   },
+   "clause": "3.4.1.7; Bảng 3.2",
+   "certainty": "goc",
+   "note": "Văn bản không ghi đo từ đâu.",
+   "doc": "QCXDVN 05:2008/BXD",
+   "effective_from": "2008-07-10",
+   "read_on": "2026-11-15",
+   "source": "https://moc.gov.vn/Images/editor/files/Quy%20Chu%E1%BA%A9n/QCXDVN%2005-2008-BXD.pdf"
+  },
+  {
+   "id": "t13967-co-bac",
+   "what": "Chiều cao cổ bậc, nhà ở riêng lẻ",
+   "check": "riser_range",
+   "value": [
+    50,
+    220
+   ],
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house"
+    ]
+   },
+   "clause": "5.11",
+   "certainty": "goc",
+   "note": "Khuyến khích không lớn hơn 190 mm. Ngày hiệu lực ghi theo tháng của bản PDF, ngày chưa kiểm.",
+   "doc": "TCVN 13967:2024",
+   "effective_from": "2024-06-01",
+   "read_on": "2026-11-15",
+   "source": "https://static3.luatvietnam.vn/uploaded/vietlawfile/2024/6/tcvn13967_2024_200624083016.pdf",
+   "binding": "tu_nguyen"
+  },
+  {
+   "id": "t13967-mat-bac",
+   "what": "Chiều rộng mặt bậc tối thiểu, nhà ở riêng lẻ",
+   "check": "tread_min",
+   "value": 250,
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house"
+    ]
+   },
+   "clause": "5.11",
+   "certainty": "goc",
+   "doc": "TCVN 13967:2024",
+   "effective_from": "2024-06-01",
+   "read_on": "2026-11-15",
+   "source": "https://static3.luatvietnam.vn/uploaded/vietlawfile/2024/6/tcvn13967_2024_200624083016.pdf",
+   "binding": "tu_nguyen",
+   "note": "Ngày hiệu lực ghi theo tháng của bản PDF, ngày chưa kiểm."
+  },
+  {
+   "id": "t13967-2h-b",
+   "what": "Hai lần cổ bậc cộng mặt bậc (2H + B), nhà ở riêng lẻ",
+   "check": "step_rule",
+   "value": [
+    550,
+    700
+   ],
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house"
+    ]
+   },
+   "clause": "5.11",
+   "certainty": "goc",
+   "doc": "TCVN 13967:2024",
+   "effective_from": "2024-06-01",
+   "read_on": "2026-11-15",
+   "source": "https://static3.luatvietnam.vn/uploaded/vietlawfile/2024/6/tcvn13967_2024_200624083016.pdf",
+   "binding": "tu_nguyen",
+   "note": "Ngày hiệu lực ghi theo tháng của bản PDF, ngày chưa kiểm."
+  },
+  {
+   "id": "t13967-chieu-nghi",
+   "what": "Chiếu nghỉ rộng thông thủy không nhỏ hơn vế",
+   "check": "landing_min",
+   "value": {
+    "of_flight_width": 1
+   },
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house"
+    ]
+   },
+   "clause": "5.11",
+   "certainty": "goc",
+   "doc": "TCVN 13967:2024",
+   "effective_from": "2024-06-01",
+   "read_on": "2026-11-15",
+   "source": "https://static3.luatvietnam.vn/uploaded/vietlawfile/2024/6/tcvn13967_2024_200624083016.pdf",
+   "binding": "tu_nguyen",
+   "note": "Ngày hiệu lực ghi theo tháng của bản PDF, ngày chưa kiểm."
+  },
+  {
+   "id": "t13967-thong-thuy-thang",
+   "what": "Chiều cao thông thủy cầu thang bộ, nhà ở riêng lẻ",
+   "check": "headroom_min",
+   "value": 2000,
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house"
+    ]
+   },
+   "clause": "5.11",
+   "certainty": "goc",
+   "doc": "TCVN 13967:2024",
+   "effective_from": "2024-06-01",
+   "read_on": "2026-11-15",
+   "source": "https://static3.luatvietnam.vn/uploaded/vietlawfile/2024/6/tcvn13967_2024_200624083016.pdf",
+   "binding": "tu_nguyen",
+   "note": "Ngày hiệu lực ghi theo tháng của bản PDF, ngày chưa kiểm."
+  },
+  {
+   "id": "t13967-lan-can-thang",
+   "what": "Chiều cao lan can vế thang, chiếu tới, chiếu nghỉ, nhà ở riêng lẻ",
+   "check": "stair_rail_min",
+   "value": 900,
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house"
+    ]
+   },
+   "clause": "5.11",
+   "certainty": "goc",
+   "note": "Khe hở lan can không lớn hơn 100 mm. Ngày hiệu lực ghi theo tháng của bản PDF, ngày chưa kiểm.",
+   "doc": "TCVN 13967:2024",
+   "effective_from": "2024-06-01",
+   "read_on": "2026-11-15",
+   "source": "https://static3.luatvietnam.vn/uploaded/vietlawfile/2024/6/tcvn13967_2024_200624083016.pdf",
+   "binding": "tu_nguyen"
+  },
+  {
+   "id": "t13967-cao-phong",
+   "what": "Chiều cao thông thủy phòng, nhà ở riêng lẻ",
+   "check": "clear_height_min",
+   "value": {
+    "living": 2600,
+    "wet": 2300,
+    "service": 2300,
+    "basement": 2000
+   },
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "house"
+    ]
+   },
+   "clause": "5.9; cách đo 3.7",
+   "certainty": "goc",
+   "note": "Phòng ở và phòng ăn 2,6 m; bếp, vệ sinh, giặt, kho 2,3 m; tầng hầm, nửa hầm 2,0 m. Đo từ sàn hoàn thiện tới điểm thấp nhất của dầm, sàn, trần hay hệ kỹ thuật. Ngày hiệu lực ghi theo tháng của bản PDF, ngày chưa kiểm.",
+   "doc": "TCVN 13967:2024",
+   "effective_from": "2024-06-01",
+   "read_on": "2026-11-15",
+   "source": "https://static3.luatvietnam.vn/uploaded/vietlawfile/2024/6/tcvn13967_2024_200624083016.pdf",
+   "binding": "tu_nguyen"
+  },
+  {
+   "id": "q04-cao-phong",
+   "what": "Chiều cao thông thủy phòng, nhà chung cư",
+   "check": "clear_height_min",
+   "value": {
+    "living": 2600,
+    "wet": 2300,
+    "basement": 2000
+   },
+   "unit": "mm",
+   "applies": {
+    "types": [
+     "apartment_building",
+     "apartment"
+    ]
+   },
+   "clause": "2.2.10; cách đo 1.4.11",
+   "certainty": "goc",
+   "note": "Phòng ở 2,6 m; bếp, vệ sinh 2,3 m; tầng hầm, nửa hầm, tầng kỹ thuật 2,0 m; hành lang, kho theo nhiệm vụ thiết kế.",
+   "doc": "QCVN 04:2021/BXD",
+   "effective_from": "2021-07-05",
+   "read_on": "2026-11-15",
+   "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf"
+  },
+  {
+   "id": "t4451-so-bac-ve",
+   "what": "Số bậc một vế thang (đợt thang)",
+   "check": "flight_risers_range",
+   "value": [
+    3,
+    18
+   ],
+   "unit": "bậc",
+   "applies": {
+    "types": [
+     "apartment_building",
+     "apartment"
+    ]
+   },
+   "clause": "6.13",
+   "certainty": "goc",
+   "note": "Ngày hiệu lực ghi theo năm công bố, ngày chưa kiểm.",
+   "doc": "TCVN 4451:2012",
+   "effective_from": "2012-01-01",
+   "read_on": "2026-11-15",
+   "source": "https://cdn.thuvienphapluat.vn/uploads/tintuc/2024/09/18/TCVN4451_2012_908347.doc",
+   "binding": "tu_nguyen"
   },
   {
    "id": "q06-cua-thoat",

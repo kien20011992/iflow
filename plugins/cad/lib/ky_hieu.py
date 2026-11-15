@@ -33,22 +33,25 @@ class Stair:
         self.b = t["tread"]
         self.gap = t.get("gap", 0)
         self.landing = t.get("landing", self.fw)
-        self.risers = st.get("risers") or 18
+        self.risers = st.get("risers")  # bang_so.Floor fills it (bang_so.chia_bac); None: no storey above to split
+        flights = st.get("flights") or ([self.risers] if self.risers else [])
         ex = DIRS[st["dir"]]
         left = (-ex[1], ex[0])
         ey = left if st.get("turn", "left") == "left" else (-left[0], -left[1])
         sx, sy = st["start"]
         self.P = lambda x, y: (sx + ex[0] * x + ey[0] * y, sy + ex[1] * x + ey[1] * y)  # noqa: E731
         self.angle = math.degrees(math.atan2(ex[1], ex[0]))
-        if self.kind == "u_turn":
-            r1 = (self.risers + 1) // 2
-            self.f1, self.f2 = r1 - 1, self.risers - r1 - 1
+        self.flights = list(flights)
+        if not self.risers:
+            self.f1, self.f2 = 0, 0
+        elif self.kind == "u_turn":  # treads per flight: the landing takes one riser (params_check: two flights)
+            self.f1, self.f2 = flights[0] - 1, flights[1] - 1
         else:
             self.f1, self.f2 = self.risers - 1, 0
 
     @property
     def supported(self):
-        return self.kind in ("straight", "u_turn")
+        return self.kind in ("straight", "u_turn") and bool(self.risers)
 
     def footprint(self):
         if self.kind == "u_turn":

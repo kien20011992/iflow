@@ -52,6 +52,7 @@ import build_mau  # noqa: E402
 import cua  # noqa: E402
 import dxf_check  # noqa: E402
 import hoan_thien  # noqa: E402
+import luat_check  # noqa: E402
 import params_check  # noqa: E402
 from bang_so import Floor  # noqa: E402
 from chay import run  # noqa: E402
@@ -444,6 +445,19 @@ def combined_checks(d, params, tmp):
     return lines
 
 
+def data_checks(d):
+    """The stair and room-height checks from the table, without a drawing: lines to print and
+    whether one failed. The combined plan check runs the same stair check when a plan is built."""
+    rules = json.loads(luat_check.RULES.read_text(encoding="utf-8"))
+    mark = {"pass": "đạt", "fail": "KHÔNG ĐẠT", "warn": "cần xem", "skip": "bỏ qua"}
+    lines, bad = [], False
+    for r in luat_check.check_data(d, rules):
+        lines.append(f"KIỂM  {mark[r['status']]}  {r['title']}")
+        lines += [f"        - {x}" for x in r["details"]]
+        bad = bad or r["status"] == "fail"
+    return lines, bad
+
+
 def _list_rows(sheets, built, out_dir, st, report):
     """Rows of the list sheet from the title blocks read back: the file just built in this
     run, else the one in to/. A sheet with no step is "chưa có khâu"; one never built is
@@ -612,7 +626,9 @@ def dung(args, combined=True):
         built[sid], new_state[sid], msgs[sid], failed = one
         bad = bad or failed
 
-    with tempfile.TemporaryDirectory() as tmp:
+    # The scratch folder sits in the project folder, so writing a sheet is a rename on one disk:
+    # /tmp is often another file system, where os.replace cannot move a file.
+    with tempfile.TemporaryDirectory(dir=folder, prefix=".dung-") as tmp:
         try:
             for sheet in sheets:
                 sid = sheet["id"]
@@ -663,10 +679,14 @@ def dung(args, combined=True):
             save_state(folder, st)
             print("Dựng lại với các lời sửa mang theo:")
             return dung(argparse.Namespace(**{**vars(args), "absorb": None, "keep": None, "release": None}), combined)
+        checks = []
         if combined and any(x["drawing"].partition(":")[0] == "plan" and x["id"] in built for x in sheets):
             found = combined_checks(d, params, tmp)
             bad = bad or bool(found)
             report += found
+        elif built and any(f.stairs or f.rooms for f in floors.values()):
+            checks, failed = data_checks(d)
+            bad = bad or failed
         out_dir.mkdir(exist_ok=True)
         (folder / ".giao").mkdir(exist_ok=True)
         for sid, path in built.items():  # every sheet built and none edited by hand: write them all
@@ -679,6 +699,8 @@ def dung(args, combined=True):
     for sheet in sheets:
         for line in msgs.get(sheet["id"], []):
             print(line)
+    for line in checks:
+        print(line)
     for line in report:
         print(f"BÁO   {line}")
     return 5 if bad else 0

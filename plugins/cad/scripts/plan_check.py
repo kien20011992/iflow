@@ -127,7 +127,8 @@ def add_block(out, block, grid, tf, mirrored, prefix, d, level_name, next_level)
     for s in filter(built, block.get("stairs", [])):
         up = next_level if s["up_to"] == "next" else s["up_to"]
         out["stairs"].append({"id": prefix + s["id"], "at": pt(s["start"]), "type": s["type"],
-                              "up_to": up, "risers": s.get("risers"), "level": level_name})
+                              "up_to": up, "risers": s.get("risers"), "level": level_name,
+                              "flights": s.get("flights"), "escape": s.get("escape"), "outside": s.get("outside")})
     for key in ("voids", "shafts"):
         for v in block.get(key, []):
             if key == "voids" and v.get("floor", "none") != "none":

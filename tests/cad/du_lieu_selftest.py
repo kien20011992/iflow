@@ -103,6 +103,13 @@ def main():
           and du_lieu.lay(du_an("hotel", "new"), "foundation") == "pile"
           and du_lieu.lay(du_an("house", "new"), "foundation", used) == "strip" and "AI chọn" in used["foundation"][2],
           "kiểu móng: chung cư, khách sạn móng cọc; nhà ở theo số AI chọn, móng băng, và nói ra")
+    # Splitting a stair the table leaves without risers: a target riser the model picks, and at most
+    # 18 risers a flight, both conventions.
+    used, rows = {}, du_lieu.DATA["defaults"]
+    check(du_lieu.lay(du_an("house", "new"), "riser_target", used) == 175 and "AI chọn" in used["riser_target"][2]
+          and du_lieu.lay(du_an("hotel", "new"), "flight_risers_max") == 18
+          and rows["riser_target"]["kind"] == rows["flight_risers_max"]["kind"] == "convention",
+          "cổ bậc mục tiêu 175 (AI chọn) và tối đa 18 bậc một vế, đều là quy ước")
     # A bare flat fitted out (fit_out): the structure stands, so its slab, beams and wet floors are as cast.
     used = {}
     check(du_lieu.lay(du_an("apartment", "fit_out"), "wet_floor_drop", used) == 0

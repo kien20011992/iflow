@@ -234,7 +234,57 @@ def on_piles(d):
     d["structure"]["foundation"] = {"value": "pile", "by": "discipline", "discipline": "kết cấu"}
 
 
-SOUND = [("pho-da-nang.json", by_a_discipline), ("pho-da-nang.json", by_the_owner),
+def section_only(d):
+    """Only what the long section needs: no plot, no plan sheet, two door types off the cut without heights."""
+    del d["site"]
+    d["sheets"] = [{"id": "A-201", "name": "MẶT CẮT 1-1", "drawing": "section:1-1"}]
+    for k in ("P1", "P2"):
+        del d["types"]["openings"][k]["height"]
+
+
+def section_only_with_plan(d):
+    section_only(d)
+    for k in ("P1", "P2"):
+        d["types"]["openings"][k]["height"] = 2200
+    d["sheets"].append({"id": "A-101", "name": "MẶT BẰNG TẦNG 1", "drawing": "plan:L1"})
+    return "site"
+
+
+def section_only_with_door_list(d):
+    section_only(d)
+    d["types"]["openings"]["P1"]["height"] = 2200
+    d["sheets"].append({"id": "A-701", "name": "BẢNG THỐNG KÊ CỬA", "drawing": "door_schedule"})
+    return "types.openings.P2.height"
+
+
+def flights_not_adding_up(d):
+    d["floors"]["L1"]["stairs"][0]["flights"] = [9, 12]  # 21 risers per flight against 20 in all
+    return "floors.L1.stairs[0].flights"
+
+
+def three_flights_on_a_u_turn(d):
+    d["floors"]["L1"]["stairs"][0]["flights"] = [6, 7, 7]  # 20 risers, but a U-turn has two flights
+    return ("floors.L1.stairs[0].flights", "2 vế")
+
+
+def unknown_assembly(d):
+    d["assemblies"] = {"S1": {"what": "Sàn tầng", "layers": [{"material": "Gạch", "thickness": 20}], "by": "user"}}
+    d["levels"][1]["assembly"] = "S9"
+    return "levels[1].assembly"
+
+
+def assembly_total_off():
+    """The sample's own slip: layers of 10, 5 and 33 written as 50 in all. A warning, not an error."""
+    d = load("pho-da-nang.json")
+    d["assemblies"] = {"S1": {"what": "Sàn lát gạch", "total": 50, "by": "user",
+                              "layers": [{"material": "Gạch", "thickness": 10}, {"material": "Keo", "thickness": 5},
+                                         {"material": "Vữa", "thickness": 33},
+                                         {"material": "Sàn BTCT", "thickness": None}]}}
+    rep = check(d)
+    return rep.errors, [w for w in rep.warnings if w["path"] == "assemblies.S1.total"]
+
+
+SOUND = [("pho-da-nang.json", section_only), ("pho-da-nang.json", by_a_discipline), ("pho-da-nang.json", by_the_owner),
          ("pho-da-nang.json", house_renovation_without_plot), ("pho-da-nang.json", fit_out_flat),
          ("pho-da-nang.json", on_piles)]
 
@@ -324,6 +374,11 @@ def drawing_twice(d):
 
 
 DEFECTS = [
+    ("pho-da-nang.json", section_only_with_plan),
+    ("pho-da-nang.json", section_only_with_door_list),
+    ("pho-da-nang.json", flights_not_adding_up),
+    ("pho-da-nang.json", unknown_assembly),
+    ("pho-da-nang.json", three_flights_on_a_u_turn),
     ("pho-da-nang.json", wrong_version),
     ("pho-da-nang.json", missing_levels),
     ("pho-da-nang.json", odd_phase),
@@ -421,6 +476,12 @@ def main():
             failed += 1
         else:
             passed += 1
+    errs, warns = assembly_total_off()
+    if not errs and len(warns) == 1 and "48" in warns[0]["msg"]:
+        passed += 1
+    else:
+        print(f"FAIL  assembly_total_off: expected no error and one warning (48 against 50), got {errs} {warns}")
+        failed += 1
     with tempfile.TemporaryDirectory() as tmp:
         errs = duplicate_key(tmp)
     if len(errs) == 1 and errs[0]["path"] == "2" and "hai lần" in errs[0]["msg"]:

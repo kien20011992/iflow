@@ -141,7 +141,7 @@ Việc nào do hàm nào làm, để biết sửa ở đâu khi một hình sai:
 | Ba hàng kích thước, trục và vòng tên trục | `mat_bang.hang_kich_thuoc`, `mat_bang.truc` |
 | Thang, giếng trời, lan can, hộp kỹ thuật, đồ đạc và thiết bị | `ky_hieu.thang`, `gieng_troi`, `lan_can`, `hop_ky_thuat`, `do_dac` |
 | Cao độ sàn, mũi tên bắc, đường cắt trên mặt bằng | `ky_hieu.cao_do`, `huong_bac`, `duong_cat` |
-| Mặt cắt | `mat_cat.mat_cat` |
+| Mặt cắt: tờ mang gì, cam kết kỹ thuật, ô quyết định ở [khau/mat-cat.md](khau/mat-cat.md) | `mat_cat.mat_cat` |
 | Trải cụm đặt lặp, tách tường theo giai đoạn | `bang_so.Floor` |
 | Vẽ tường phá, tường xây sau | `mat_bang.tuong_giai_doan` |
 
@@ -169,7 +169,7 @@ nên phải nghĩ trước khi ghi:
 **Thứ thư viện chưa vẽ.** Thư viện không vẽ được thì không vẽ tay trong
 `build.py`: để nguyên đám mây đánh dấu, đưa vào danh sách giao, và ghi vào sổ
 quan sát cho đợt sửa skill sau. Hôm nay thư viện chưa có: tường xiên và cong,
-thang chữ L, mặt cắt cắt ngang một vế thang, mặt đứng, lan can quanh lỗ thang
+thang chữ L, mặt đứng, lan can quanh lỗ thang
 ở tầng trên cùng, mái kính trên mặt cắt, mẫu tô phân biệt hai loại tường.
 
 ### Kiểm file

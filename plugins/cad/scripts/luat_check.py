@@ -38,6 +38,7 @@ from dxf_check import inside, polygon_area  # noqa: E402
 from plan_check import closed_outlines, flatten, footprint_sum, wall_poly  # noqa: E402
 
 RULES = HERE.parent / "assets" / "luat" / "vn.json"
+DATA = json.loads((HERE.parent / "assets" / "du-lieu-theo-loai.json").read_text(encoding="utf-8"))
 ROW_KEYS = ("id", "what", "check", "value", "unit", "applies", "doc", "clause", "effective_from", "read_on",
             "certainty", "source")
 CERTAINTY = ("goc", "thuat_lai", "cach_hieu", "dia_phuong")
@@ -107,11 +108,26 @@ class Law:
                         or (fh is not None and fh >= scope["fire_height_min_mm"])
                         or (vol is not None and vol >= scope["volume_min_m3"])):
                     self.soft[r["id"]] = (
-                        "nhà riêng lẻ nhỏ theo TCVN 13967:2024 (chưa đọc), số của QCVN 06 chỉ để tham khảo"
+                        "nhà riêng lẻ dưới 7 tầng, 25 m, 5.000 m³ và không quá 1 hầm: QCVN 06 không áp, "
+                        "số chỉ để tham khảo; xem dòng TCVN 13967 (tự nguyện)"
                         if fh is not None and vol is not None else
                         "nhà riêng lẻ chỉ theo QCVN 06 khi ≥ 7 tầng, cao PCCC ≥ 25 m, ≥ 5.000 m³ hay > 1 hầm: "
                         "thiếu chiều cao PCCC hay khối tích (volume_m3)")
+            cited = self.cited(r)
+            if self.kind in a.get("recommended_types", ()) and not cited and r["id"] not in self.soft:
+                self.soft[r["id"]] = (f"{r['doc']} chỉ khuyến khích áp dụng cho loại công trình này; bắt buộc "
+                                      "khi hợp đồng hay nhiệm vụ thiết kế viện dẫn (law_inputs.standards)")
+            if r.get("binding") == "tu_nguyen" and not cited:
+                self.soft[r["id"]] = (f"{r['doc']} là tiêu chuẩn tự nguyện, bắt buộc khi hợp đồng hay nhiệm vụ "
+                                      "thiết kế viện dẫn (law_inputs.standards)")
             self.rows.append(r)
+
+    def cited(self, rule):
+        """The contract or the design brief names this document (law_inputs.standards)."""
+        doc = rule["doc"]
+        return any(isinstance(s, str) and s.strip() and (doc == s.strip() or doc.startswith(s.strip() + ":")
+                                                        or doc.startswith(s.strip() + "/"))
+                   for s in self.inputs.get("standards") or ())
 
     def rows_for(self, check):
         return [r for r in self.rows if r.get("check") == check]
@@ -186,6 +202,228 @@ def hotel_one_exit(ex, inputs, floor_m2):
 
 def tag(rule):
     return f"[{rule['id']}: {rule['doc'].split(';')[0]}, {rule['clause']}]"
+
+
+STAIR_TITLE = "Thang: bản thang, mặt bậc, cổ bậc, 2H + B, số bậc một vế, chiếu nghỉ, lan can"
+ROOM_TITLE = "Chiều cao phòng"
+USE_CLASS = {"private": "living", "shared": "living", "wet": "wet", "service": "service"}  # a kitchen coded
+# "shared" is held to the living-room height: stricter than the 2.3 m a kitchen may have
+
+
+def result(key, title, bad, warn=(), skip=None):
+    status = "skip" if skip else "fail" if bad else "warn" if warn else "pass"
+    return {"id": key, "title": title, "status": status, "details": [skip] if skip else list(bad) + list(warn)}
+
+
+def _more_or_fewer(rise, n, h, lo, hi, tread):
+    """What a riser out of its range would take: the nearest riser count inside it, with the
+    flight's change in length."""
+    if hi is not None and h > hi:
+        n2 = math.ceil(rise / hi)
+    elif lo is not None and h < lo:
+        n2 = max(1, math.floor(rise / lo))
+    else:
+        return ""
+    run = (n2 - n) * tread
+    return (f"; đề nghị {n2} bậc, cổ {rise / n2:.0f}, vế {'dài thêm' if run > 0 else 'ngắn đi'} {abs(run)}"
+            if n2 != n else "")
+
+
+def data_value(d, key):
+    """The checker's own reading of a key of the data by building type, in the order the library
+    reads it (lib/du_lieu.lay; the two are kept apart on purpose): the table's `structure` (for a
+    structure size), its `defaults`, the project's type, its kind of work, `common`, the model's
+    pick for a design number or a convention. None when nothing holds it."""
+    for part in ("structure", "defaults"):
+        own = d.get(part, {}).get(key)
+        if isinstance(own, dict) and own.get("value") is not None:
+            return own["value"]
+    row = DATA["defaults"].get(key)
+    if row is None:
+        return None
+    p = d["project"]
+    k = next((t for t, v in DATA["types"].items() if v["phieu"] == {"type": p.get("type"), "work": p.get("work")}), None)
+    work = row.get(p.get("work")) if isinstance(row.get(p.get("work")), dict) else {}
+    for cell in (row.get(k) if k else None, work, row.get("common")):
+        if isinstance(cell, dict) and cell.get("value") is not None:
+            return cell["value"]
+    return row.get("model_pick") if work.get("kind", row["kind"]) in ("design_number", "convention") else None
+
+
+def split_risers(d, s, rise):
+    """(risers, flights, chosen by the model) of a stair: the table's, else the storey over the
+    data's target riser rounded up, a U-turn's split in two, the first flight taking the odd one.
+    The checker's own copy of lib/bang_so.chia_bac."""
+    kind = d["types"]["stairs"][s["type"]]["kind"]
+    n, flights, model = s.get("risers"), s.get("flights"), False
+    if not n and flights:
+        n = sum(flights)
+    if not n:
+        target = data_value(d, "riser_target")
+        if not target:
+            return None, None, True
+        n, model = math.ceil(rise / target), True
+    if not flights:
+        flights = [(n + 1) // 2, n - (n + 1) // 2] if kind in ("u_turn", "l_turn") else [n]
+    return n, flights, model
+
+
+def stairs_result(law, d, flat, elev):
+    """Every stair against every stair row that applies: width, tread, riser (with the riser count
+    that would fit), 2H + B, risers per flight, landing, rail. Risers the table leaves out are split
+    the way the library splits them, worked out here again and said so."""
+    stairs = [(n, s) for n in [lv["name"] for lv in d["levels"]] for s in flat[n]["stairs"]]
+    if not stairs:
+        return result("stairs_law", STAIR_TITLE, [], skip="bảng số không có thang")
+    ppl = law.inputs.get("people_per_floor")
+    fh = law.inputs.get("fire_height_mm")
+    bad, warn = [], []
+    missing_risers = {}
+    rail = data_value(d, "rail_height")
+    cap = data_value(d, "flight_risers_max")  # a custom, not a rule
+    for n, s in stairs:
+        t = d["types"]["stairs"][s["type"]]
+
+        def rows(check):
+            return [r for r in law.rows_for(check)
+                    if not (r["applies"].get("escape_only") and s.get("escape") is False)
+                    and not (r["applies"].get("except_outside") and s.get("outside"))]
+        width_rows = rows("stair_width_min")  # none for a stair off the escape route
+        small = [r for r in width_rows if "fire_height_max_mm" in r["applies"]]
+        crowd = [r for r in width_rows if "people_per_floor_over" in r["applies"]]
+        normal = [r for r in width_rows if r not in small and r not in crowd]
+        rule = None
+        if crowd:
+            rule = crowd[0]
+        elif small and fh is not None and ppl is not None and fh <= small[0]["applies"]["fire_height_max_mm"] \
+                and ppl <= small[0]["applies"]["people_per_floor_max"]:
+            rule = small[0]
+        elif normal:
+            rule = normal[0]
+        if rule and t["flight_width"] < rule["value"]:
+            msg = f"{n} {s['id']}: bản thang {t['flight_width']} mm dưới {rule['value']} mm {tag(rule)}"
+            low_ok = small and small[0]["value"] <= t["flight_width"]
+            if low_ok and (fh is None or ppl is None):
+                warn.append(msg + "; được 700 mm nếu nhà ≤ 15 m và ≤ 15 người/tầng: cần chiều cao PCCC và số người")
+            else:
+                law.put(rule, bad, warn, msg, ("fire_height_mm", "people_per_floor"))
+        for r in rows("tread_min"):
+            if t["tread"] < r["value"]:
+                law.put(r, bad, warn, f"{n} {s['id']}: mặt bậc {t['tread']} mm dưới {r['value']} mm {tag(r)}")
+        if s["up_to"] not in elev:
+            if rows("riser_range") or rows("step_rule"):
+                missing_risers.setdefault(s["id"].split("/")[-1], []).append(n)
+            continue
+        rise = elev[s["up_to"]] - elev[n]
+        risers, flights, model = split_risers(d, s, rise)
+        if not risers:
+            missing_risers.setdefault(s["id"].split("/")[-1], []).append(n)
+            continue
+        mark = " (số bậc AI chia theo riser_target)" if model else ""
+        h = rise / risers
+        for r in rows("riser_range"):
+            lo, hi = r["value"]
+            if (lo is not None and h < lo) or (hi is not None and h > hi):
+                span = f"{lo}–{hi}" if lo is not None else f"tối đa {hi}"
+                law.put(r, bad, warn, f"{n} {s['id']}: cổ bậc {h:.0f} mm ({risers} bậc{mark}) ngoài {span} mm "
+                        f"{tag(r)}{_more_or_fewer(rise, risers, h, lo, hi, t['tread'])}")
+        for r in rows("step_rule"):
+            lo, hi = r["value"]
+            v = 2 * h + t["tread"]
+            if not lo <= v <= hi:
+                law.put(r, bad, warn, f"{n} {s['id']}: 2H + B = 2 × {h:.0f} + {t['tread']} = {v:.0f} mm ngoài "
+                        f"{lo}–{hi} mm {tag(r)}")
+        for k, f in enumerate(flights or []):
+            for r in rows("flight_risers_range"):
+                lo, hi = r["value"]
+                if not lo <= f <= hi:
+                    law.put(r, bad, warn, f"{n} {s['id']}: vế {k + 1} có {f} bậc, ngoài {lo}–{hi} {tag(r)}")
+            if cap and f > cap and not rows("flight_risers_range"):
+                warn.append(f"{n} {s['id']}: vế {k + 1} có {f} bậc, quá {cap} bậc một vế theo thông lệ "
+                            "(flight_risers_max; TCVN 4451:2012 mục 6.13 viết cho chung cư)")
+        if t["kind"] == "u_turn":
+            landing = t.get("landing", t["flight_width"])
+            for r in rows("landing_min"):
+                need_mm = r["value"]["of_flight_width"] * t["flight_width"]
+                if landing < need_mm:
+                    law.put(r, bad, warn, f"{n} {s['id']}: chiếu nghỉ {landing} mm ngắn hơn bề rộng vế "
+                            f"{t['flight_width']} mm {tag(r)}")
+        for r in rows("stair_rail_min"):
+            if rail is not None and rail < r["value"]:
+                law.put(r, bad, warn, f"{n} {s['id']}: lan can thang {rail} mm dưới {r['value']} mm {tag(r)}")
+    for sid, lvls in missing_risers.items():  # one line per stair, not per floor
+        row = (law.rows_for("riser_range") or law.rows_for("step_rule"))[0]
+        warn.append(f"thang {sid} ({', '.join(lvls)}): thiếu số bậc hay tầng trên, chưa tính được cổ bậc {tag(row)}")
+    return result("stairs_law", STAIR_TITLE, bad, warn)
+
+
+def ceilings(d, flat):
+    """({level: {room id: (clear height, how)}}, notes): each room's ceiling above its floor, the
+    checker's own way. A height the table gives the room (finishes.rooms) stands; else the storey
+    less the slab, the beam and the service gap, rounded down; a wet room a further
+    wet_ceiling_drop lower. The library lowers a wet room under the lowest dry room its doors open
+    onto; this does not, so it can pass a wet room the sheet draws lower."""
+    explicit = {}
+    for e in (d.get("finishes") or {}).get("rooms", []):
+        for rid in e.get("rooms", [e.get("room")]):
+            if "ceiling_height" in e:
+                explicit[(e["level"], rid)] = e["ceiling_height"]
+    sizes = {k: data_value(d, k) for k in ("slab", "ceiling_service_gap", "ceiling_round_down", "wet_ceiling_drop")}
+    beam = data_value(d, "beam")
+    out, notes = {}, []
+    for lv in d["levels"]:
+        n = lv["name"]
+        rooms = flat.get(n, {}).get("rooms", [])
+        if not rooms or lv["kind"] == "roof":
+            continue
+        flat_h = None
+        if None not in sizes.values() and beam is not None:
+            step = sizes["ceiling_round_down"] or 1
+            flat_h = (lv["height"] - sizes["slab"] - beam[1] - sizes["ceiling_service_gap"]) // step * step
+        for r in rooms:
+            if (n, r["id"]) in explicit:
+                out.setdefault(n, {})[r["id"]] = (explicit[(n, r["id"])], "bảng số")
+            elif flat_h is not None:
+                h = flat_h - (sizes["wet_ceiling_drop"] if r["use"] == "wet" else 0)
+                out.setdefault(n, {})[r["id"]] = (h, "tính từ cao tầng, sàn, dầm, khe kỹ thuật")
+        if flat_h is None and any((n, r["id"]) not in explicit for r in rooms):
+            notes.append(f"{n}: chưa tính được trần (sàn, dầm hay khe kỹ thuật chưa có số; cải tạo thì phải đo)")
+    return out, notes
+
+
+def rooms_result(law, d, flat):
+    """Each room's clear height (`ceilings`) against the room-height rows."""
+    rules = law.rows_for("clear_height_min")
+    if not rules:
+        return result("room_height", ROOM_TITLE, [], skip="không dòng luật nào về chiều cao phòng áp cho loại này")
+    heights, notes = ceilings(d, flat)
+    if not heights:
+        return result("room_height", ROOM_TITLE, [], skip="; ".join(notes) or "bảng số không có phòng")
+    kinds = {lv["name"]: lv["kind"] for lv in d["levels"]}
+    bad, warn = [], list(notes)
+    for n, rooms in heights.items():
+        uses = {r["id"]: r for r in flat.get(n, {}).get("rooms", [])}
+        for rid, (h, how) in rooms.items():
+            r_ = uses.get(rid)
+            if r_ is None or h is None:
+                continue
+            cls = "basement" if kinds.get(n) == "basement" else USE_CLASS.get(r_["use"])
+            for rule in rules:
+                need_mm = rule["value"].get(cls) if cls else None
+                if need_mm is not None and h < need_mm:
+                    law.put(rule, bad, warn, f"{n} {rid} ({r_['name']}): cao thông thủy {h} mm ({how}) dưới "
+                            f"{need_mm} mm {tag(rule)}")
+    return result("room_height", ROOM_TITLE, bad, warn)
+
+
+def check_data(d, rules):
+    """The checks that need no drawing: stairs and room heights, from the table alone. Numbers
+    the table leaves out are worked out here, the checker's own way, never by the drawing library
+    (repo rule: a checker shares no geometry with the library it checks)."""
+    law = Law(rules, d)
+    flat = flatten(d)
+    elev = {lv["name"]: lv["elevation"] for lv in d["levels"]}
+    return [stairs_result(law, d, flat, elev), rooms_result(law, d, flat)]
 
 
 def check(dxf_path, d, rules):
@@ -267,51 +505,11 @@ def check(dxf_path, d, rules):
         else:
             add(check_key, title, bad, warn)
 
-    # 2. Stairs: flight width, tread, riser.
-    stairs = [(n, s) for n in names for s in flat[n]["stairs"]]
+    # 2. Stairs and room heights: the same checks as without a drawing (check_data).
+    out.append(stairs_result(law, d, flat, elev))
+    out.append(rooms_result(law, d, flat))
     ppl = law.inputs.get("people_per_floor")
     fh = law.inputs.get("fire_height_mm")
-    bad, warn = [], []
-    missing_risers = {}
-    width_rows = law.rows_for("stair_width_min")
-    small = [r for r in width_rows if "fire_height_max_mm" in r["applies"]]
-    crowd = [r for r in width_rows if "people_per_floor_over" in r["applies"]]
-    normal = [r for r in width_rows if r not in small and r not in crowd]
-    for n, s in stairs:
-        t = d["types"]["stairs"][s["type"]]
-        rule = None
-        if crowd:
-            rule = crowd[0]
-        elif small and fh is not None and ppl is not None and fh <= small[0]["applies"]["fire_height_max_mm"] \
-                and ppl <= small[0]["applies"]["people_per_floor_max"]:
-            rule = small[0]
-        elif normal:
-            rule = normal[0]
-        if rule and t["flight_width"] < rule["value"]:
-            msg = f"{n} {s['id']}: bản thang {t['flight_width']} mm dưới {rule['value']} mm {tag(rule)}"
-            low_ok = small and small[0]["value"] <= t["flight_width"]
-            if low_ok and (fh is None or ppl is None):
-                warn.append(msg + "; được 700 mm nếu nhà ≤ 15 m và ≤ 15 người/tầng: cần chiều cao PCCC và số người")
-            else:
-                law.put(rule, bad, warn, msg, ("fire_height_mm", "people_per_floor"))
-        for r in law.rows_for("tread_min"):
-            if t["tread"] < r["value"]:
-                law.put(r, bad, warn, f"{n} {s['id']}: mặt bậc {t['tread']} mm dưới {r['value']} mm {tag(r)}")
-        for r in law.rows_for("riser_range"):
-            if not s.get("risers") or s["up_to"] not in elev:
-                missing_risers.setdefault(s["id"].split("/")[-1], []).append(n)
-                continue
-            h = (elev[s["up_to"]] - elev[n]) / s["risers"]
-            lo, hi = r["value"]
-            if not lo <= h <= hi:
-                law.put(r, bad, warn, f"{n} {s['id']}: cổ bậc {h:.0f} mm ngoài {lo}–{hi} mm {tag(r)}")
-    for sid, lvls in missing_risers.items():  # one line per stair, not per floor
-        warn.append(f"thang {sid} ({', '.join(lvls)}): bảng số thiếu số bậc, chưa tính được cổ bậc "
-                    f"{tag(law.rows_for('riser_range')[0])}")
-    if stairs:
-        add("stairs_law", "Thang đúng luật: bản thang, mặt bậc, cổ bậc", bad, warn)
-    else:
-        add("stairs_law", "Thang đúng luật: bản thang, mặt bậc, cổ bậc", [], skip="bảng số không có thang")
 
     # Stair rooms and exit doors on each plan.
     def room_at(n, p):

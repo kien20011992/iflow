@@ -206,7 +206,7 @@ def main():
         if cid == "dimlinear" and c["rotation"] == 90:
             vert.setdefault(round(c["at"][0]), []).append(abs(c["p2"][1] - c["p1"][1]))
     sums = sorted(round(sum(v)) for v in vert.values())
-    expect(len(sums) == 2 and sums[0] == sums[1] == 11500, f"kích thước đứng khép về tổng 11500: {sums}")
+    expect(len(sums) == 3 and set(sums) == {11500}, f"ba chuỗi kích thước đứng khép về tổng 11500: {sums}")
 
     # A door's leaves: a pair is one block of two leaves, sweeping half the opening deep; three leaves
     # or a number written as text have no block, and the plan reports the door instead of guessing.
@@ -222,15 +222,15 @@ def main():
             ok = sorted((round(x1 - x0), round(y1 - y0))) == [700, 1400]
         expect(ok, f"cửa {leaves!r} cánh rộng 1400: block {name}" + (", quét sâu 700" if want else ", báo thay vì vẽ"))
 
-    # The foundation by its kind: the townhouse's strip footings reach 1500 under the yard (-300);
-    # on piles nothing is drawn under the earth band, a label says who draws it; a flat has no ground.
+    # The foundation by its kind: the townhouse's strip footings have no structural numbers yet, so
+    # nothing is drawn under the earth band and a label says who draws it, as on piles; a flat has no ground.
     def low(cmds):
         return min(p[1] for cid, c in commands(cmds) if cid == "pline" for p in c["vertices"])
 
     def texts(cmds):
         return [c["text"] for cid, c in commands(cmds) if cid == "mtext"]
-    expect(low(Ls.cmds) <= -300 - 1500 and any("móng băng sâu 1500" in t for t in texts(Ls.cmds)),
-           f"nhà phố móng băng: móng xuống {low(Ls.cmds)}, ghi chú nói móng băng")
+    expect(low(Ls.cmds) >= -300 - 400 - 1 and "MÓNG BĂNG: THEO HỒ SƠ KẾT CẤU" in texts(Ls.cmds),
+           f"nhà phố móng băng chưa có số kết cấu: không vẽ móng (thấp nhất {low(Ls.cmds)}), có nhãn")
     dp = json.loads(json.dumps(d))
     dp["structure"]["foundation"] = {"value": "pile", "by": "discipline", "discipline": "kết cấu"}
     Lp = Lenh(d["project"]["scale"])

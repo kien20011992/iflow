@@ -58,7 +58,7 @@ Ranh đất là ngoại lệ: nó không nằm trên lưới, nên viết bằng
 |---|---|---|
 | `schema` | có | Luôn là `"cad-params/1"`. Script từ chối bản khác. |
 | `project` | có | `name`; `type` là `house`, `apartment`, `hotel` hay `apartment_building`; `work` là `new` (xây mới), `renovation` (cải tạo) hay `fit_out` (nhận thô làm nội thất: kết cấu và sàn đã đổ, vách và hoàn thiện làm mới), chép từ phiếu, để chọn dữ liệu theo loại công trình; `depth` là giai đoạn hồ sơ: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở) hay `construction` (kỹ thuật thi công); `scale`. |
-| `site` | khi xây mới, trừ căn hộ | Khu đất. Xem dưới. Cải tạo và nhận thô không bắt buộc, vì lô đất nằm ngoài việc; có ghi thì vẫn kiểm. Cải tạo thêm một tầng toàn tường mới thì bắt buộc, để kiểm mật độ, tổng sàn, khoảng lùi. Không có khu đất thì `luat_check.py` báo ba phép đó chưa kiểm. |
+| `site` | khi xây mới, trừ căn hộ, và kế hoạch có tờ mặt bằng hay khu đất | Khu đất. Xem dưới. Kế hoạch chỉ có mặt cắt, lát sàn hay tờ khác không cần lô đất thì không bắt buộc (`params_check.NEEDS`). Cải tạo và nhận thô không bắt buộc, vì lô đất nằm ngoài việc; có ghi thì vẫn kiểm. Cải tạo thêm một tầng toàn tường mới thì bắt buộc, để kiểm mật độ, tổng sàn, khoảng lùi. Không có khu đất thì `luat_check.py` báo ba phép đó chưa kiểm. |
 | `grid` | có | `x` và `y`, mỗi bên là bảng tên trục → tọa độ. |
 | `levels` | có | Danh sách tầng từ dưới lên. |
 | `types` | có | Loại tường, ô cửa, thang, cột. |
@@ -118,7 +118,9 @@ Tường bề dày 0 là ranh ảo giữa hai phòng thông nhau: script dò ph�
 là tường, script vẽ tường bỏ qua nó. Loại ô cửa là `door`, `window`,
 `shutter` (cửa cuốn) hay `opening` (ô trống). Hồ sơ `construction` cần chiều
 cao của mọi ô cửa và cao bệ của cửa sổ; hồ sơ `permit` cũng vậy, vì mặt đứng của bộ xin
-phép cần chúng; hồ sơ `scheme` chỉ cần bề rộng.
+phép cần chúng; hồ sơ `scheme` chỉ cần bề rộng. Khi danh sách tờ (`sheets`) không có tờ nào
+cần cỡ cửa (mặt bằng, mặt đứng, tờ cửa, tờ trần), hai khoá đó không bắt buộc; mặt cắt tự xin cỡ
+của ô cửa nằm trên đường cắt.
 Thang là `straight`, `u_turn` hay `l_turn`.
 
 ### Đối tượng trong một tầng
@@ -139,7 +141,7 @@ Mọi đối tượng, trừ lần đặt cụm, có `id` không trùng trong t�
 | `walls` | `from`, `to`, `type`, `align` | `align`: `center` canh tim; `left` hay `right` là tường nằm bên trái hay bên phải đường từ `from` tới `to`. |
 | `columns` | `type`, `at` | `at` là tâm cột. |
 | `openings` | `wall`, `type`, `offset`, `hinge`, `swing` | `offset` tính từ đầu `from` của tường tới mép ô cửa. `hinge`: bản lề ở phía `start` hay `end`. `swing`: cánh mở về bên `left` hay `right` của tường. |
-| `stairs` | `type`, `start`, `dir`, `turn`, `up_to`, `risers` | `start` là mép bậc đầu, phía tường. `dir`: `+x`, `-x`, `+y`, `-y`. `up_to`: tên tầng trên, hoặc `next` khi thang nằm trong cụm đặt lên nhiều tầng. `risers`: số bậc cao mỗi tầng. |
+| `stairs` | `type`, `start`, `dir`, `turn`, `up_to`, `risers` | `start` là mép bậc đầu, phía tường. `dir`: `+x`, `-x`, `+y`, `-y`. `up_to`: tên tầng trên, hoặc `next` khi thang nằm trong cụm đặt lên nhiều tầng. `risers`: số bậc cả tầng; thiếu thì thư viện chia theo cổ bậc mục tiêu `riser_target` và ghi là AI chọn. `flights` (không bắt buộc): số bậc từng vế, cộng ra `risers`. `escape: false` khi thang không nằm trên đường thoát nạn; `outside: true` khi thang ở ngoài nhà. |
 | `rooms` | `name`, `at`, `use`, `need_area` | `at` là một điểm nằm trong phòng; đường bao do script dò từ tường. `use`: `private`, `shared`, `wet`, `service`, `circulation`, `outdoor`. `need_area`: diện tích đề yêu cầu, m². |
 | `shafts` | `kind`, `from`, `to` | Hộp kỹ thuật hình chữ nhật: `lift`, `duct`, `garbage`, `other`. |
 | `voids` | `from`, `to`, `floor` | Giếng trời hay ô thông tầng; `floor` là `none` hay `glass`. |
@@ -206,7 +208,9 @@ cháy kết cấu (S0 tới S3), `fire_height_mm` chiều cao phòng cháy chữ
 `people_per_floor`, `area_kind` (`new` khu mới, `existing` khu hiện hữu),
 `road_area_level_or_above` (đường giáp lô từ cấp khu vực trở lên), `road_width_m`,
 `volume_m3` (khối tích nhà; nhà riêng lẻ dưới 7 tầng chỉ theo QCVN 06 khi
-từ 5.000 m³ hay cao PCCC từ 25 m), `sprinkler`, `submit_date` (ngày nộp, chọn dòng luật còn hiệu lực). Thiếu khoá
+từ 5.000 m³ hay cao PCCC từ 25 m), `sprinkler`, `submit_date` (ngày nộp, chọn dòng luật còn hiệu lực),
+`standards` (danh sách văn bản hợp đồng hay nhiệm vụ thiết kế viện dẫn, ví dụ `["TCVN 13967:2024"]`:
+dòng luật của tiêu chuẩn tự nguyện đó thành bắt buộc). Thiếu khoá
 nào thì phép kiểm luật cần nó báo "cần xem", không đoán.
 
 Cụm mang `kind` để phép kiểm luật biết nó là gì: `unit` (một căn hộ),
@@ -223,7 +227,9 @@ Các khoá: `slab` bề dày sàn, `beam` [rộng, cao] của dầm, `parapet` c
 chắn mái, `foundation` kiểu móng (`strip` móng băng, `pile` móng cọc, `raft` móng bè, `none` không
 vẽ móng), `footing_depth` và `footing_width` của móng băng, `stair_waist` bề dày
 bản thang, `rail_height` cao tay vịn thang. Mọi số là ước để vẽ; bên làm kết cấu tính.
-Mặt cắt chỉ vẽ móng băng; móng cọc, móng bè thành nhãn "theo hồ sơ kết cấu". Mặt cắt căn hộ
+Mặt cắt chỉ vẽ móng băng, và chỉ khi `footing_depth` và `footing_width` do người hay bên kết cấu
+đưa (`by` là `user`, `owner` hay `discipline`); thiếu số, hay móng cọc, móng bè, thì thành nhãn
+"theo hồ sơ kết cấu". Số không do người đưa mang dấu `*` trên tờ. Mặt cắt căn hộ
 (`type: apartment`) dừng ở sàn của căn: không mặt đất, không móng.
 Thiếu khoá nào thì thư viện lấy ô cùng tên của file dữ liệu theo loại công trình và ghi
 vào danh sách giao. Khi kết cấu có sẵn (`renovation`, `fit_out`), `slab` và `beam` là số đo, ghi `by` của người đo (`user`,

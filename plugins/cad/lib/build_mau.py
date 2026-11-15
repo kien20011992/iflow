@@ -27,7 +27,7 @@ sys.path.insert(0, str(HERE.parent / "scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 
 import params_check  # noqa: E402
-from bang_so import Floor, resolve  # noqa: E402
+from bang_so import Floor, level_title, resolve  # noqa: E402,F401  (level_title: cua.py reads it here)
 from chay import run  # noqa: E402
 from hinh import Cells, bbox, room_outline  # noqa: E402
 from ky_hieu import (Stair, cao_do, cao_do_size, do_dac, duong_cat, free_spot, gieng_troi,  # noqa: E402
@@ -44,8 +44,10 @@ FACADE_REACH = 500  # mm: a wall whose outer face is this close to the building'
 
 
 def stair_box(s, types):
+    """The plan box of a stair the library cannot draw (an L-turn): its first flight's run and the
+    stair's width. `s` comes from bang_so.Floor, which fills its risers."""
     t = types["stairs"][s["type"]]
-    risers = s.get("risers") or 18
+    risers = s.get("risers") or 2  # no risers (no storey above): a box one tread deep marks the spot
     run_len = (risers // 2 - 1) * t["tread"] + t.get("landing", t["flight_width"]) \
         if t["kind"] == "u_turn" else (risers - 1) * t["tread"]
     across = 2 * t["flight_width"] + t.get("gap", 0) if t["kind"] == "u_turn" else t["flight_width"]
@@ -110,7 +112,8 @@ def ve_tang(L, d, level, origin, arrivals=None, floor=None, phong=True, nhan=Tru
         if stair.supported:
             soft += thang(L, stair, role)
         else:
-            marks_extra.append((stair_box(st, d["types"]), f"thang {st['id']} ({stair.kind})"))
+            why = stair.kind if stair.risers else "chưa có tầng trên để chia bậc"
+            marks_extra.append((stair_box(st, d["types"]), f"thang {st['id']} ({why})"))
     obstacles += soft
     for v in f.voids:
         obstacles += gieng_troi(L, v)
@@ -255,17 +258,6 @@ def ve_tang(L, d, level, origin, arrivals=None, floor=None, phong=True, nhan=Tru
             title.format(name=level_title(d, level), scale=d["project"]["scale"]))
     return todo, (x_ring[0] - 2 * r, y_ring[0] - 4 * L.size("title"), x_ring[1] + 6 * r, y_ring[1] + 2 * r), \
         {"rooms": rooms, "obstacles": obstacles, "soft": soft}
-
-
-def level_title(d, level):
-    """"TẦNG 2" for a level named L2, "TẦNG 1" for the ground level, "TẦNG HẦM B1"…"""
-    kind = next(lv["kind"] for lv in d["levels"] if lv["name"] == level)
-    if kind == "ground":
-        return "TẦNG 1"
-    if kind == "basement":
-        return f"TẦNG HẦM {level}"
-    digits = "".join(ch for ch in level if ch.isdigit())
-    return f"TẦNG {digits}" if level.upper().startswith("L") and digits else f"TẦNG {level}"
 
 
 def stair_roles(leaving, arrivals):
