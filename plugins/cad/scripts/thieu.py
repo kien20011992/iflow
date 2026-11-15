@@ -79,18 +79,23 @@ def thieu(folder, sheet_ids=()):
                        f"mặt bằng {', '.join(plans) or 'không có'}; layer chưa rõ vai trò: "
                        f"{', '.join(r['unknown_layers'][:12]) or 'không có'}")
             xin += [f"bản vẽ {name}: {x}" for x in r.get("xac_nhan", []) + r.get("xin", [])]
-    for s in sheets:
+    for s in sheets:  # asked in the same round even while the table still lacks something
         kind, _, ref = str(s.get("drawing", "")).partition(":")
         sec = next((x for x in d.get("sections") or [] if isinstance(x, dict) and x.get("name") == ref), None)
-        if kind != "section" or not sec or sec.get("from") not in readings or rep.errors:
+        if kind != "section" or not sec or sec.get("from") not in readings:
             continue
         todo = []
-        mat_cat.tu_ban_ve({**d, "_ban_ve": readings}, sec, readings[sec["from"]], todo)
+        try:
+            mat_cat.tu_ban_ve({**d, "_ban_ve": readings}, sec, readings[sec["from"]], todo)
+        except (KeyError, TypeError, ValueError) as e:  # the table too incomplete to cut: said, not hidden
+            bang.append(f"{s['id']}: chưa xét được đường cắt trên bản vẽ khi bảng số còn thiếu ({type(e).__name__}: {e})")
+            continue
         for t in todo:
             if "sections[].openings" in t:
-                hint = de_nghi(d, PROPOSE["door"])
-                quyet.append(f"{s['id']}: {t}" + (f"; cửa đi {hint}" if hint else ""))
-            elif "sections[].stairs" in t:
+                hints = [f"{what} {h}" for what, key in (("cửa đi", PROPOSE["door"]), ("bệ cửa sổ", PROPOSE["window"]))
+                         if (h := de_nghi(d, key))]
+                quyet.append(f"{s['id']}: {t}" + (f"; {', '.join(hints)}" if hints else ""))
+            elif "chưa vẽ" in t or "không" in t:  # a stair to answer, a cut that misses or cannot run
                 quyet.append(f"{s['id']}: {t}")
     return xin, quyet, bang
 

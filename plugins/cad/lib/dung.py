@@ -623,9 +623,9 @@ def dung(args, combined=True):
         L.setup()
         try:
             got = draw(L, d, sheet, floors)
-        except ValueError:
-            return True
-        if got is None:
+        except ValueError:  # cannot be drawn now: nothing to compare, nothing claimed
+            return False
+        if got is None or got[1] is None:
             return False
         apply_edits(L, sheet, floors)
         return content_fingerprint(L.cmds) != st["sheets"][sheet["id"]].get("content")

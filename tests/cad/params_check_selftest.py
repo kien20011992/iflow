@@ -428,6 +428,41 @@ DEFECTS = [
 ]
 
 
+def section_from_unknown_drawing(d):
+    d["sections"][0]["from"] = "khong-co.dxf"
+    return "sections[0].from"
+
+
+def section_opening_without_height(d):
+    d["sections"][0]["openings"] = [{"level": "L1", "at": 1000, "kind": "door", "sill": 0, "by": "user"}]
+    return "sections[0].openings[0].height"
+
+
+def section_stair_up_not_a_direction(d):
+    d["sections"][0]["stairs"] = [{"level": "L1", "at": 1000, "up": "lên", "by": "user"}]
+    return "sections[0].stairs[0].up"
+
+
+def section_stair_flights_as_text(d):
+    d["sections"][0]["stairs"] = [{"level": "L1", "at": 1000, "up": "+y", "flights": "9+9", "by": "user"}]
+    return "sections[0].stairs[0].flights"
+
+
+def drawing_entry_not_a_table(d):
+    d["doc"] = {"A.dxf": "doc/aa.json"}
+    return "doc.A.dxf"
+
+
+def drawing_confirmed_as_text(d):
+    d["doc"] = {"A.dxf": {"reading": "doc/aa.json", "confirmed": "rồi"}}
+    return "doc.A.dxf.confirmed"
+
+
+DEFECTS += [("pho-da-nang.json", f) for f in (section_from_unknown_drawing, section_opening_without_height,
+                                               section_stair_up_not_a_direction, section_stair_flights_as_text,
+                                               drawing_entry_not_a_table, drawing_confirmed_as_text)]
+
+
 def matches(err, where):
     paths, words = (where if isinstance(where, tuple) else ((where,), None))
     if isinstance(paths, str):

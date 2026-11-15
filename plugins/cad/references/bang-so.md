@@ -267,7 +267,7 @@ cần phần `site`. Hai hình cùng `id`, hay hai mặt cắt cùng tên, là l
 **Mặt cắt từ bản vẽ của KTS.** Mặt cắt ghi `"from": "<tên file trong doc>"` thì
 lấy tường, ô cửa, thang trên đường cắt từ chính bản vẽ đó, không từ `floors`.
 Đường cắt khi đó tính theo trục của bản vẽ; bản vẽ không có trục ghi nhãn thì
-dùng trục giả `O` (gốc của bản đọc). Cao tầng, cấu tạo, kết cấu vẫn lấy từ bảng
+dùng trục giả `_O` (gốc của bản đọc; không trục thật nào mang dấu gạch dưới). Cao tầng, cấu tạo, kết cấu vẫn lấy từ bảng
 số. Hai thứ bản vẽ không cho, KTS trả lời trong chính mặt cắt đó:
 
 ```json

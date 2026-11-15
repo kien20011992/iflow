@@ -548,8 +548,13 @@ def stage_shape(d, rep):
             if "flights" in o and not (isinstance(o["flights"], list) and all(is_int(v) and v > 0 for v in o["flights"])):
                 rep.err(f"{q}.flights", "phải là danh sách số bậc từng vế")
             check_provenance(o, q, rep)
+    if "doc" in d and not isinstance(d["doc"], dict):
+        rep.err("doc", "phải là một bảng {tên file bản vẽ: bản đọc}")
     for name, e in (d.get("doc") or {}).items() if isinstance(d.get("doc"), dict) else []:
         p = f"doc.{name}"
+        if not isinstance(e, dict):
+            rep.err(p, "phải là một bảng")
+            continue
         need(e, "reading", p, rep, "str")
         if not isinstance(e.get("confirmed", False), bool):
             rep.err(f"{p}.confirmed", "phải là true hoặc false")

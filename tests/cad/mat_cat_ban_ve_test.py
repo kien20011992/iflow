@@ -201,12 +201,42 @@ def part_one(tmp):
     lv = {x["name"]: x for x in p["levels"]}
     say(p["doc"][NAME]["reading"] == f"doc/{ra['source']['sha256'][:12]}.json" and lv["L1"]["elevation"] == 0
         and lv["L1"]["by"] == "drawing" and lv["L2"]["elevation"] == 3300 and lv["L1"]["height"] == 3300
-        and any("giữ số KTS" in x and "3600" in x for x in lines) and "O" in p["grid"]["x"] and p["grid"]["y"]["C"] == 7200,
+        and any("giữ số KTS" in x and "3600" in x for x in lines) and "_O" in p["grid"]["x"] and p["grid"]["y"]["C"] == 7200,
         "--gop ghi bản vẽ vào doc, cốt tầng 1 theo bản vẽ, giữ cốt tầng 2 KTS đã cho và nói chỗ lệch", (lines, p.get("levels")))
     doc_ban_ve.save(ra, project / "doc")
     lines = doc_ban_ve.gop(rb, project)
     say(any("dời +200 mm" in x and "trục C" in x for x in lines) and any("thêm cửa" in x and "trục C" in x for x in lines),
         "đọc lại bản sửa: in tường trục C dời 200 và cửa mới", lines)
+    p["doc"][NAME]["confirmed"] = True  # confirmed once: a version asking nothing new stays confirmed, one that does not
+    (project / "params.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+    doc_ban_ve.gop(ra, project)
+    still = json.loads((project / "params.json").read_text(encoding="utf-8"))["doc"][NAME]["confirmed"]
+    rc = copy.deepcopy(rb)
+    rc["source"]["sha256"] = "c" * 64
+    rc["unknown_layers"] = rc["unknown_layers"] + ["LAYER-MOI"]
+    doc_ban_ve.gop(rc, project)
+    again = json.loads((project / "params.json").read_text(encoding="utf-8"))["doc"][NAME]["confirmed"]
+    say(still and not again, "bản sửa có layer mới chưa rõ vai trò: phải xác nhận lại cách đọc", (still, again))
+
+    (t / "du-an-2").mkdir()
+    (t / "du-an-2" / "params.json").write_text(json.dumps({"schema": "cad-params/1", "levels": [
+        {"name": "L1", "elevation": 0, "height": 3300, "kind": "ground", "by": "user"},
+        {"name": "L2", "elevation": 3300, "height": 3000, "kind": "typical", "by": "model"}]}), encoding="utf-8")
+    lines = doc_ban_ve.gop(ra, t / "du-an-2")
+    lv = {x["name"]: x for x in json.loads((t / "du-an-2" / "params.json").read_text(encoding="utf-8"))["levels"]}
+    say(lv["L2"]["elevation"] == 3300 and any("giữ số KTS" in x and "L2" in x for x in lines),
+        "KTS đã cho tầng 1 cao 3300, bản vẽ ghi tầng 2 ở +3.600: giữ chuỗi cao độ của KTS, nói chỗ lệch", (lines, lv))
+    bad = tu_ban_ve(d, ra)
+    bad["sections"][0]["path"] = [[["D", 0], ["A", -1000]], [["D", 0], ["C", 1800]]]
+    lat, todo = profile(bad)
+    say(lat is None and any("trục D" in x and "không có trục đó" in x for x in todo),
+        "đường cắt gọi trục bản vẽ không có: nói ra, không ngã", todo)
+    ro = copy.deepcopy(ra)
+    for f in ro["floors"]:
+        f["grid"]["y"]["O"] = 16800  # a real grid line named O
+    lat_o, _ = profile(tu_ban_ve(d, ro))
+    say(lat_o is not None and tom(lat_o) == tom(lat_ve), "bản vẽ có trục thật tên O: gốc bản đọc không lẫn với nó",
+        tom(lat_o) if lat_o else None)
     import dung
     prints = []
     for r in (ra, rb):
@@ -235,7 +265,8 @@ def part_two(tmp):
         code = dung.main(["dung", str(folder), "--date", "2026-11-15"])
     text = out.getvalue()
     ok = code_gop in (0, 1) and code == 0 and (folder / "to" / "A-201.dxf").exists()
-    print(f"{'ok  ' if ok else 'FAIL'} tờ mặt cắt dựng qua CADCraft từ bản vẽ" + ("" if ok else f": {code_gop}, {code}\n{text[-1500:]}"))
+    print(f"{'ok  ' if ok else 'FAIL'} tờ mặt cắt dựng qua CADCraft từ bản vẽ"
+          + ("" if ok else f": {code_gop}, {code}\n{text[-1500:]}"))
     ok2 = "thang đọc từ bản vẽ" in text and "KIỂM" in text
     print(f"{'ok  ' if ok2 else 'FAIL'} lệnh dựng kiểm thang đọc từ bản vẽ" + ("" if ok2 else f":\n{text[-1500:]}"))
     return [ok, ok2]

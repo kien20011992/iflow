@@ -46,7 +46,7 @@ With --gop PROJECT the reading is saved in PROJECT/doc/ and recorded in PROJECT/
 if missing), key `doc`: the file's name, its reading, units, layer map, and whether the architect
 confirmed the reading. A plan's level mark becomes its level's elevation with `by: drawing`, unless
 a person gave that level another: then the person's number stays and the difference is printed. The
-grid the plans share goes in when the table has none, with an axis `O` at the reading's origin.
+grid the plans share goes in when the table has none, with an axis `_O` at the reading's origin.
 When the same file name comes back with another hash, the two readings are compared and what
 changed is printed (grid lines moved, wall lines moved, added or gone, doors added or gone).
 
@@ -1054,6 +1054,11 @@ def gop(reading, folder, layers=None):
         out += ["  " + x for x in (so_sanh(json.loads(prev.read_text(encoding="utf-8")), reading) if prev.exists()
                                    else [f"không còn bản đọc cũ {old['reading']} để so"])]
     same = bool(old) and old.get("layers", {}) == (layers or {}) and old.get("units") == units
+    if same and old.get("sha256") != sha:  # a new version stays confirmed only when it asks nothing new
+        prev = folder / old["reading"]
+        before = json.loads(prev.read_text(encoding="utf-8")) if prev.exists() else None
+        same = bool(before) and set(reading["unknown_layers"]) <= set(before["unknown_layers"]) and (
+            sorted(f["name"] for f in reading["floors"]) == sorted(f["name"] for f in before["floors"]))
     docs[name] = {"reading": f"doc/{sha[:12]}.json", "sha256": sha, "units": units, "layers": layers or {},
                   "floors": (old or {}).get("floors", {}), "confirmed": bool(old and old.get("confirmed") and same)}
     plans = [f for f in reading["floors"] if f.get("plan")]
@@ -1063,17 +1068,18 @@ def gop(reading, folder, layers=None):
             for lab, v in f["grid"][ax].items():
                 grid[ax].setdefault(lab, round(v))  # the table holds whole mm
     for ax in grid:
-        grid[ax].setdefault("O", 0)
+        grid[ax]["_O"] = 0  # the reading's origin, under a name no grid line carries (GRID_LABEL)
     if "grid" not in d:
         d["grid"] = grid
         out.append(f"Lưới trục theo bản vẽ: {', '.join(grid['x'])} | {', '.join(grid['y'])}")
     else:
         off = [f"{lab} ({d['grid'][ax].get(lab)} / {v})" for ax in grid for lab, v in grid[ax].items()
-               if lab != "O" and lab in d["grid"].get(ax, {}) and abs(d["grid"][ax][lab] - v) > 1]
+               if lab != "_O" and lab in d["grid"].get(ax, {}) and abs(d["grid"][ax][lab] - v) > 1]
         if off:
             out.append(f"Lưới trục của bảng số khác bản vẽ ở {', '.join(off)} (bảng số / bản vẽ): giữ bảng số")
     levels = d.setdefault("levels", [])
     by_name = {lv.get("name"): lv for lv in levels}
+    person = ("user", "owner", "discipline")
     for f in plans:
         lv_name = docs[name]["floors"].get(f["name"], f["name"])  # V3 -> L3 once the architect said so
         marks = Counter(m["mm"] for m in f.get("marks", []))
@@ -1086,16 +1092,28 @@ def gop(reading, folder, layers=None):
             levels.append(lv)
             out.append(f"Tầng {lv_name}: cốt {z:+d} theo bản vẽ")
         elif lv.get("elevation") != z:
-            if lv.get("by") in ("user", "owner", "discipline"):
+            if lv.get("by") in person:
                 out.append(f"Tầng {lv_name}: KTS đã cho cốt {lv['elevation']:+d}, bản vẽ ghi {z:+d}: giữ số KTS")
             else:
                 out.append(f"Tầng {lv_name}: cốt {lv.get('elevation')} đổi thành {z:+d} theo bản vẽ")
                 lv.update(elevation=z, by="drawing")
     levels.sort(key=lambda lv: lv.get("elevation", 0))
-    for lo, hi in zip(levels, levels[1:]):  # a storey's height from the level above, unless a person gave it
-        h = hi["elevation"] - lo["elevation"]
-        if lo.get("height") != h and lo.get("by") not in ("user", "owner", "discipline"):
-            lo["height"] = h
+    for lo, hi in zip(levels, levels[1:]):
+        # A storey height a person gave fixes the level above: a drawn elevation that disagrees yields
+        # and is said; else the height follows the two elevations.
+        if lo.get("by") in person and "height" in lo:
+            if hi.get("elevation") != lo["elevation"] + lo["height"]:
+                if hi.get("by") == "drawing":
+                    out.append(f"Tầng {hi['name']}: bản vẽ ghi cốt {hi['elevation']:+d}, mà KTS đã cho tầng {lo['name']} "
+                               f"cao {lo['height']}: giữ số KTS, cốt {lo['elevation'] + lo['height']:+d}")
+                    hi["elevation"] = lo["elevation"] + lo["height"]
+                else:
+                    out.append(f"Tầng {lo['name']} cao {lo['height']} theo KTS, mà tầng {hi['name']} ở cốt "
+                               f"{hi.get('elevation')} cũng theo KTS: hai số lệch nhau, hỏi KTS")
+        elif "elevation" in hi and "elevation" in lo:
+            lo["height"] = hi["elevation"] - lo["elevation"]
+    if levels and levels[-1].get("kind") == "roof":
+        levels[-1].setdefault("height", 0)  # the roof is the top: nothing stands on it
     folder.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return out

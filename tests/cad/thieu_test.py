@@ -63,6 +63,23 @@ def main():
             and sum("sections[].openings" in x for x in quyet) == 2 and sum("sections[].stairs" in x for x in quyet) == 1
             and not bang_, "một lần chạy: xác nhận cách đọc, cả hai cửa trên đường cắt, chiều lên thang; mã 1", text)
         p = json.loads((folder / "params.json").read_text(encoding="utf-8"))
+        broken = copy.deepcopy(p)
+        del broken["levels"][0]["height"]
+        far = copy.deepcopy(broken)
+        far["sections"][0]["path"] = [[["2", 300], ["A", -1000]], [["2", 300], ["C", 1800]]]
+        for table, name in ((broken, "p-thieu.json"), (far, "p-xa.json")):
+            (folder / name).write_text(json.dumps(table, ensure_ascii=False), encoding="utf-8")
+        (folder / "params.json").rename(folder / "p-dung.json")
+        (folder / "p-thieu.json").rename(folder / "params.json")
+        xin, quyet, bang_ = thieu.thieu(folder)
+        say(bang_ and sum("sections[].openings" in x for x in quyet) == 2,
+            "bảng số còn thiếu cao tầng: câu về cửa trên đường cắt vẫn vào cùng đợt", (bang_, quyet))
+        (folder / "params.json").unlink()
+        (folder / "p-xa.json").rename(folder / "params.json")
+        xin, quyet, bang_ = thieu.thieu(folder)
+        say(any("không qua bức tường nào" in x for x in quyet), "đường cắt ngoài đầu tường: vào danh sách hỏi", quyet)
+        (folder / "params.json").unlink()
+        (folder / "p-dung.json").rename(folder / "params.json")
         p["doc"][NAME]["confirmed"] = True
         p["sections"][0].update(copy.deepcopy(ANSWERS))
         (folder / "params.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")

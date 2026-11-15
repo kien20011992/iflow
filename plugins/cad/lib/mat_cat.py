@@ -321,6 +321,7 @@ def lat_cat(d, section, floors, todo):
 # ---- the first half, from the architect's drawing ---------------------------------
 
 DIR_OF = {(1, 0): "+x", (-1, 0): "-x", (0, 1): "+y", (0, -1): "-y"}
+GOC = "_O"  # the axis at a reading's origin: no grid line is named with "_" (doc_ban_ve.GRID_LABEL)
 DIRS_V = {v: k for k, v in DIR_OF.items()}
 
 
@@ -339,7 +340,8 @@ def tu_ban_ve(d, section, reading, todo):
       the cut passes is the lower one (`first`: cut) or the upper (beside). Without an answer the
       stair is left out and said so.
     Storeys, build-ups, structure and site stay the table's own. A plan the cut crosses no wall of
-    is said so (a cut grazing a wall's end misses it)."""
+    is said so (a cut grazing a wall's end misses it), and so is a cut naming a grid line the drawing
+    lacks. The cut's points name the drawing's grid lines, or `_O`, the reading's origin."""
     import doc_ban_ve  # scripts/: the cut through a reading (lib/dung.py reaches scripts/ the same way)
     names = (d.get("doc") or {}).get(section["from"], {}).get("floors", {})  # region in the reading -> level
     plans = {names.get(f["name"], f["name"]): f for f in reading["floors"] if f.get("plan")}
@@ -349,8 +351,13 @@ def tu_ban_ve(d, section, reading, todo):
             for lab, v in f["grid"][ax].items():
                 grid[ax].setdefault(lab, v)
     for ax in grid:
-        grid[ax].setdefault("O", 0.0)
-    cut = Cut(section, grid)
+        grid[ax][GOC] = 0.0
+    try:
+        cut = Cut(section, grid)
+    except KeyError as e:  # 1: a grid line the drawing does not have
+        todo.append(f"mặt cắt {section['name']}: đường cắt gọi trục {e.args[0]}, mà bản vẽ {section['from']} không có trục đó "
+                    f"(có: {', '.join(k for ax in grid for k in grid[ax] if k != GOC)}; gốc bản đọc là {GOC})")
+        return None
     if not cut.segments:
         todo.append(f"mặt cắt {section['name']}: đường cắt không đi theo trục của bản vẽ")
         return None
@@ -361,7 +368,7 @@ def tu_ban_ve(d, section, reading, todo):
     raw_floors, unanswered = {}, 0
 
     def pt(p):
-        return [["O", round(p[0], 1)], ["O", round(p[1], 1)]]
+        return [[GOC, round(p[0], 1)], [GOC, round(p[1], 1)]]
     for i, lv in enumerate(d["levels"]):
         name = lv["name"]
         raw = raw_floors[name] = {"walls": [], "openings": [], "stairs": []}
@@ -455,7 +462,7 @@ def _thang_ban_ve(section, name, f, fl, p0, u, n, cut, todo, where):
     if b2:
         kind["gap"] = round(max(0.0, other["side"][0] - hi if toward > 0 else lo - other["side"][1]))
     st = {"id": f"thang-{name}-{at}", "type": f"ban-ve-thang-{name}-{at}", "dir": DIR_OF[(round(d_[0]), round(d_[1]))],
-          "turn": turn, "start": [["O", round(start[0], 1)], ["O", round(start[1], 1)]],
+          "turn": turn, "start": [[GOC, round(start[0], 1)], [GOC, round(start[1], 1)]],
           "risers": sum(lines), "by": ans.get("by", "drawing")}
     if b2:
         st["flights"] = lines
