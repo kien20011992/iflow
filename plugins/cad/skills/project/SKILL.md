@@ -85,8 +85,9 @@ not a source of truth.
 ## Six steps
 
 1. **Grasp the question.** The building type, the kind of work (new,
-   renovation, fit-out from bare), the place, what the architect already
-   has, and what they ask for. Read every file they give: a DWG or DXF
+   renovation, fit-out from bare), a special regime when the brief names
+   one (social housing and its kin, the `regimes` of the data), the place,
+   what the architect already has, and what they ask for. Read every file they give: a DWG or DXF
    with `uv run ${CLAUDE_SKILL_DIR}/../../scripts/doc_ban_ve.py <file>
    --gop <project folder> --image`, which reads it as the office drew it
    (its layer names, units, several plans in one file) into the number
@@ -95,12 +96,16 @@ not a source of truth.
    orders.
 2. **Turn the question around** — for whole-building work only (a new
    building, a whole flat renovated, social housing), never for a request
-   for one document. Take the overlooked items the data holds for this
-   kind of job (`assets/du-lieu-theo-loai.json`, filtered by building
-   type, kind of work, special regime and scope) and the seven angles of
-   [luat-hoi.md](../../references/luat-hoi.md); each line says what kind of
-   input it is and how it is handled: looked up, computed, or asked. Ask
-   the ones to ask in one round, each with a proposal. Say in this same
+   for one document. Print the handbook of this kind of job with `uv run
+   ${CLAUDE_SKILL_DIR}/../../scripts/so_tay.py <type> <work> [--regime
+   <value>]`: the snags the data holds, each under its angle of
+   [luat-hoi.md](../../references/luat-hoi.md), with how it is handled and
+   its sources; then walk the seven angles. When it says the handbook lacks
+   this kind of job, say so in one line, walk the seven angles, look up
+   with sources as luat-hoi.md asks, and record the findings in
+   `project.md`; never write a handbook line at run time. Each line says
+   what kind of input it is and how it is handled: looked up, computed, or
+   asked. Ask the ones to ask in one round, each with a proposal. Say in this same
    round what is asked for and beyond the tools — "the perspective you make
    in your rendering tool; I do not" — so nothing is promised that cannot
    come.
@@ -115,7 +120,8 @@ not a source of truth.
    [ve.md](../../references/ve.md) walks through; it passes
    `${CLAUDE_SKILL_DIR}/../../scripts/params_check.py`. Floor heights and
    levels come as given or decided, never as the estimate a diagram used.
-   Once the table says the building type, copy the office's habits into it
+   A special regime goes in `law_inputs.regime`, so the law checks take
+   its rows. Once the table says the building type, copy the office's habits into it
    with `uv run ${CLAUDE_SKILL_DIR}/../../scripts/van_phong.py chep
    <project folder>`, so nothing the office already settled is asked again.
 5. **Agree the set of documents** to make: from the draft list by building

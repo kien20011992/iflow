@@ -219,7 +219,9 @@ cháy kết cấu (S0 tới S3), `fire_height_mm` chiều cao phòng cháy chữ
 `volume_m3` (khối tích nhà; nhà riêng lẻ dưới 7 tầng chỉ theo QCVN 06 khi
 từ 5.000 m³ hay cao PCCC từ 25 m), `sprinkler`, `submit_date` (ngày nộp, chọn dòng luật còn hiệu lực),
 `standards` (danh sách văn bản hợp đồng hay nhiệm vụ thiết kế viện dẫn, ví dụ `["TCVN 13967:2024"]`:
-dòng luật của tiêu chuẩn tự nguyện đó thành bắt buộc). Thiếu khoá
+dòng luật của tiêu chuẩn tự nguyện đó thành bắt buộc), `regime` (chế độ đặc thù, một giá trị của
+`regimes` trong file dữ liệu, ví dụ `noxh` cho nhà ở xã hội: dòng luật mang `applies.regime` chỉ
+áp khi khớp, như căn hộ nhà ở xã hội tối đa 70 m²; không ghi là nhà ở thương mại). Thiếu khoá
 nào thì phép kiểm luật cần nó báo "cần xem", không đoán.
 
 Cụm mang `kind` để phép kiểm luật biết nó là gì: `unit` (một căn hộ),

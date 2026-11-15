@@ -114,6 +114,11 @@ def odd_law_input(d):
     return "law_inputs.fire_resistance.value"
 
 
+def odd_regime(d):
+    d["law_inputs"] = {"regime": {"value": "xa_hoi", "by": "user"}}  # not one of the data's regimes
+    return "law_inputs.regime.value"
+
+
 def odd_cluster_kind(d):
     d["clusters"]["can-2N"]["kind"] = "flat"
     return "clusters.can-2N.kind"
@@ -397,6 +402,7 @@ DEFECTS = [
     ("pho-da-nang.json", drawing_twice),
     ("pho-da-nang.json", beam_not_a_pair),
     ("pho-da-nang.json", odd_law_input),
+    ("pho-da-nang.json", odd_regime),
     ("chung-cu-ktdd5.json", odd_cluster_kind),
     ("pho-da-nang.json", unknown_default_key),
     ("pho-da-nang.json", permit_without_height),

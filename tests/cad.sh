@@ -81,7 +81,8 @@ has "$draw/SKILL.md" 'thieu\.py' 'draw/SKILL.md asks one round from thieu.py'
 
 # Each skill points at the layers below it that it uses, and each file it points at exists.
 for pair in project:scripts/doc_ban_ve.py project:scripts/params_check.py draw:scripts/doc_ban_ve.py \
-            draw:scripts/thieu.py draw:scripts/van_phong.py project:scripts/van_phong.py draw:scripts/dxf_check.py \
+            draw:scripts/thieu.py draw:scripts/van_phong.py project:scripts/van_phong.py project:scripts/so_tay.py \
+            draw:scripts/dxf_check.py \
             draw:scripts/plan_check.py draw:scripts/luat_check.py draw:lib/dung.py; do
   name=${pair%%:*}; tool=${pair#*:}
   if grep -q "$tool" "$cad/skills/$name/SKILL.md" && [ -f "$cad/$tool" ]

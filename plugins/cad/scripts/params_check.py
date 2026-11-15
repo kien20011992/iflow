@@ -55,6 +55,7 @@ LAW_INPUTS = {  # what the rule checks need that a drawing cannot show
     "sprinkler": lambda v: isinstance(v, bool),
     "submit_date": lambda v: isinstance(v, str) and len(v) == 10 and v[4] == "-" and v[7] == "-",
     "standards": lambda v: isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v),
+    "regime": lambda v: isinstance(v, str) and v in regimes(),  # social housing and its kin: rows with applies.regime
 }
 STRUCTURE_KEYS = ("slab", "beam", "parapet", "footing_depth", "footing_width", "stair_waist",
                   "rail_height", "foundation")
@@ -67,6 +68,11 @@ NEEDS_SITE = ("house", "hotel", "apartment_building")
 NEEDS = {"plan": ("site", "opening_sizes"), "site": ("site",), "elevation": ("opening_sizes",),
          "doors": ("opening_sizes",), "door_schedule": ("opening_sizes",), "door_details": ("opening_sizes",),
          "ceiling": ("opening_sizes",), "finish": (), "section": (), "list": ()}
+
+
+def regimes():
+    """The special regimes the data names (`regimes.values` of assets/du-lieu-theo-loai.json)."""
+    return json.loads(DATA_FILE.read_text(encoding="utf-8"))["regimes"]["values"]
 
 
 def needs(d):

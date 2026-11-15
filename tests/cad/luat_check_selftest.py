@@ -22,7 +22,8 @@ sys.path.insert(0, str(ROOT / "tests/cad"))
 sys.path.insert(0, str(ROOT / "plugins/cad/scripts"))
 sys.dont_write_bytecode = True  # leave no __pycache__ inside the skill
 import params_check  # noqa: E402
-from luat_check import Law, check, check_data, hotel_one_exit, lifts_needed, rules_errors, travel_limits  # noqa: E402
+from luat_check import (Law, check, check_data, hotel_one_exit, lifts_needed, raised_share, rules_errors,  # noqa: E402
+                        travel_limits)
 from plan_check_selftest import P, R, build, outlines, table, with_by  # noqa: E402
 
 RULES = json.loads((ROOT / "plugins/cad/assets/luat/vn.json").read_text(encoding="utf-8"))
@@ -229,6 +230,63 @@ def data_checks(expect):
            "thang thiếu số bậc: trình kiểm tự chia theo riser_target rồi kiểm", (status, details))
 
 
+def social(d):
+    """The same table, as social housing (law_inputs.regime)."""
+    d["law_inputs"]["regime"] = {"value": "noxh", "by": "user"}
+    return d
+
+
+def flat_cap(value, rid="noxh-can-ho-toi-da"):
+    """The rules with one social-housing cap moved: by default the flat cap, around the test flat's 31.31 m²."""
+    rules = copy.deepcopy(RULES)
+    next(r for r in rules["rules"] if r["id"] == rid)["value"] = value
+    return rules
+
+
+def regime_checks(expect):
+    """Rows of a special regime (applies.regime) reach only a table of that regime: a plain house never
+    meets the social-housing rows; a social-housing flat is held to 70 m², 77 m² for a tenth of the flats."""
+    plain = {r["id"] for r in Law(RULES, house_table()).rows}
+    noxh = {r["id"] for r in Law(RULES, social(house_table())).rows}
+    expect(not any(i.startswith("noxh-") for i in plain)
+           and {"noxh-rieng-le-lo", "noxh-rieng-le-tong-san", "noxh-loai-nha"} <= noxh and "q01-tong-san" in noxh,
+           "nhà thường không nhận dòng nhà ở xã hội; nhà ở xã hội riêng lẻ nhận, cùng dòng chung",
+           sorted(i for i in noxh if i.startswith("noxh-")))
+    with tempfile.TemporaryDirectory() as tmp:
+        got = run(social(house_table()), outlines(), tmp, "noxh_house")["plot"]
+        expect(got["status"] == "fail" and any("noxh-rieng-le-lo" in x and "120.0 m²" in x for x in got["details"]),
+               "nhà ở xã hội riêng lẻ trên lô 120 m²: rớt theo lô tối đa 70 m²", got)
+        sound = run(social(flat_table()), outlines(), tmp, "noxh_flat")
+        expect(sound["unit_area_max"]["status"] == "pass" and "unit_area_max" not in run(flat_table(), outlines(), tmp,
+                                                                                          "flat"),
+               "căn nhà ở xã hội 31 m² đạt mức 70 m²; chung cư thường không có phép này", sound["unit_area_max"])
+        cases = (({"max": 25, "max_raised": 28, "raised_share_max_pct": 10}, "fail", "quá 28 m²"),
+                 ({"max": 30, "max_raised": 35, "raised_share_max_pct": 10}, "fail", "quá 10 %"),
+                 ({"max": 30, "max_raised": 35, "raised_share_max_pct": 100}, "warn", "không nói ai cho vượt"))
+        for i, (value, want, words) in enumerate(cases):
+            got = run(social(flat_table()), outlines(), tmp, f"noxh_cap{i}", flat_cap(value))["unit_area_max"]
+            expect(got["status"] == want and any(words in x for x in got["details"]),
+                   f"căn 31,31 m² với mức {value['max']}/{value['max_raised']} m², {value['raised_share_max_pct']} %: "
+                   f"{want}", got)
+        d, o, _, _ = upper_floor_not_drawn(social(flat_table()), outlines())
+        got = run(d, o, tmp, "noxh_undrawn")["unit_area_max"]
+        expect(got["status"] == "warn" and any("tầng không có mặt bằng" in x for x in got["details"]),
+               "căn ở tầng không có mặt bằng: chưa đo được, cần xem, không im lặng đạt", got)
+        got = run(social(house_table()), outlines(), tmp, "noxh_house_150", flat_cap(150, "noxh-rieng-le-lo"))["plot"]
+        expect(got["status"] == "pass", "nhà ở xã hội riêng lẻ, lô 120 m² dưới mức 150 m² cài sẵn: đạt", got)
+    with tempfile.TemporaryDirectory() as tmp:  # the plot left out of the work: the skip names the plot cap too
+        d, o, _, _ = renovation_without_plot(social(house_table()), outlines())
+        got = run(d, o, tmp, "noxh_no_site")["plot"]
+    expect(got["status"] == "skip" and "lô tối đa 70 m²" in got["details"][0],
+           "nhà ở xã hội không có khu đất: dòng bỏ qua nêu cả lô tối đa 70 m²", got)
+    # The share of flats over the cap, with flats that could not be measured: 1 of 8 measured plus 2 unmeasured
+    # is 10 %, maybe 30 %; 2 of 8 measured is 25 % whatever; 1 of 10 is within 10 %.
+    expect(raised_share(1, 8, 2, 10) == ("unknown", 10.0) and raised_share(2, 8, 0, 10)[0] == "over"
+           and raised_share(2, 6, 2, 10)[0] == "over" and raised_share(1, 10, 0, 10) == ("within", 10.0),
+           "tỷ lệ căn vượt mức tính trên mọi căn, kể cả căn chưa đo được",
+           [raised_share(1, 8, 2, 10), raised_share(2, 8, 0, 10), raised_share(1, 10, 0, 10)])
+
+
 def main():
     passed, failed = [], []
 
@@ -286,12 +344,15 @@ def main():
            and hotel_one_exit(ex, dict(base, fire_resistance="V"), 100) is None,
            "khách sạn một lối theo 3.2.6.2 a")
     data_checks(expect)
+    regime_checks(expect)
     # A broken rules table is reported, not a traceback.
     broken = copy.deepcopy(RULES)
     broken["rules"][0].pop("clause")
     broken["rules"][1]["condition"] = []
+    broken["rules"][2]["applies"]["regime"] = ["xa_hoi"]  # not a regime of the data file
     errs = rules_errors(broken)
-    expect(len(errs) == 2 and not rules_errors(RULES), "bảng luật hỏng bị báo từng lỗi", errs)
+    expect(len(errs) == 3 and any("applies.regime" in e for e in errs) and not rules_errors(RULES),
+           "bảng luật hỏng bị báo từng lỗi, cả chế độ đặc thù lạ", errs)
     print(f"{len(passed)} passed, {len(failed)} failed")
     return 1 if failed else 0
 

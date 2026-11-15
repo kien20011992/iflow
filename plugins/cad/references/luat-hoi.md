@@ -24,7 +24,7 @@ mới. Áp cho mọi điểm bắt đầu, kể cả khi KTS mang phác thảo h
 | Bước | Ra gì | Mục ở dưới |
 |---|---|---|
 | 1. Nắm câu hỏi | `project.md`; danh mục nháp; khối "Cần anh gửi" | Nhận dự án |
-| 2. Xoay câu hỏi | Điều tra được; vướng mắc hay sót và bảy góc, mỗi dòng tra, tính hay hỏi | Thông tin cần tìm; Góc chung |
+| 2. Xoay câu hỏi | Điều tra được; vướng mắc của sổ tay (`scripts/so_tay.py`) và bảy góc, mỗi dòng tra, tính hay hỏi | Thông tin cần tìm; Góc chung |
 | 3. Đưa hướng, KTS chốt | Nhu cầu, phép tính sổ, vài cách xếp; bảng quyết định triển khai | Bài toán; Ý tưởng; Chốt quyết định triển khai |
 | 4. Ghi bảng số | Bảng số và đi thử của hướng đã chốt | Bảng số và danh mục |
 | 5. Chốt bộ tài liệu | Danh mục tờ, kèm nhãn và hàm vẽ | Bảng số và danh mục |
@@ -192,9 +192,14 @@ Góc không chạm gì trong dự án thì bỏ, không ghi.
 7. **Người dùng công trình dễ tổn thương.** Trẻ nhỏ, người già, người đi lại khó: ở mọi chỗ cao,
    trơn, nóng, có điện, có cạnh sắc. Đến từ: vòng A (người già) và vòng B3 (trẻ nhỏ).
 
-Mục riêng của từng loại nằm ở `overlooked` trong file dữ liệu, chỉ khi đã gặp ở hai đề
-cùng loại hoặc có nguồn. Điều mới gặp ở một đề nằm ở `overlooked_pending`: dùng làm ví dụ
-khi đi qua góc chung, không phải luật.
+Vướng mắc riêng của từng loại việc nằm ở sổ tay, trường `overlooked` của file dữ liệu. Mỗi
+mục có điều kiện áp (loại công trình và kiểu việc, thêm chế độ đặc thù như nhà ở xã hội),
+góc chung nó thuộc, cách xử lý và nguồn có hạng. Một mục vào sổ tay khi có một nguồn chính
+thức hay hai nguồn. `scripts/so_tay.py <type> <work> [--regime <giá trị>]` in sổ tay cho dự án.
+Ví dụ nhà ở xây mới có mục "tường cách ranh dưới 2,0 m thì không mở cửa sổ" dưới góc 4.
+Sổ tay chưa có loại việc (ví dụ khách sạn) thì nói rõ một dòng, đi bảy góc, tra có nguồn, ghi
+kết quả tra vào `project.md`; không tự ghi mục sổ tay lúc chạy. Điều mới gặp ở một đề nằm ở
+`overlooked_pending`: dùng làm ví dụ khi đi qua góc chung, không phải luật.
 
 ## Mỗi phương án và mỗi lựa chọn mang theo gì
 
@@ -303,7 +308,7 @@ Dùng bảng "Tra gì, hỏi gì" của `references/thiet-ke.md`, dòng 1 và 2,
 
 | Điều phải đi qua | Loại | Lấy từ đâu |
 |---|---|---|
-| Luật áp cho loại công trình | Luật | Lọc `vn.json` theo `applies.types`. Mỗi dòng còn lại là một điều phải đi qua, kèm đầu vào nó cần (`law_inputs`). Giấy phép đã duyệt thắng bảng. |
+| Luật áp cho loại công trình | Luật | Lọc `vn.json` theo `applies.types`, và theo `applies.regime` khi dự án có chế độ đặc thù (`law_inputs.regime`): dòng mang `applies.regime` chỉ áp khi chế độ của dự án nằm trong đó. Mỗi dòng còn lại là một điều phải đi qua, kèm đầu vào nó cần (`law_inputs`). Giấy phép đã duyệt thắng bảng. |
 | Công trình có thuộc phạm vi của từng quy chuẩn không | Luật, Suy | Tính các đầu vào mà ngưỡng phạm vi của dòng luật đòi (số tầng, chiều cao PCCC, khối tích, số người). Ngoài phạm vi thì ghi một dòng và bỏ các dòng luật đó. |
 | Điều chưa có dòng trong `vn.json` | Luật, Văn phòng | Tra văn bản. Chưa tra ra thì lấy dữ liệu theo loại với mức chắc của nó, rồi kiểm chéo lúc tra thông tin. |
 | Quy chế địa phương | Luật | Các dòng `dia-phuong-*`. |

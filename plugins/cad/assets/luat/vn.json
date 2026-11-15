@@ -1,7 +1,7 @@
 {
  "schema": "cad-rules/1",
  "country": "VN",
- "note": "Ngưỡng đọc từ bản gốc ngày 2026-11-13; chi tiết và trích nguyên văn trong file source của từng dòng. Trường binding: bat_buoc (mặc định), khuyen_khich, tu_nguyen; applies.recommended_types: loại nhà mà văn bản chỉ khuyến khích.",
+ "note": "Ngưỡng đọc từ bản gốc ngày 2026-11-13; chi tiết và trích nguyên văn trong file source của từng dòng. Trường binding: bat_buoc (mặc định), khuyen_khich, tu_nguyen; applies.recommended_types: loại nhà mà văn bản chỉ khuyến khích. applies.regime: danh sách chế độ đặc thù (regimes của assets/du-lieu-theo-loai.json); dòng chỉ áp khi law_inputs.regime của bảng số nằm trong đó. Các dòng noxh-*, nha-nhieu-can-*, luu-tru-* đọc ngày 2026-11-15.",
  "rules": [
   {
    "id": "q04-can-ho",
@@ -1380,6 +1380,341 @@
    "effective_from": "2021-07-05",
    "read_on": "2026-11-13",
    "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf (bản 2026); bản 2021 trên luatvietnam.vn"
+  },
+  {
+   "id": "noxh-can-ho-toi-da",
+   "what": "Diện tích sử dụng căn hộ nhà ở xã hội tối đa",
+   "check": "unit_area_max",
+   "value": {
+    "max": 70,
+    "max_raised": 77,
+    "raised_share_max_pct": 10
+   },
+   "unit": "m²",
+   "applies": {
+    "types": [
+     "apartment_building"
+    ],
+    "regime": [
+     "noxh",
+     "nha_o_llvt"
+    ]
+   },
+   "clause": "Điều 27 khoản 1 điểm b, c; đo theo Luật Nhà ở Điều 143 khoản 1",
+   "certainty": "goc",
+   "doc": "Nghị định 100/2024/NĐ-CP",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2024/7/42431/51162-1-2024911-912100-2024-nd-cp.pdf",
+   "note": "Tối thiểu 25 m² trùng dòng q04-can-ho. 77 m² là 70 m² cộng 10% (phép tính). Tỷ lệ 10% đếm trên số căn nhà ở xã hội của dự án. Văn bản không nói ai cho vượt 70 m²: căn trên 70 tới 77 m² là cần xem. Nhà ở lực lượng vũ trang áp qua Luật Nhà ở Điều 105 khoản 4. Câu chữ giữ nguyên trong 24/VBHN-BXD ngày 18/05/2026."
+  },
+  {
+   "id": "noxh-khep-kin",
+   "what": "Căn hộ nhà ở xã hội khép kín",
+   "check": null,
+   "value": null,
+   "unit": "",
+   "applies": {
+    "types": [
+     "apartment_building"
+    ],
+    "regime": [
+     "noxh",
+     "nha_o_llvt"
+    ]
+   },
+   "clause": "Điều 27 khoản 1 điểm a; nghĩa chữ theo Điều 28 khoản 2 điểm a",
+   "certainty": "cach_hieu",
+   "doc": "Nghị định 100/2024/NĐ-CP",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2024/7/42431/51162-1-2024911-912100-2024-nd-cp.pdf",
+   "note": "Văn bản không định nghĩa khép kín cho chung cư; Điều 28 khoản 2 điểm a giải thích cho dãy nhà một tầng là có phòng ở riêng, khu vệ sinh riêng. Cách hiểu: mỗi căn có khu vệ sinh riêng."
+  },
+  {
+   "id": "noxh-loai-nha",
+   "what": "Nhà ở xã hội theo dự án là chung cư; riêng lẻ chỉ ở xã vùng đồng bào dân tộc thiểu số và miền núi",
+   "check": null,
+   "value": null,
+   "unit": "",
+   "applies": {
+    "types": [
+     "house",
+     "apartment_building"
+    ],
+    "regime": [
+     "noxh",
+     "nha_o_llvt"
+    ]
+   },
+   "clause": "Điều 27 khoản 2; Luật Nhà ở Điều 82 khoản 1 điểm a",
+   "certainty": "goc",
+   "conflicts_with": "noxh-loai-nha-nq66",
+   "doc": "Nghị định 100/2024/NĐ-CP",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2024/7/42431/51162-1-2024911-912100-2024-nd-cp.pdf",
+   "note": "Plugin không thấy nơi xây; KTS cho biết. Nói khác Nghị quyết 66.15/2026/NQ-CP trong thời gian 13/02/2026–28/02/2027: chưa ngã ngũ bên nào thắng."
+  },
+  {
+   "id": "noxh-loai-nha-nq66",
+   "what": "Ở thành phố trực thuộc trung ương và phường: chung cư; nơi khác Hội đồng nhân dân tỉnh quyết loại nhà",
+   "check": null,
+   "value": null,
+   "unit": "",
+   "applies": {
+    "types": [
+     "house",
+     "apartment_building"
+    ],
+    "regime": [
+     "noxh",
+     "nha_o_llvt"
+    ]
+   },
+   "clause": "Điều 2 khoản 2; hiệu lực Điều 3 khoản 1, 2",
+   "certainty": "goc",
+   "conflicts_with": "noxh-loai-nha",
+   "doc": "Nghị quyết 66.15/2026/NQ-CP",
+   "effective_from": "2026-02-13",
+   "effective_to": "2027-02-28",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/6/468980-1772786260_v1_1772786565_signed.pdf",
+   "note": "Hết sớm hơn nếu luật hay nghị quyết của Quốc hội về cùng việc có hiệu lực trước 28/02/2027 (Điều 3 khoản 2). Nhà riêng lẻ ngoài thành phố và phường cần văn bản của Hội đồng nhân dân tỉnh."
+  },
+  {
+   "id": "noxh-rieng-le-lo",
+   "what": "Diện tích lô đất nhà ở xã hội riêng lẻ tối đa",
+   "check": "plot_area_max",
+   "value": 70,
+   "unit": "m²",
+   "applies": {
+    "types": [
+     "house"
+    ],
+    "regime": [
+     "noxh",
+     "nha_o_llvt"
+    ]
+   },
+   "clause": "Điều 27 khoản 2 điểm c",
+   "certainty": "goc",
+   "doc": "Nghị định 100/2024/NĐ-CP",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2024/7/42431/51162-1-2024911-912100-2024-nd-cp.pdf",
+   "note": "Áp cho nhà ở xã hội riêng lẻ theo dự án. Với nhà riêng lẻ do Hội đồng nhân dân tỉnh cho theo Nghị quyết 66.15, việc mức này vẫn áp là cách hiểu."
+  },
+  {
+   "id": "noxh-rieng-le-tong-san",
+   "what": "Hệ số sử dụng đất tối đa, nhà ở xã hội riêng lẻ",
+   "check": "floor_area_ratio_max",
+   "value": 2.0,
+   "unit": "lần",
+   "applies": {
+    "types": [
+     "house"
+    ],
+    "regime": [
+     "noxh",
+     "nha_o_llvt"
+    ]
+   },
+   "clause": "Điều 27 khoản 2 điểm c",
+   "certainty": "goc",
+   "doc": "Nghị định 100/2024/NĐ-CP",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2024/7/42431/51162-1-2024911-912100-2024-nd-cp.pdf",
+   "note": "Chặt hơn q01-tong-san (7 lần). Chỉ áp khi law_inputs.regime là noxh hay nha_o_llvt."
+  },
+  {
+   "id": "noxh-rieng-le-dia-phuong",
+   "what": "Mật độ, hệ số sử dụng đất, chiều cao nhà ở xã hội riêng lẻ theo quy hoạch nông thôn",
+   "check": "local_only",
+   "value": null,
+   "unit": "",
+   "applies": {
+    "types": [
+     "house"
+    ],
+    "regime": [
+     "noxh",
+     "nha_o_llvt"
+    ]
+   },
+   "clause": "Điều 27 khoản 2 điểm b",
+   "certainty": "dia_phuong",
+   "doc": "Nghị định 100/2024/NĐ-CP; quy hoạch nông thôn hay quy chế quản lý kiến trúc điểm dân cư nông thôn",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2024/7/42431/51162-1-2024911-912100-2024-nd-cp.pdf"
+  },
+  {
+   "id": "noxh-thuong-mai",
+   "what": "Phần kinh doanh dịch vụ, thương mại tối đa trong dự án nhà ở xã hội",
+   "check": null,
+   "value": {
+    "land_pct_of_residential_land": 20,
+    "floor_pct_of_residential_floor": 20
+   },
+   "unit": "%",
+   "applies": {
+    "types": [
+     "apartment_building"
+    ],
+    "regime": [
+     "noxh",
+     "nha_o_llvt"
+    ]
+   },
+   "condition": {
+    "funding_not_in": [
+     "von_dau_tu_cong",
+     "tai_chinh_cong_doan"
+    ]
+   },
+   "clause": "Luật Nhà ở Điều 85 khoản 2 điểm d; Nghị định 100/2024 Điều 23 khoản 3, 4",
+   "certainty": "goc",
+   "doc": "Luật Nhà ở 27/2023/QH15; Nghị định 100/2024/NĐ-CP",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/4/10/469209-1775794482_v1_1775811756_signed.pdf",
+   "note": "Mức đất dùng khi quy hoạch chi tiết có đất thương mại riêng; mức sàn dùng khi không có. Mức sàn không tính phần sinh hoạt chung (sinh hoạt cộng đồng, trạm y tế, nhà trẻ) và chỗ để xe theo QCVN 04. Nhiều khối được gom vào một hay vài khối. Không áp cho nhà lưu trú công nhân (Điều 98 khoản 1). Chưa có phép kiểm (định dùng commercial_share_max): bảng số chưa ghi phần sàn nào là thương mại, dịch vụ; điều kiện nguồn vốn (condition) cũng chưa có đầu vào."
+  },
+  {
+   "id": "noxh-day-tro",
+   "what": "Dãy nhà ở một tầng cho thuê của cá nhân: diện tích ở bình quân mỗi người, khép kín, cấp công trình",
+   "check": null,
+   "value": {
+    "area_per_person_min_m2": 8,
+    "excludes": "khu phụ",
+    "grade_min": "IV"
+   },
+   "unit": "m²/người",
+   "applies": {
+    "types": [
+     "house"
+    ],
+    "regime": [
+     "noxh_ca_nhan"
+    ]
+   },
+   "condition": {
+    "storeys_max": 1
+   },
+   "clause": "Điều 28 khoản 2",
+   "certainty": "goc",
+   "doc": "Nghị định 100/2024/NĐ-CP",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2024/7/42431/51162-1-2024911-912100-2024-nd-cp.pdf",
+   "note": "Khép kín là có phòng ở riêng, khu vệ sinh riêng. Mặt bằng phải bảo đảm giao thông, vệ sinh môi trường và khắc phục sự cố (điểm d)."
+  },
+  {
+   "id": "nha-nhieu-can-ho-so",
+   "what": "Hồ sơ thiết kế nhà nhiều tầng nhiều căn hộ cho thuê của cá nhân phải ghi số căn và diện tích",
+   "check": null,
+   "value": [
+    "tổng số căn hộ",
+    "số căn từng tầng",
+    "diện tích xây dựng mỗi căn",
+    "khu vực để xe",
+    "diện tích sử dụng chung từng tầng và cả nhà"
+   ],
+   "unit": "",
+   "applies": {
+    "types": [
+     "house"
+    ],
+    "regime": [
+     "noxh_ca_nhan",
+     "nha_nhieu_can_ca_nhan"
+    ]
+   },
+   "condition": {
+    "storeys_min": 2,
+    "units_max": 19
+   },
+   "clause": "Điều 4 khoản 1; Luật Nhà ở Điều 57 khoản 3; Nghị định 100/2024 Điều 28 khoản 1 điểm b",
+   "certainty": "goc",
+   "doc": "Thông tư 05/2024/TT-BXD",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/4/13/469222-1776072264_v1_1776073666_signed.pdf",
+   "note": "Áp cho mọi cá nhân xây nhà từ hai tầng, dưới 20 căn cho thuê, không riêng nhà ở xã hội. Còn phải đạt an toàn cháy theo tiêu chuẩn quốc gia về nhà ở riêng lẻ (điểm b): văn bản không nêu số hiệu tiêu chuẩn."
+  },
+  {
+   "id": "luu-tru-chuc-nang",
+   "what": "Nhà lưu trú công nhân là chung cư, có đủ khu chức năng phục vụ",
+   "check": null,
+   "value": [
+    "y tế",
+    "sinh hoạt văn hóa",
+    "sân chơi",
+    "thể dục, thể thao",
+    "dịch vụ, thương mại",
+    "tiện ích công cộng"
+   ],
+   "unit": "",
+   "applies": {
+    "types": [
+     "apartment_building"
+    ],
+    "regime": [
+     "nha_luu_tru_cong_nhan"
+    ]
+   },
+   "clause": "Điều 95 khoản 2 điểm c; Điều 96",
+   "certainty": "goc",
+   "doc": "Luật Nhà ở 27/2023/QH15",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/4/10/469209-1775794482_v1_1775811756_signed.pdf"
+  },
+  {
+   "id": "luu-tru-rao-cong",
+   "what": "Nhà lưu trú công nhân có tường rào cách ly, lối đi và cổng riêng với khu sản xuất",
+   "check": null,
+   "value": null,
+   "unit": "",
+   "applies": {
+    "types": [
+     "apartment_building"
+    ],
+    "regime": [
+     "nha_luu_tru_cong_nhan"
+    ]
+   },
+   "clause": "Luật Nhà ở Điều 95 khoản 2 điểm d; Nghị định 100/2024 Điều 59 khoản 2, 3",
+   "certainty": "goc",
+   "doc": "Luật Nhà ở 27/2023/QH15; Nghị định 100/2024/NĐ-CP",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2024/7/42431/51162-1-2024911-912100-2024-nd-cp.pdf",
+   "note": "Khoảng cách của cổng và lối riêng phải bảo đảm phòng cháy, chữa cháy (Điều 59 khoản 2)."
+  },
+  {
+   "id": "luu-tru-cay-xanh",
+   "what": "Dải cây xanh cách ly quanh khu nhà lưu trú công nhân",
+   "check": null,
+   "value": 10,
+   "unit": "m",
+   "applies": {
+    "types": [
+     "apartment_building"
+    ],
+    "regime": [
+     "nha_luu_tru_cong_nhan"
+    ]
+   },
+   "clause": "Điều 59 khoản 4",
+   "certainty": "goc",
+   "doc": "Nghị định 100/2024/NĐ-CP",
+   "effective_from": "2024-08-01",
+   "read_on": "2026-11-15",
+   "source": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2024/7/42431/51162-1-2024911-912100-2024-nd-cp.pdf",
+   "note": "Chiều rộng tối thiểu, đo trên mặt bằng tổng thể. Khoảng cách an toàn môi trường khác theo pháp luật môi trường (khoản 1, 5)."
   }
  ]
 }

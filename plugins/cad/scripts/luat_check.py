@@ -13,7 +13,9 @@ A check fails only when its rule row was read in the original text
 input it needs (fire-resistance grade, fire-safety height, people per floor…,
 from `law_inputs`) is given. Otherwise it asks for a look: missing inputs,
 weaker certainty, texts that disagree, a result just under a limit, or a
-limit each city sets for itself.
+limit each city sets for itself. A row that names special regimes
+(`applies.regime`, social housing for one) applies only to a table whose
+`law_inputs.regime` it lists.
 
 It reads the file and the table the way plan_check.py does (same unrolling,
 same room outlines), never through the drawing library.
@@ -79,6 +81,10 @@ def rules_errors(rules):
             errs.append(f"{rid}: applies.types phải là một danh sách")
         if r.get("condition") is not None and not isinstance(r["condition"], dict):
             errs.append(f"{rid}: condition phải là object hay null")
+        reg = r.get("applies", {}).get("regime") if isinstance(r.get("applies"), dict) else None
+        if reg is not None and not (isinstance(reg, list) and reg and set(reg) <= set(DATA["regimes"]["values"])):
+            errs.append(f"{rid}: applies.regime phải là danh sách các chế độ của file dữ liệu "
+                        f"({', '.join(DATA['regimes']['values'])})")
     return errs
 
 
@@ -93,11 +99,14 @@ class Law:
         storeys = len([x for x in lv if x["kind"] not in ("roof", "basement")])
         basements = len([x for x in lv if x["kind"] == "basement"])
         ppl = self.inputs.get("people_per_floor")
+        regime = self.inputs.get("regime")  # social housing and its kin; none for every other building
         self.rows = []
         for r in rules["rules"]:
             a = r["applies"]
             if self.kind not in a.get("types", []) or r["effective_from"] > self.date \
                     or (r.get("effective_to") and self.date > r["effective_to"]):
+                continue
+            if "regime" in a and regime not in a["regime"]:
                 continue
             if "people_per_floor_over" in a and not (ppl is not None and ppl > a["people_per_floor_over"]):
                 continue
@@ -213,6 +222,15 @@ USE_CLASS = {"private": "living", "shared": "living", "wet": "wet", "service": "
 def result(key, title, bad, warn=(), skip=None):
     status = "skip" if skip else "fail" if bad else "warn" if warn else "pass"
     return {"id": key, "title": title, "status": status, "details": [skip] if skip else list(bad) + list(warn)}
+
+
+def raised_share(raised, measured, unmeasured, pct):
+    """Whether flats over the cap make more than `pct` % of all flats, when `unmeasured` flats could not be
+    measured: "over" when even counting every unmeasured flat as under the cap the share is above `pct`,
+    "unknown" when it depends on the unmeasured flats, "within" otherwise; with the lowest share."""
+    total = measured + unmeasured
+    low, high = raised / total * 100, (raised + unmeasured) / total * 100
+    return ("over" if low > pct + 1e-9 else "unknown" if high > pct + 1e-9 else "within"), low
 
 
 def _more_or_fewer(rise, n, h, lo, hi, tread):
@@ -469,6 +487,29 @@ def check(dxf_path, d, rules):
                 return "/".join(parts[:k])
         return None
 
+    def units_on(n):
+        """The flats (clusters of kind "unit") on level n, each with its rooms."""
+        units = {}
+        for r in flat[n]["rooms"]:
+            u = unit_of(r["id"])
+            if u and clusters[u.split("/")[-1].split("#")[0]].get("kind") == "unit":
+                units.setdefault(u, []).append(r)
+        return units
+
+    def flats(n, rule, warn):
+        """Each flat on plan n with its area, the sum of its rooms' outlines, and how many flats could not
+        be added up because a room has no outline (each said in `warn`)."""
+        items, missing = [], 0
+        for u, rs in units_on(n).items():
+            areas = [area(n, r) for r in rs]
+            if None in areas:
+                missing += 1
+                warn.append(f"{n} {u}: {areas.count(None)} phòng không có đường bao trên X-AREA, "
+                            f"chưa cộng được diện tích căn {tag(rule)}")
+            else:
+                items.append((u, sum(areas)))
+        return items, missing
+
     # 1. Flat and bedroom areas.
     for check_key, title in (("unit_area_min", "Diện tích căn hộ tối thiểu"),
                              ("bedroom_area_min", "Diện tích phòng ngủ tối thiểu")):
@@ -479,19 +520,7 @@ def check(dxf_path, d, rules):
         bad, warn = [], []
         for n in plans:
             if check_key == "unit_area_min":
-                units = {}
-                for r in flat[n]["rooms"]:
-                    u = unit_of(r["id"])
-                    if u and clusters[u.split("/")[-1].split("#")[0]].get("kind") == "unit":
-                        units.setdefault(u, []).append(r)
-                items = []
-                for u, rs in units.items():
-                    areas = [area(n, r) for r in rs]
-                    if None in areas:
-                        warn.append(f"{n} {u}: {areas.count(None)} phòng không có đường bao trên X-AREA, "
-                                    f"chưa cộng được diện tích căn {tag(rule)}")
-                    else:
-                        items.append((u, sum(areas)))
+                items, _ = flats(n, rule, warn)
             else:
                 items = [(r["id"], area(n, r)) for r in flat[n]["rooms"]
                          if r["use"] == "private" and (unit_of(r["id"]) or law.kind == "apartment")]
@@ -504,6 +533,41 @@ def check(dxf_path, d, rules):
             add(check_key, title, [], skip="không có phòng")
         else:
             add(check_key, title, bad, warn)
+
+    # 1b. The largest flat a special regime allows. Social housing: up to `max`, and up to `max_raised` for
+    # no more than `raised_share_max_pct` % of the flats; the text names nobody who allows the raise.
+    for rule in law.rows_for("unit_area_max")[:1]:
+        v, bad, warn, sizes, unmeasured = rule["value"], [], [], [], 0
+        for n in plans:
+            items, missing = flats(n, rule, warn)
+            sizes += [(n, u, a) for u, a in items]
+            unmeasured += missing
+        undrawn = {n: len(units_on(n)) for n in names if n not in plans and units_on(n)}
+        if undrawn:
+            unmeasured += sum(undrawn.values())
+            warn.append(f"{sum(undrawn.values())} căn ở tầng không có mặt bằng ({', '.join(undrawn)}): chưa đo được "
+                        f"diện tích, chưa tính {tag(rule)}")
+        raised = []
+        for n, u, a in sizes:
+            if a > v["max_raised"] + 0.005:
+                law.put(rule, bad, warn, f"{n} {u}: {a:.2f} m² quá {v['max_raised']} m² {tag(rule)}")
+            elif a > v["max"] + 0.005:
+                raised.append(f"{n} {u} {a:.2f} m²")
+        if raised:
+            pct = v["raised_share_max_pct"]
+            verdict, share = raised_share(len(raised), len(sizes), unmeasured, pct)
+            line = (f"{len(raised)}/{len(sizes) + unmeasured} căn của bảng số rộng hơn {v['max']} m² "
+                    f"({', '.join(raised)}): {share:.0f} % số căn")
+            if verdict == "over":
+                law.put(rule, bad, warn, f"{line}, quá {pct} % {tag(rule)}")
+            elif verdict == "unknown":
+                warn.append(f"{line}; {unmeasured} căn chưa đo được nên chưa biết có quá {pct} % không {tag(rule)}")
+            else:
+                warn.append(f"{line}, trong mức {pct} %; văn bản không nói ai cho vượt {v['max']} m² {tag(rule)}")
+        if sizes or warn:
+            add("unit_area_max", "Diện tích căn hộ tối đa", bad, warn)
+        else:
+            add("unit_area_max", "Diện tích căn hộ tối đa", [], skip="không có căn hộ trên mặt bằng")
 
     # 2. Stairs and room heights: the same checks as without a drawing (check_data).
     out.append(stairs_result(law, d, flat, elev))
@@ -701,6 +765,9 @@ def check(dxf_path, d, rules):
                 warn.append(f"mật độ {dens:.1f} % dưới mức tối thiểu {item['value']} % của đề")
             if item["name"] == "density_max_pct" and dens > item["value"]:
                 bad.append(f"mật độ {dens:.1f} % vượt mức tối đa {item['value']} % của đề")
+        for r in law.rows_for("plot_area_max"):
+            if plot > r["value"] + 0.05:
+                law.put(r, bad, warn, f"lô {plot:.1f} m² quá {r['value']} m² {tag(r)}")
         for r in law.rows_for("floor_area_ratio_max"):
             total = sum(foot[n] for n in above)
             if total > r["value"] * plot:
@@ -728,8 +795,9 @@ def check(dxf_path, d, rules):
                 law.put(r, bad, warn, f"lùi {gap:.0f} mm so với cạnh giáp đường, cần ≥ {need:.0f} mm {tag(r)}")
         add("plot", "Mật độ, tổng sàn, khoảng lùi", bad, warn)
     elif d["project"]["type"] != "apartment":  # a flat has no plot of its own; anything else says what went unchecked
+        cap = [f"lô tối đa {r['value']} m² {tag(r)}" for r in law.rows_for("plot_area_max")]
         add("plot", "Mật độ, tổng sàn, khoảng lùi", [], skip="không có khu đất: chưa kiểm mật độ, tổng sàn, "
-            "khoảng lùi; việc thêm tầng hay nới chỗ xây thì đưa khu đất vào bảng số")
+            "khoảng lùi" + "".join(f", {c}" for c in cap) + "; việc thêm tầng hay nới chỗ xây thì đưa khu đất vào bảng số")
 
     # 7. Lifts and parking for flats.
     unit_keys = {(n, unit_of(r["id"])) for n in names for r in flat[n]["rooms"]
