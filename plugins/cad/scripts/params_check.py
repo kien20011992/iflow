@@ -31,7 +31,7 @@ SHAFT_KINDS = ("lift", "duct", "garbage", "other")
 DIRS = ("+x", "-x", "+y", "-y")
 ROTATIONS = (0, 90, 180, 270)
 MIRRORS = ("none", "x", "y")
-SOURCES = ("user", "owner", "discipline", "drawing", "model", "default")  # a discipline names its party in its own field
+SOURCES = ("user", "owner", "discipline", "drawing", "office", "model", "default")  # a discipline names its party in its own field
 PEOPLE = ("user", "owner", "discipline", "drawing")  # the architect's own drawing is the architect's word
 DATA_FILE = pathlib.Path(__file__).resolve().parents[1] / "assets" / "du-lieu-theo-loai.json"
 LOOKS = DIRS
@@ -197,6 +197,10 @@ def is_person(v):
 
 def check_provenance(obj, path, rep):
     if isinstance(obj, dict):
+        if obj.get("by") == "office" and not path.startswith(("defaults.", "assemblies.")):
+            rep.err(f"{path}.by", "by: office chỉ dùng cho ô quy ước, ô quyết định (defaults) và bảng cấu tạo, "
+                                  "chép từ thư viện văn phòng")
+            return
         if "by" not in obj:
             rep.err(f"{path}.by", f"thiếu by: ghi ai chốt số này ({', '.join(SOURCES)})")
         elif not by_ok(obj["by"]):
@@ -397,7 +401,10 @@ def stage_shape(d, rep):
                 work = proj.get("work")  # a bad `work` is named by one_of above
                 cell = keys[k].get(work) if work in WORKS else None
                 kind = cell.get("kind", keys[k]["kind"]) if isinstance(cell, dict) else keys[k]["kind"]
-                if kind in ("measure", "decision") and not is_person(v.get("by")):
+                office = v.get("by") == "office"  # the office's habit, nodded once: a choice, never a measurement
+                if kind == "measure" and office:
+                    rep.err(f"defaults.{k}.by", "ô này là số đo với dự án này: thư viện văn phòng không thay số đo, ghi số đo được với by: user")
+                elif kind in ("measure", "decision") and not (is_person(v.get("by")) or (office and kind == "decision")):
                     rep.err(f"defaults.{k}.by", f"ô này là {kind} với dự án này: số người đưa hay đo được, ghi by: user, owner hay discipline")
 
     site = d.get("site")

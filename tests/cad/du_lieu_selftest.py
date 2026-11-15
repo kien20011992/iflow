@@ -102,13 +102,32 @@ def main():
           and du_lieu.lay(du_an("hotel", "new"), "foundation") == "pile"
           and du_lieu.lay(du_an("house", "new"), "foundation", used) == "strip" and "AI chọn" in used["foundation"][2],
           "kiểu móng: chung cư, khách sạn móng cọc; nhà ở theo số AI chọn, móng băng, và nói ra")
-    # Splitting a stair the table leaves without risers: a target riser the model picks, and at most
-    # 18 risers a flight, both conventions.
-    used, rows = {}, du_lieu.DATA["defaults"]
-    check(du_lieu.lay(du_an("house", "new"), "riser_target", used) == 175 and "AI chọn" in used["riser_target"][2]
+    # Splitting a stair the table leaves without risers: a target riser (170 with its source for a new
+    # house, the model's 175 where no source is held), and at most 18 risers a flight, both conventions.
+    used, used2, rows = {}, {}, du_lieu.DATA["defaults"]
+    check(du_lieu.lay(du_an("house", "new"), "riser_target", used) == 170 and "có nguồn" in used["riser_target"][2]
+          and du_lieu.lay(du_an("hotel", "new"), "riser_target", used2) == 175 and "AI chọn" in used2["riser_target"][2]
           and du_lieu.lay(du_an("hotel", "new"), "flight_risers_max") == 18
           and rows["riser_target"]["kind"] == rows["flight_risers_max"]["kind"] == "convention",
-          "cổ bậc mục tiêu 175 (AI chọn) và tối đa 18 bậc một vế, đều là quy ước")
+          "cổ bậc mục tiêu: nhà ở 170 có nguồn, khách sạn 175 AI chọn; tối đa 18 bậc một vế; đều là quy ước")
+    # The office's habit (by: office) stands for a decision, never for a measurement.
+    door = du_lieu.lay({**du_an("house", "new"), "defaults": {"door_head_interior": {"value": 2200, "by": "office"}}},
+                       "door_head_interior")
+    try:
+        du_lieu.lay({**du_an("apartment", "renovation"), "defaults": {"wet_ceiling_drop": {"value": 300, "by": "office"}}},
+                    "wet_ceiling_drop")
+        refused = False
+    except ValueError as e:
+        refused = "thư viện văn phòng" in str(e)
+    check(door == 2200 and refused, "thói quen văn phòng nhận cho ô quyết định, không thay số đo")
+    # The six cells researched for a new house (part 14 of the program): a value, a certainty from the
+    # list, a source when sourced, the word "Ước" when not.
+    six = ("riser_target", "flight_risers_max", "guard_height", "wet_ceiling_drop", "ceiling_service_gap", "wet_floor_drop")
+    cells = [du_lieu.DATA["defaults"][k]["house_new"] for k in six]
+    check(all(c["value"] is not None and c["certainty"] in du_lieu.DATA["certainty_values"]
+              and (c.get("source") if c["certainty"] in ("có nguồn", "thông lệ, có nguồn") else c.get("note", "").startswith("Ước"))
+              for c in cells),
+          "sáu ô của nhà ở riêng lẻ xây mới có số, mức chắc trong danh sách, nguồn hay chữ Ước")
     # A bare flat fitted out (fit_out): the structure stands, so its slab, beams and wet floors are as cast.
     used = {}
     check(du_lieu.lay(du_an("apartment", "fit_out"), "wet_floor_drop", used) == 0

@@ -13,7 +13,7 @@ two sections, the long one of the sample and a cross one through the stair.
      instead of leaving the stair out;
    - risers given per flight put the landing where the table says (9 of 23);
      a stair without risers is split from the storey height by the target riser
-     of the data (175: 3600 makes 21), marked as chosen by the model, never 18;
+     of the data (170 for a new house: 3600 makes 22), marked as chosen by the model, never 18;
    - an `assemblies` table comes out as a legend with every code and layer and a
      tag for each coded floor; without one the sheet says it has none;
    - a strip footing from the data is not drawn, a label names who draws it; one
@@ -159,7 +159,7 @@ def part_one():
             st.pop("risers", None)
     fl = bang_so.Floor(d3, "L1")
     st = fl.stairs[0]
-    want = math.ceil(3600 / 175)
+    want = math.ceil(3600 / mat_cat.du_lieu.lay(d3, "riser_target"))  # the data's target riser for a new house
     _, todo3, _ = draw(d3, "1-1")
     say(st["risers"] == want and st["risers_by"] == "model" and any(f"{want} bậc" in t and "*" in t for t in todo3),
         f"thang thiếu số bậc: chia {want} bậc theo cổ bậc mục tiêu, ghi AI chọn, không lấy 18",

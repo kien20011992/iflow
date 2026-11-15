@@ -48,9 +48,10 @@ def lay(d, key, used=None):
     w = row.get(work, {})
     kind = w.get("kind", row["kind"])
     own = d.get("defaults", {}).get(key)
-    if own is not None and kind in ("measure", "decision") and not nguoi_dua(own.get("by")):
-        raise ValueError(f"{key} ({row['what']}): là {kind} nên ghi by của người đưa hay đo (user, owner, discipline), "
-                         f"không ghi số của AI ở defaults")
+    office = own is not None and own.get("by") == "office"  # the office's habit: stands for a choice, never a measurement
+    if own is not None and kind in ("measure", "decision") and not (nguoi_dua(own.get("by")) or (office and kind == "decision")):
+        raise ValueError(f"{key} ({row['what']}): là {kind} nên ghi by của người đưa hay đo (user, owner, discipline)"
+                         + (", thư viện văn phòng không thay số đo" if office else ", không ghi số của AI ở defaults"))
     if own is not None:
         value, src = own["value"], f"bảng số của dự án, by: {own.get('by')}"
     elif k and row.get(k, {}).get("value") is not None:

@@ -28,11 +28,14 @@ plugin: nhà phố ba tầng, chung cư chín tầng, khách sạn B&B.
   dùng skill là KTS), `discipline` (bên làm một bộ môn; tên bên ghi ở trường
   `discipline` của chính đối tượng, ví dụ `"by": "discipline", "discipline":
   "kết cấu"`), `drawing` (đọc từ bản vẽ của chính KTS bằng
-  `scripts/doc_ban_ve.py`), `model` (AI chọn) hoặc `default` (lấy mặc định của
-  dữ liệu). Thiếu `by` là lỗi, `params_check.py` nêu đúng đường dẫn. Bốn loại
+  `scripts/doc_ban_ve.py`), `office` (thói quen văn phòng KTS đã gật, chép từ
+  thư viện văn phòng bằng `scripts/van_phong.py chep`; nhận cho ô quy ước và ô
+  quyết định, không bao giờ cho số đo), `model` (AI chọn) hoặc `default` (lấy
+  mặc định của dữ liệu). Thiếu `by` là lỗi, `params_check.py` nêu đúng đường dẫn. Bốn loại
   đầu là người đưa: bản vẽ của KTS là lời KTS. Hai loại sau mang dấu `*` trên
   tờ lát sàn, tờ trần và bảng cửa. Số nào thắng: lời KTS (`user`, `owner`,
-  `discipline`), rồi bản vẽ (`drawing`), rồi mặc định; lời KTS lệch bản vẽ thì
+  `discipline`), rồi bản vẽ (`drawing`), rồi thói quen văn phòng (`office`), rồi
+  mặc định; lời KTS lệch bản vẽ thì
   giữ lời KTS và nói ra. `grid` và
   `drawings` không mang `by`. Mục đang chờ người dùng chọn mang
   `"pending": true`. `note` là ghi chú tự do.
@@ -147,7 +150,7 @@ Mọi đối tượng, trừ lần đặt cụm, có `id` không trùng trong t�
 | `walls` | `from`, `to`, `type`, `align` | `align`: `center` canh tim; `left` hay `right` là tường nằm bên trái hay bên phải đường từ `from` tới `to`. |
 | `columns` | `type`, `at` | `at` là tâm cột. |
 | `openings` | `wall`, `type`, `offset`, `hinge`, `swing` | `offset` tính từ đầu `from` của tường tới mép ô cửa. `hinge`: bản lề ở phía `start` hay `end`. `swing`: cánh mở về bên `left` hay `right` của tường. |
-| `stairs` | `type`, `start`, `dir`, `turn`, `up_to`, `risers` | `start` là mép bậc đầu, phía tường. `dir`: `+x`, `-x`, `+y`, `-y`. `up_to`: tên tầng trên, hoặc `next` khi thang nằm trong cụm đặt lên nhiều tầng. `risers`: số bậc cả tầng; thiếu thì thư viện chia theo cổ bậc mục tiêu `riser_target` và ghi là AI chọn. `flights` (không bắt buộc): số bậc từng vế, cộng ra `risers`. `escape: false` khi thang không nằm trên đường thoát nạn; `outside: true` khi thang ở ngoài nhà. |
+| `stairs` | `type`, `start`, `dir`, `turn`, `up_to`, `risers` | `start` là mép bậc đầu, phía tường. `dir`: `+x`, `-x`, `+y`, `-y`. `up_to`: tên tầng trên, hoặc `next` khi thang nằm trong cụm đặt lên nhiều tầng. `risers`: số bậc cả tầng; thiếu thì thư viện chia theo cổ bậc mục tiêu `riser_target` của dữ liệu (nói nguồn của số đó), số bậc ghi là AI chia. `flights` (không bắt buộc): số bậc từng vế, cộng ra `risers`. `escape: false` khi thang không nằm trên đường thoát nạn; `outside: true` khi thang ở ngoài nhà. |
 | `rooms` | `name`, `at`, `use`, `need_area` | `at` là một điểm nằm trong phòng; đường bao do script dò từ tường. `use`: `private`, `shared`, `wet`, `service`, `circulation`, `outdoor`. `need_area`: diện tích đề yêu cầu, m². |
 | `shafts` | `kind`, `from`, `to` | Hộp kỹ thuật hình chữ nhật: `lift`, `duct`, `garbage`, `other`. |
 | `voids` | `from`, `to`, `floor` | Giếng trời hay ô thông tầng; `floor` là `none` hay `glass`. |

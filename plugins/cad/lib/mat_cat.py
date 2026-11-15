@@ -49,7 +49,7 @@ def nguoi(d, k):
     """The size `k` was given by a person (the architect, the owner, the structural engineer),
     in `structure` or in the table's own `defaults`."""
     e = d.get("structure", {}).get(k) or d.get("defaults", {}).get(k)
-    return isinstance(e, dict) and du_lieu.nguoi_dua(e.get("by"))
+    return isinstance(e, dict) and (du_lieu.nguoi_dua(e.get("by")) or e.get("by") == "office")  # office: nodded, not "*"
 
 
 def tren_dat(d):
@@ -789,8 +789,10 @@ def ve_lat_cat(L, d, lat, todo):
         lines.append(f"Thang {one['id']} ({one['level']}): {one['risers']} bậc{mark}, cổ bậc {one['tread_h']:.0f}"
                      + (f", vế {' + '.join(map(str, one['flights']))} bậc" if len(one["flights"]) > 1 else ""))
         if mark:
+            used = {}
+            target = du_lieu.lay(d, "riser_target", used)
             todo.append(f"mặt cắt: thang {one['id']} ({one['level']}) chia {one['risers']} bậc * theo cổ bậc mục tiêu "
-                        f"{du_lieu.lay(d, 'riser_target')} (AI chọn); KTS xác nhận số bậc")
+                        f"{target} ({used['riser_target'][2]}); số bậc do AI chia, KTS xác nhận")
     starred = any(S["stars"]) or any(not du_lieu.nguoi_dua(one["by"]) for one in lat["stairs"])
     if starred:
         lines.append(SAO)

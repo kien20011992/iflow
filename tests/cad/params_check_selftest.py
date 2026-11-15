@@ -458,6 +458,20 @@ def drawing_confirmed_as_text(d):
     return "doc.A.dxf.confirmed"
 
 
+def measure_from_office(d):
+    d["project"]["work"] = "renovation"
+    d["defaults"] = {"wet_ceiling_drop": {"value": 300, "by": "office"}}  # renovated: a measurement
+    for k in ("slab", "beam"):
+        d["structure"][k]["by"] = "user"
+    return ("defaults.wet_ceiling_drop.by", "thư viện văn phòng")
+
+
+def office_on_a_level(d):
+    d["levels"][0]["by"] = "office"  # a storey height is no office habit
+    return "levels[0].by"
+
+
+DEFECTS += [("pho-da-nang.json", measure_from_office), ("pho-da-nang.json", office_on_a_level)]
 DEFECTS += [("pho-da-nang.json", f) for f in (section_from_unknown_drawing, section_opening_without_height,
                                                section_stair_up_not_a_direction, section_stair_flights_as_text,
                                                drawing_entry_not_a_table, drawing_confirmed_as_text)]

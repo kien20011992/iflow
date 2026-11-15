@@ -111,7 +111,12 @@ pointer, not a source of truth.
    [bang-so.md](../../references/bang-so.md) shows — a section taken from a
    drawing names it in `from` — and the `sheets`. Who wins: the architect's
    own words, then their drawing, then the data's defaults.
-5. **List what is still missing, for the whole plan at once:** `uv run
+5. **List what is still missing, for the whole plan at once.** First copy
+   the office's habits into the table: `uv run
+   ${CLAUDE_SKILL_DIR}/../../scripts/van_phong.py chep <project folder>`
+   (`by: office`, once the table says the building type; what the project
+   already holds stays; a habit kept for another building type is only
+   named, to glance at in the round; an empty library says so). Then `uv run
    ${CLAUDE_SKILL_DIR}/../../scripts/thieu.py <project folder>`. It sorts
    each item: what the architect has and has not given, the real choices
    with a proposal, and what the table still lacks.
@@ -119,8 +124,11 @@ pointer, not a source of truth.
    the choices that live inside one document (where the cut runs and which
    way it looks when the request did not say, the type of rail, the door
    heights on the cut), and, last, one question: which of these answers
-   are the office's habit, to be kept for its next projects (record them
-   in `project.md`). Never ask what `project.md`, `params.json` or the
+   are the office's habit, for every project or for this kind of building.
+   Record each one the architect nods with `uv run
+   ${CLAUDE_SKILL_DIR}/../../scripts/van_phong.py ghi <key> <value>
+   --nguon "<project, their words>" [--loai <building type>]`; a
+   measurement never goes in. Never ask what `project.md`, `params.json` or the
    drawing already holds. Write the answers into `params.json` with
    `by: user`, run `thieu.py` again; when it lists nothing, build.
 

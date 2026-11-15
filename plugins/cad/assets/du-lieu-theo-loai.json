@@ -1,8 +1,9 @@
 {
   "schema": "cad-type-data/1",
-  "note": "Mặc định, danh mục nháp, giấy tờ cần xin theo loại công trình, cho references/luat-hoi.md và mục 'Ô quyết định' của mỗi file nghề references/khau/<tên>.md. Code khâu đọc file này qua lib/du_lieu.py. Luật không chứa số; số nằm ở đây. Mỗi ô mang một trong bốn mức chắc trong 'certainty_values'. Ô trống ghi 'chưa có — hỏi hoặc dùng chung'; khi đó dùng 'common', 'common' cũng trống thì làm theo 'kind' (bảng 'kinds'). Trường 'origin' nói ô đến từ đâu; ô chỉ gặp ở một đề mang mức 'một đề, chưa có nguồn', không gọi là thông lệ. Ô 'new', 'renovation' và 'fit_out' (khi có) là lớp kiểu việc, đọc sau ô của loại và trước 'common'; ô kiểu việc có thể đổi 'kind', như cải tạo biến một số thiết kế thành số đo. Trường 'model_pick' (chỉ ở ô design_number và convention) là số AI chọn sẵn để khâu vẽ được khi mọi ô của loại và 'common' còn trống; dùng nó thì ghi by: model và đọc ra 'AI chọn, chưa có nguồn'. Trường 'check_against' liệt kê ô khác hay dòng luật ('vn:<id>' trong assets/luat/vn.json) phải kiểm chéo trước khi trình.",
+  "note": "Mặc định, danh mục nháp, giấy tờ cần xin theo loại công trình, cho references/luat-hoi.md và mục 'Ô quyết định' của mỗi file nghề references/khau/<tên>.md. Code khâu đọc file này qua lib/du_lieu.py. Luật không chứa số; số nằm ở đây. Mỗi ô mang một trong năm mức chắc trong 'certainty_values'. Ô trống ghi 'chưa có — hỏi hoặc dùng chung'; khi đó dùng 'common', 'common' cũng trống thì làm theo 'kind' (bảng 'kinds'). Trường 'origin' nói ô đến từ đâu; ô chỉ gặp ở một đề mang mức 'một đề, chưa có nguồn', không gọi là thông lệ. Ô 'new', 'renovation' và 'fit_out' (khi có) là lớp kiểu việc, đọc sau ô của loại và trước 'common'; ô kiểu việc có thể đổi 'kind', như cải tạo biến một số thiết kế thành số đo. Trường 'model_pick' (chỉ ở ô design_number và convention) là số AI chọn sẵn để khâu vẽ được khi mọi ô của loại và 'common' còn trống; dùng nó thì ghi by: model và đọc ra 'AI chọn, chưa có nguồn'. Trường 'check_against' liệt kê ô khác hay dòng luật ('vn:<id>' trong assets/luat/vn.json) phải kiểm chéo trước khi trình.",
   "certainty_values": [
     "có nguồn",
+    "thông lệ, có nguồn",
     "thông lệ, chưa có nguồn",
     "một đề, chưa có nguồn",
     "chưa có — hỏi hoặc dùng chung"
@@ -206,7 +207,7 @@
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Vẫn là số thiết kế, nhưng tính từ ống và thiết bị đo được trên trần, không lấy thông lệ."},
       "fit_out": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Vẫn là số thiết kế, nhưng tính từ ống và thiết bị đã lắp dưới sàn, đo được, không lấy thông lệ."},
-      "house_new": {"value": 100, "certainty": "một đề, chưa có nguồn", "origin": "a2"},
+      "house_new": {"value": 100, "certainty": "thông lệ, chưa có nguồn", "note": "Ước. Khung trần chìm Vĩnh Tường Basi với tấm 9 mm dày khoảng 50 (cỡ thanh đọc từ catalog bị lẫn cột), cộng phần dư cho ty treo và đèn. Có máy lạnh âm trần hay ống gió thì lấy theo catalog máy, không lấy 100."},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
@@ -232,7 +233,7 @@
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "renovation": {"value": null, "kind": "measure", "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Đo theo hiện trạng: ghi ceiling_height đo được của khu ướt vào bảng số."},
       "fit_out": {"value": null, "kind": "measure", "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Ống của tầng trên đã lắp dưới sàn: đo đáy ống thấp nhất trong khu ướt, ghi ceiling_height của khu ướt vào bảng số."},
-      "house_new": {"value": 300, "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "Để đi ống thoát của chính khu ướt trong trần."},
+      "house_new": {"value": 300, "certainty": "thông lệ, chưa có nguồn", "note": "Ước. Không nguồn Việt nào ghi thẳng mức hạ. Chỗ dựa gián tiếp: TCVN 13967 cho phòng ở 2,6 m và khu vệ sinh 2,3 m; NCC Úc cho 2,4 và 2,1 m; cả hai chênh 300. Ống thoát 90–110 dốc 2% cần khoảng 200–250. Luôn kiểm trần khu ướt ≥ 2300."},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Ống trong trần khu ướt thường là của căn tầng trên. Gặp ở b3."},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
@@ -247,7 +248,7 @@
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "renovation": {"value": 0, "note": "Không hạ được sàn kết cấu có sẵn: giữ cốt cũ, nâng vùng quanh, hay nâng riêng bệ thiết bị.", "certainty": "thông lệ, chưa có nguồn", "origin": "a2 (phần cải tạo), b3"},
       "fit_out": {"value": 0, "note": "Sàn kết cấu đã đổ, không hạ được: chỗ chủ đầu tư đã hạ sẵn thì đo và ghi vào bảng số; còn lại giữ cốt, nâng vùng quanh hay nâng riêng bệ thiết bị.", "certainty": "thông lệ, chưa có nguồn", "origin": "a2 (phần cải tạo), b3: cùng lý do, sàn kết cấu có sẵn"},
-      "house_new": {"value": 50, "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "Thấp hơn phòng kề. Chỉ làm được khi đổ sàn mới; ghi cho bên kết cấu biết."},
+      "house_new": {"value": 30, "certainty": "thông lệ, chưa có nguồn", "note": "Ước. Không nguồn Việt nào ghi số. Chọn thấp hơn 50 vì bậc ở cửa là chỗ dễ vấp; nước đã có dốc ≥ 2% về phễu (TCVN 13967 mục 5.13). Vẫn trên mức 25 NCC Úc đòi cho vùng tắm hạ. Chỉ làm được khi đổ sàn mới; ghi cho bên kết cấu biết mức hạ sàn bê tông."},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
@@ -295,7 +296,7 @@
       "used_by": "trạm 2; khâu cửa; chi tiết",
       "check_against": ["vn:q04-be-cua-so"],
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
-      "house_new": {"value": 1100, "certainty": "thông lệ, có nguồn", "origin": "a2", "source": "QCXDVN 05:2008/BXD Bảng 3.2, 'các vị trí khác' 1100", "note": "Văn bản không có số cho nhà ở riêng lẻ: QCXDVN 05 chỉ khuyến khích áp dụng, TCVN 13967 chỉ nói 'bảo đảm an toàn'. Mức 1100 mượn từ QCXDVN 05."},
+      "house_new": {"value": 1100, "certainty": "thông lệ, có nguồn", "origin": "a2", "source": "QCXDVN 05:2008/BXD Bảng 3.2 'các vị trí khác' 1100 (chính thức, khuyến khích với nhà riêng lẻ); Approved Document K 2013 Diagram 3.1: nhà một hộ, ban công ngoài và mép mái 1100 (chính thức, Anh).", "note": "Ban công, sân thượng, mép sàn hở, ô thông tầng. Nguồn thấp hơn: giáo trình 800–1000, Đức 900, Mỹ 914, Úc 1000; chọn 1100 vì an toàn hơn. Đo từ sàn hoàn thiện tới mặt trên tay vịn."},
       "apartment_renovation": {"value": 1400, "certainty": "có nguồn", "source": "vn:q04-be-cua-so (mức chắc 'cách hiểu'); QCXDVN 05:2008/BXD Bảng 3.2", "note": "QCXDVN 05 đòi 1100, và 1400 cho lô gia, sân thượng từ tầng 9. QCVN 04 mục 2.2.12 gắn 1,4 m với bệ cửa sổ mà mở câu bằng 'rào, lan can, ban công và lô gia': đọc được hai cách. 1400 đạt cả hai cách."},
       "hotel_new": {"value": 1100, "certainty": "có nguồn", "source": "QCXDVN 05:2008/BXD Bảng 3.2: 1100 các vị trí khác; 1400 lô gia, sân thượng từ tầng 9"},
       "apartment_building_new": {"value": 1400, "certainty": "có nguồn", "source": "vn:q04-be-cua-so (mức chắc 'cách hiểu'); QCXDVN 05:2008/BXD Bảng 3.2", "note": "QCXDVN 05 đòi 1100, và 1400 cho lô gia, sân thượng từ tầng 9. QCVN 04 mục 2.2.12 đọc được hai cách; 1400 đạt cả hai cách."}
@@ -355,7 +356,7 @@
       "what": "Dốc sàn ướt và chỗ phễu thu",
       "kind": "convention",
       "used_by": "khâu lát sàn",
-      "common": {"value": "i=1%", "certainty": "một đề, chưa có nguồn", "origin": "a2", "note": "Dốc 1–2 % về phễu; tờ ghi 1 %. Phễu đặt xa cửa; vị trí cuối cùng do bên làm cấp thoát nước."},
+      "common": {"value": "i=2%", "certainty": "có nguồn", "source": "TCVN 13967:2024 mục 5.13: sàn khu vệ sinh dốc không dưới 2% về phễu thu (chính thức, tự nguyện)", "note": "Dốc 2% về phễu; phễu đặt xa cửa; vị trí cuối cùng do bên làm cấp thoát nước."},
       "renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Phễu và trục thoát có sẵn không dời khi chưa có bên cấp thoát nước; vị trí phễu là ô drain."},
       "fit_out": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Căn nhận thô có phễu và ống chờ đổ sẵn trong sàn: không dời khi chưa có bên cấp thoát nước; vị trí phễu là ô drain."},
       "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
@@ -583,7 +584,7 @@
       "model_pick": 175,
       "check_against": ["vn:q05-co-bac-nha-o", "vn:t13967-co-bac", "vn:q05-2h-b"],
       "common": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung", "note": "Chỉ dùng khi bảng số thiếu số bậc: số bậc là cao tầng chia số này, làm tròn lên. Thông lệ 150–180 (vnexpress.net 2007, vtcnews.vn 2026). Hồ sơ biệt thự mẫu dùng 170; KTS xác nhận ở phiếu gửi KTS, câu B1.1."},
-      "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
+      "house_new": {"value": 170, "certainty": "thông lệ, có nguồn", "source": "Bài giảng Cấu tạo kiến trúc (Nguyễn Ngọc Bình), tr. 63: nhà ở h 156–175, b 250–300; 2h + b = 590–640 (chính gốc). VnExpress 13/6/2007: 150–180, 2h + b = 600 (thứ cấp).", "note": "Số bậc = cao tầng chia 170, làm tròn lên. Mặt bậc = 600 − 2 × cổ bậc, không dưới 250 (TCVN 13967). Kiểm với vn:t13967-co-bac (khuyến khích ≤ 190)."},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}
@@ -595,7 +596,7 @@
       "used_by": "mặt cắt; mặt bằng",
       "check_against": ["vn:t4451-so-bac-ve"],
       "common": {"value": 18, "certainty": "thông lệ, có nguồn", "source": "TCVN 4451:2012 mục 6.13 (chung cư, ký túc xá; tự nguyện)", "note": "Nhà ở riêng lẻ không có văn bản nào quy định; mức 18 mượn từ TCVN 4451. Số 18 là số bậc một vế, không phải một tầng."},
-      "house_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
+      "house_new": {"value": 18, "certainty": "thông lệ, có nguồn", "source": "Bài giảng Cấu tạo kiến trúc, tr. 61: 3–18 bậc một thân thang (chính gốc); NCC 2025 Housing Provisions 11.2.2(1)(a): 2–18 (chính thức, Úc); TCVN 4451:2012 mục 6.13: 3–18 (chính thức, chung cư).", "note": "Số bậc một vế, không phải một tầng. Mỹ và Anh cho nhiều hơn; 18 là bên chặt hơn."},
       "apartment_renovation": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "hotel_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"},
       "apartment_building_new": {"value": null, "certainty": "chưa có — hỏi hoặc dùng chung"}

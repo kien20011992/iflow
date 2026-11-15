@@ -115,6 +115,9 @@ not a source of truth.
    [ve.md](../../references/ve.md) walks through; it passes
    `${CLAUDE_SKILL_DIR}/../../scripts/params_check.py`. Floor heights and
    levels come as given or decided, never as the estimate a diagram used.
+   Once the table says the building type, copy the office's habits into it
+   with `uv run ${CLAUDE_SKILL_DIR}/../../scripts/van_phong.py chep
+   <project folder>`, so nothing the office already settled is asked again.
 5. **Agree the set of documents** to make: from the draft list by building
    type and stage in the data, each with what draws it; the architect nods
    or changes it. Name now any document the tools cannot make.

@@ -46,7 +46,7 @@ kiểu việc có thể đổi `kind`: cải tạo biến cao trần khu ướt 
 `project.type` và `project.work`. Code khâu đọc dữ liệu qua `lib/du_lieu.py` theo đúng thứ
 tự của mục này, nên phần hỏi và phần vẽ dùng cùng một số.
 
-Mỗi ô dữ liệu mang một trong bốn mức chắc: "có nguồn", "thông lệ, chưa có nguồn", "một
+Mỗi ô dữ liệu mang một trong năm mức chắc: "có nguồn", "thông lệ, có nguồn", "thông lệ, chưa có nguồn", "một
 đề, chưa có nguồn", hay "chưa có — hỏi hoặc dùng chung". Mức chắc đi theo con số tới mọi chỗ nó xuất hiện: tin
 nhắn, sơ đồ, bản vẽ.
 
@@ -92,7 +92,7 @@ Mỗi điều cần cho dự án thuộc đúng một loại tại một lúc. S
 |---|---|---|
 | **Có sẵn** | Đã có trong file KTS gửi hay trong lời KTS | Đọc. |
 | **Luật** | Quy chuẩn, luật, quy chế địa phương | Lọc `assets/luat/vn.json` theo loại công trình, rồi mở văn bản gốc. Mức chắc theo `references/ho-so.md`. |
-| **Văn phòng** | Quy ước của văn phòng KTS, thông lệ nghề | Đọc từ file của văn phòng. File KTS gửi không mang quy ước văn phòng thì xin file mẫu ở lúc nhận dự án. KTS nói không có thì lấy dữ liệu theo loại; báo một dòng. |
+| **Văn phòng** | Quy ước của văn phòng KTS, thông lệ nghề | Thư viện văn phòng đã chép vào dự án (`scripts/van_phong.py chep`, `by: office`), rồi file của văn phòng. Chưa có thì xin file mẫu lúc nhận dự án; KTS nói không có thì lấy dữ liệu theo loại, báo một dòng. Câu trả lời KTS gật là thói quen của văn phòng thì ghi vào thư viện (`van_phong.py ghi`), không bao giờ ghi số đo. |
 | **Suy** | Tính hay suy ra được từ thứ đã có | Tính, ghi `by: model`, khoanh mây, đọc ra khi trình. |
 | **Xin** | KTS có hay lấy được, mà chưa gửi | Một dòng trong khối "Cần anh gửi". Không phải quyết định. |
 | **Quyết** | Quyết định thật của KTS hay chủ nhà | Vào bảng quyết định, có đề nghị sẵn, trong một đợt hỏi. |
