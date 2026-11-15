@@ -31,14 +31,14 @@ SHAFT_KINDS = ("lift", "duct", "garbage", "other")
 DIRS = ("+x", "-x", "+y", "-y")
 ROTATIONS = (0, 90, 180, 270)
 MIRRORS = ("none", "x", "y")
-SOURCES = ("user", "owner", "discipline", "model", "default")  # a discipline names its party in its own field
-PEOPLE = ("user", "owner", "discipline")
+SOURCES = ("user", "owner", "discipline", "drawing", "model", "default")  # a discipline names its party in its own field
+PEOPLE = ("user", "owner", "discipline", "drawing")  # the architect's own drawing is the architect's word
 DATA_FILE = pathlib.Path(__file__).resolve().parents[1] / "assets" / "du-lieu-theo-loai.json"
 LOOKS = DIRS
 DRAWING_KINDS = ("plan", "section", "elevation", "site")
 JAMB = 100  # mm of wall left on each side of an opening
 # Keys whose numbers may carry decimals; every other number is whole mm.
-DECIMAL_KEYS = {"need_area", "value", "north_deg"}
+DECIMAL_KEYS = {"need_area", "value", "north_deg", "units"}  # units: mm per unit of a drawing read (doc)
 PLAN_LISTS = ("walls", "columns", "openings", "stairs", "rooms", "shafts",
               "voids", "parking", "furniture", "railings", "placements", "outside")
 REQUIRED = ("schema", "project", "grid", "levels", "types", "floors", "drawings")
@@ -529,6 +529,32 @@ def stage_shape(d, rep):
             rep.err(f"{p}.path", "đường cắt cần ít nhất hai điểm")
         for j, q in enumerate(path_pts):
             check_point_shape(q, f"{p}.path[{j}]", rep)
+        if "from" in sec and need(sec, "from", p, rep, "str") and sec["from"] not in (d.get("doc") or {}):
+            rep.err(f"{p}.from", f"không có bản vẽ {sec['from']!r} trong doc (doc_ban_ve.py --gop ghi vào)")
+        for j, o in tables(sec, "openings", p, rep):  # the architect's answers for openings the cut meets
+            q = f"{p}.openings[{j}]"
+            need(o, "level", q, rep, "str")
+            need(o, "at", q, rep, "int")
+            one_of(o, "kind", OPENING_KINDS, q, rep)
+            need(o, "height", q, rep, "pos")
+            need(o, "sill", q, rep, "nonneg")
+            check_provenance(o, q, rep)
+        for j, o in tables(sec, "stairs", p, rep):  # and for stairs read on the cut
+            q = f"{p}.stairs[{j}]"
+            need(o, "level", q, rep, "str")
+            need(o, "at", q, rep, "int")
+            one_of(o, "up", DIRS, q, rep)
+            one_of(o, "first", ("cut", "beside"), q, rep, required=False)
+            if "flights" in o and not (isinstance(o["flights"], list) and all(is_int(v) and v > 0 for v in o["flights"])):
+                rep.err(f"{q}.flights", "phải là danh sách số bậc từng vế")
+            check_provenance(o, q, rep)
+    for name, e in (d.get("doc") or {}).items() if isinstance(d.get("doc"), dict) else []:
+        p = f"doc.{name}"
+        need(e, "reading", p, rep, "str")
+        if not isinstance(e.get("confirmed", False), bool):
+            rep.err(f"{p}.confirmed", "phải là true hoặc false")
+        if not isinstance(e.get("floors", {}), dict):
+            rep.err(f"{p}.floors", "phải là một bảng {vùng trong bản đọc: tên tầng}")
 
     seen_ids = set()
     for i, dr in tables(d, "drawings", "", rep):

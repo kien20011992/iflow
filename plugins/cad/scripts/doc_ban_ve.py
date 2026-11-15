@@ -3,7 +3,8 @@
 # requires-python = ">=3.9"
 # dependencies = ["ezdxf>=1.3", "numpy"]
 # ///
-"""doc_ban_ve.py FILE [--out DIR] [--layers MAP.json] [--don-vi MM] [--floor NAME --cut=X0,Y0,X1,Y1] [--image]
+"""doc_ban_ve.py FILE [--out DIR | --gop PROJECT] [--layers MAP.json] [--don-vi MM] [--floor NAME --cut=X0,Y0,X1,Y1]
+[--image]
 — read an architect's drawing as the office drew it, and say how it was read.
 
 A DWG is turned into DXF with `cadcraft-cli convert`; a PDF or a picture is turned away (its
@@ -29,15 +30,25 @@ sha256>.json (default <out>: doc/ beside the file), holds:
   A grid label is a short text inside a circle at a grid line's end, on whatever layer;
 - each region's raw lines (blocks and MLINEs opened), texts (VNI and TCVN3 turned into Unicode,
   the raw text kept as `text_goc`), circles and dimensions sorted by role, in millimetres on the
-  region's own axes (origin at that crossing, turned straight), every one marked `by: drawing`.
+  region's own axes (origin at that crossing, turned straight), every one marked `by: drawing`;
+  and the level marks written on it ("+3.600"), on whatever layer.
 
 With --cut (two points on a region's own axes, in mm) it prints the cut: each wall the line
 crosses, where it lies along the cut and how thick it is, whether it holds a door, the loose lines
 it could not pair, and the dimensions running along the cut with the number they show. A wall is a
 run of neighbouring parallel face lines that overlap around the cut, its outer two 30-600 mm apart
 (the lines between are finishes or studs); a face broken by an opening is bridged when the gap is
-short and the pieces either side are faces, not the end cap of a stub wall. With --image it draws
-what was read over the drawing (layers DOC-*) and writes a PNG.
+short and the pieces either side are faces, not the end cap of a stub wall. It also gives the
+flights of a stair the cut runs along (tread lines across it, evenly spaced) and a flight beside.
+With --image it draws what was read over the drawing (layers DOC-*) and writes a PNG.
+
+With --gop PROJECT the reading is saved in PROJECT/doc/ and recorded in PROJECT/params.json (made
+if missing), key `doc`: the file's name, its reading, units, layer map, and whether the architect
+confirmed the reading. A plan's level mark becomes its level's elevation with `by: drawing`, unless
+a person gave that level another: then the person's number stays and the difference is printed. The
+grid the plans share goes in when the table has none, with an axis `O` at the reading's origin.
+When the same file name comes back with another hash, the two readings are compared and what
+changed is printed (grid lines moved, wall lines moved, added or gone, doors added or gone).
 
 The skill confirms the reading with the architect the first time an office's drawing is read:
 the units, the layers left without a role, the regions and their names, and the `xac_nhan`
@@ -102,6 +113,9 @@ TITLE_WORDS, TITLE_PAIRS = {"PLAN", "PLANTA"}, {("MAT", "BANG")}  # a plan's tit
 OTHER_TITLES = ({"SECTION", "ELEVATION", "DETAIL", "CORTE", "ELEVACION", "ALZADO", "DETALLE"},
                 {("MAT", "CAT"), ("MAT", "DUNG"), ("CHI", "TIET")})  # how the title of a section, elevation, detail begins
 GRID_LABEL = re.compile(r"^[A-Z0-9]{1,3}'?$", re.I)
+LEVEL_MARK = re.compile(r"^\W*([±+\-−])\s*(\d{1,3})[.,](\d{3})\W*$")  # "+3.600", "±0.000": metres, signed
+TREAD = (150, 400)    # mm between two tread lines of one flight
+LEVEL_KIND = (("L1", "ground"), ("Mai", "roof"), ("B", "basement"))  # floor name -> levels[].kind, else typical
 CENTER_LINETYPE = re.compile(r"CENTER|DASHDOT|AXIS|TRUC|CHAIN", re.I)
 NOT_READ = (".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".heic")
 
@@ -904,6 +918,13 @@ def _doc(d, source, layers_given, units=None):
                                       "ang": _r1((x["ang"] - turn) % 180)})
         for r in by_role:
             by_role[r].sort(key=lambda x: json.dumps({k: v for k, v in x.items() if k != "handle"}, sort_keys=True))
+        marks = []  # level marks written on the plan, on whatever layer: "+3.600" -> 3600
+        for kind, _, x in per[f["k"]]:
+            m = LEVEL_MARK.match(x["text"]) if kind == "text" else None
+            if m:
+                v = int(m.group(2)) * 1000 + int(m.group(3))
+                marks.append({"mm": -v if m.group(1) in "-−" else v, "text": x["text"], "at": local(x["at"])})
+        marks.sort(key=lambda m_: (m_["mm"], m_["at"]))
         origin = _rot((o[0], o[1]), turn)
         reading["floors"].append({
             "name": name, "title": f["title"], "plan": f["plan"], "box": [_r1(v) for v in reg["box"]],
@@ -911,7 +932,7 @@ def _doc(d, source, layers_given, units=None):
             "grid": {ax: {lab: _r1(v - o[0 if ax == "x" else 1]) for lab, v in sorted(f["grid"][ax].items(),
                                                                                      key=lambda kv: nhan_key(kv[0]))}
                      for ax in ("x", "y")},
-            "roles": by_role})
+            "marks": marks, "roles": by_role})
     if plans and not grid_layer:
         xin.append("Xin: layer nào là trục (không layer nào có tên khớp vai trò trục; gốc tạm đặt ở góc vùng)."
                    + _goi_y_truc(d, flat, roles))
@@ -933,6 +954,151 @@ def _doc(d, source, layers_given, units=None):
                             f"nếu ghi mét), khác đơn vị đang đọc ({scale:g} mm): hình này vẽ phóng hay thu; đo trên "
                             f"vùng này thì xác nhận --don-vi cho nó")
     return json.loads(json.dumps(reading))  # tuples to lists: the reading as it reads back from its file
+
+
+def _o_truc(f, p):
+    """Where a point lies among a floor's grid lines, in words: "trục 3" when within 300 mm of one,
+    else between two ("2–3"), for each axis."""
+    out = []
+    for ax, v in (("x", p[0]), ("y", p[1])):
+        lines = sorted((pos, lab) for lab, pos in f["grid"][ax].items())
+        if not lines:
+            continue
+        near = min(lines, key=lambda x: abs(x[0] - v))
+        if abs(near[0] - v) <= 300:
+            out.append(f"trục {near[1]}")
+        else:
+            lo = [lab for pos, lab in lines if pos < v]
+            hi = [lab for pos, lab in lines if pos > v]
+            out.append(f"{lo[-1]}–{hi[0]}" if lo and hi else f"ngoài trục {(lo or hi)[-1 if lo else 0]}")
+    return ", ".join(out) or f"({p[0]:.0f}, {p[1]:.0f})"
+
+
+def _cua(f):
+    """The doors and windows of a floor, one point each (the middle of each block's lines)."""
+    by = {}
+    for x in f["roles"]["cua"]:
+        if "seg" in x:
+            by.setdefault(x["handle"], []).extend(x["seg"])
+    return [((min(p[0] for p in v) + max(p[0] for p in v)) / 2, (min(p[1] for p in v) + max(p[1] for p in v)) / 2)
+            for v in by.values()]
+
+
+def so_sanh(cu, moi):
+    """What changed from one reading of a drawing to the next, plan by plan, in words."""
+    out = []
+    old = {f["name"]: f for f in cu["floors"] if f.get("plan")}
+    new = {f["name"]: f for f in moi["floors"] if f.get("plan")}
+    for name in sorted(set(old) | set(new)):
+        if name not in new or name not in old:
+            out.append(f"{name}: {'không còn trong bản mới' if name not in new else 'mặt bằng mới'}")
+            continue
+        a, b = old[name], new[name]
+        for ax in ("x", "y"):
+            for lab in sorted(set(a["grid"][ax]) | set(b["grid"][ax]), key=nhan_key):
+                va, vb = a["grid"][ax].get(lab), b["grid"][ax].get(lab)
+                if va is None or vb is None:
+                    out.append(f"{name}: {'thêm' if va is None else 'bỏ'} trục {lab}")
+                elif abs(va - vb) > 1:
+                    out.append(f"{name}: trục {lab} dời {vb - va:+.0f} mm")
+
+        def key(seg):
+            return tuple(sorted(tuple(round(v / 5) * 5 for v in q) for q in seg))
+        sa = {key(x["seg"]) for x in a["roles"]["tuong"] if "seg" in x}
+        sb = {key(x["seg"]) for x in b["roles"]["tuong"] if "seg" in x}
+        gone, added = sorted(sa - sb), sorted(sb - sa)
+        moved = Counter()
+        for g in list(gone):  # a line gone and one of its length come, parallel, beside it: moved
+            for n_ in added:
+                d0, d1 = (g[1][0] - g[0][0], g[1][1] - g[0][1]), (n_[1][0] - n_[0][0], n_[1][1] - n_[0][1])
+                if d0 != d1:
+                    continue
+                t = (n_[0][0] - g[0][0], n_[0][1] - g[0][1])
+                if abs(t[0] * d0[0] + t[1] * d0[1]) < 1 and 0 < math.hypot(*t) <= 2000:
+                    mid = ((g[0][0] + g[1][0]) / 2, (g[0][1] + g[1][1]) / 2)
+                    moved[(_o_truc(a, mid), round(t[0] if abs(t[0]) >= abs(t[1]) else t[1]))] += 1
+                    gone.remove(g)
+                    added.remove(n_)
+                    break
+        for (where, dist), k in sorted(moved.items()):
+            out.append(f"{name}: {k} nét tường ở {where} dời {dist:+d} mm")
+        for label, segs, f in (("thêm", added, b), ("bỏ", gone, a)):
+            for where, k in sorted(Counter(_o_truc(f, ((s_[0][0] + s_[1][0]) / 2, (s_[0][1] + s_[1][1]) / 2))
+                                           for s_ in segs).items()):
+                out.append(f"{name}: {label} {k} nét tường ở {where}")
+        ca, cb = _cua(a), _cua(b)
+        for label, pts, other, f in (("thêm", cb, ca, b), ("bỏ", ca, cb, a)):
+            for p in pts:
+                if not any(math.dist(p, q) <= 50 for q in other):
+                    out.append(f"{name}: {label} cửa ở {_o_truc(f, p)}")
+    return out or ["không thấy chỗ đổi ở trục, tường, cửa"]
+
+
+def _loai_tang(name):
+    return next((k for pre, k in LEVEL_KIND if name == pre or (pre == "B" and re.fullmatch(r"B\d+", name))), "typical")
+
+
+def gop(reading, folder, layers=None):
+    """Record a reading in the project's number table, as the module text says; the lines to print."""
+    folder = pathlib.Path(folder)
+    path = folder / "params.json"
+    d = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"schema": "cad-params/1"}
+    out = []
+    name, sha = reading["source"]["file"], reading["source"]["sha256"]
+    docs = d.setdefault("doc", {})
+    old = docs.get(name)
+    units = reading["units"]["scale_to_mm"]
+    if old and old.get("sha256") != sha:
+        prev = folder / old["reading"]
+        out.append(f"Bản vẽ {name} khác lần đọc trước:")
+        out += ["  " + x for x in (so_sanh(json.loads(prev.read_text(encoding="utf-8")), reading) if prev.exists()
+                                   else [f"không còn bản đọc cũ {old['reading']} để so"])]
+    same = bool(old) and old.get("layers", {}) == (layers or {}) and old.get("units") == units
+    docs[name] = {"reading": f"doc/{sha[:12]}.json", "sha256": sha, "units": units, "layers": layers or {},
+                  "floors": (old or {}).get("floors", {}), "confirmed": bool(old and old.get("confirmed") and same)}
+    plans = [f for f in reading["floors"] if f.get("plan")]
+    grid = {"x": {}, "y": {}}
+    for f in plans:
+        for ax in grid:
+            for lab, v in f["grid"][ax].items():
+                grid[ax].setdefault(lab, round(v))  # the table holds whole mm
+    for ax in grid:
+        grid[ax].setdefault("O", 0)
+    if "grid" not in d:
+        d["grid"] = grid
+        out.append(f"Lưới trục theo bản vẽ: {', '.join(grid['x'])} | {', '.join(grid['y'])}")
+    else:
+        off = [f"{lab} ({d['grid'][ax].get(lab)} / {v})" for ax in grid for lab, v in grid[ax].items()
+               if lab != "O" and lab in d["grid"].get(ax, {}) and abs(d["grid"][ax][lab] - v) > 1]
+        if off:
+            out.append(f"Lưới trục của bảng số khác bản vẽ ở {', '.join(off)} (bảng số / bản vẽ): giữ bảng số")
+    levels = d.setdefault("levels", [])
+    by_name = {lv.get("name"): lv for lv in levels}
+    for f in plans:
+        lv_name = docs[name]["floors"].get(f["name"], f["name"])  # V3 -> L3 once the architect said so
+        marks = Counter(m["mm"] for m in f.get("marks", []))
+        if not marks or not re.fullmatch(r"L\d+|Mai|Tum|B\d+", lv_name):
+            continue
+        z = min(marks, key=lambda v: (-marks[v], abs(v)))  # the mark written most, the nearest ±0 on a tie
+        lv = by_name.get(lv_name)
+        if lv is None:
+            lv = by_name[lv_name] = {"name": lv_name, "elevation": z, "kind": _loai_tang(lv_name), "by": "drawing"}
+            levels.append(lv)
+            out.append(f"Tầng {lv_name}: cốt {z:+d} theo bản vẽ")
+        elif lv.get("elevation") != z:
+            if lv.get("by") in ("user", "owner", "discipline"):
+                out.append(f"Tầng {lv_name}: KTS đã cho cốt {lv['elevation']:+d}, bản vẽ ghi {z:+d}: giữ số KTS")
+            else:
+                out.append(f"Tầng {lv_name}: cốt {lv.get('elevation')} đổi thành {z:+d} theo bản vẽ")
+                lv.update(elevation=z, by="drawing")
+    levels.sort(key=lambda lv: lv.get("elevation", 0))
+    for lo, hi in zip(levels, levels[1:]):  # a storey's height from the level above, unless a person gave it
+        h = hi["elevation"] - lo["elevation"]
+        if lo.get("height") != h and lo.get("by") not in ("user", "owner", "discipline"):
+            lo["height"] = h
+    folder.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return out
 
 
 def save(reading, out):
@@ -1087,12 +1253,13 @@ def lat_cat(reading, floor, p0, p1):
             if kind == "loose":
                 loose.append({"s": _r1(first["s"]), "layer": first["layer"], "bridged": bool(first["gap"])})
                 continue
-            opening = None
+            opening, width = None, None
             if first["gap"] and last["gap"]:
                 opening = "cua" if door_in(first, last) else "o_trong"
+                width = _r1(min(first["gap"][1] - first["gap"][0], last["gap"][1] - last["gap"][0]))
             walls.append({"s": _r1((first["s"] + last["s"]) / 2), "t": _r1(abs(last["off"] - first["off"])),
                           "s0": _r1(first["s"]), "s1": _r1(last["s"]), "lines": b - a + 1,
-                          "door": opening == "cua", "opening": opening, "by": "drawing"})
+                          "door": opening == "cua", "opening": opening, "width": width, "by": "drawing"})
         i += n
     dims = []
     for x in f["roles"]["kich_thuoc"]:
@@ -1104,7 +1271,56 @@ def lat_cat(reading, floor, p0, p1):
             continue  # away from the cut, or running across it
         dims.append({"meas": x["meas"], "text": x["text"], "shown": x.get("shown", ""),
                      "s": sorted(_r1((p[0] - p0[0]) * u[0] + (p[1] - p0[1]) * u[1]) for p in x["pts"])})
-    return {"walls": walls, "loose": loose, "dims": dims}
+    return {"walls": walls, "loose": loose, "dims": dims, "stairs": _ve_thang(f["roles"]["thang"], p0, u, L)}
+
+
+def _ve_thang(items, p0, u, L):
+    """The flights of a stair the cut runs along, from the stair layer's lines: tread lines across
+    the cut, evenly spaced (TREAD), three or more, make a flight; its lines and the side band they
+    fill. A flight running beside it, the same way spaced, makes the stair a U (two flights).
+    [{s0, s1, lines, tread, side: [lo, hi], beside: {s0, s1, lines, side} or None}], s along the
+    cut from p0, side across it (left of the cut +)."""
+    n = (-u[1], u[0])
+    cross, beside = [], []
+    for x in items:
+        if "seg" not in x or math.dist(*x["seg"]) < 1:
+            continue
+        a, b = x["seg"]
+        sa, sb = [(q[0] - p0[0]) * u[0] + (q[1] - p0[1]) * u[1] for q in (a, b)]
+        lo, hi = sorted((q[0] - p0[0]) * n[0] + (q[1] - p0[1]) * n[1] for q in (a, b))
+        if abs(sb - sa) > 0.1 * math.dist(a, b) or not -1 <= (sa + sb) / 2 <= L + 1:
+            continue  # not a line across the cut, or past its ends
+        (cross if lo <= 0 <= hi else beside).append(((sa + sb) / 2, lo, hi))
+
+    def runs(lines):
+        """Evenly spaced runs of three or more lines, as lists of (s, lo, hi)."""
+        lines = sorted(lines)
+        out, cur = [], []
+        for ln in lines:
+            if cur and ln[0] - cur[-1][0] < 5:
+                continue  # the same line drawn twice
+            step = ln[0] - cur[-1][0] if cur else None
+            first = cur[1][0] - cur[0][0] if len(cur) > 1 else None
+            if cur and not (TREAD[0] <= step <= TREAD[1] and (first is None or abs(step - first) <= 0.15 * first)):
+                out.append(cur)
+                cur = []
+            cur.append(ln)
+        out.append(cur)
+        return [r for r in out if len(r) >= 3]
+    flights = []
+    for r in runs(cross):
+        s0, s1 = r[0][0], r[-1][0]
+        side = [sorted(x[1] for x in r)[len(r) // 2], sorted(x[2] for x in r)[len(r) // 2]]
+        near = [x for x in beside if s0 - 500 <= x[0] <= s1 + 500 and (x[2] <= side[0] + 5 or x[1] >= side[1] - 5)
+                and min(abs(x[2] - side[0]), abs(x[1] - side[1])) <= 600]
+        two = max(runs(near), key=len, default=None)
+        flights.append({"s0": _r1(s0), "s1": _r1(s1), "lines": len(r), "tread": _r1((s1 - s0) / (len(r) - 1)),
+                        "side": [_r1(v) for v in side],
+                        "beside": None if two is None else {
+                            "s0": _r1(two[0][0]), "s1": _r1(two[-1][0]), "lines": len(two),
+                            "side": [_r1(sorted(x[1] for x in two)[len(two) // 2]),
+                                     _r1(sorted(x[2] for x in two)[len(two) // 2])]}})
+    return flights
 
 
 # ---- the picture of what was read ----------------------------------------------------
@@ -1215,6 +1431,7 @@ def main(argv=None):
     ap.add_argument("--floor")
     ap.add_argument("--cut", help="x0,y0,x1,y1 trên trục của tầng, milimét")
     ap.add_argument("--image", action="store_true")
+    ap.add_argument("--gop", help="thư mục dự án: lưu bản đọc vào doc/ và ghi vào params.json")
     args = ap.parse_args(argv)
     path = pathlib.Path(args.file)
     if path.suffix.lower() in NOT_READ:
@@ -1254,13 +1471,21 @@ def main(argv=None):
         except (OSError, ValueError, ezdxf.DXFError) as err:
             print(f"không đọc được {path.name}: {err}", file=sys.stderr)
             return 2
-        out = pathlib.Path(args.out) if args.out else path.parent / "doc"
+        out = pathlib.Path(args.gop) / "doc" if args.gop else pathlib.Path(args.out) if args.out else path.parent / "doc"
         saved = save(reading, out)
         if cut and not any(f["name"] == cut[0] for f in reading["floors"]):
             print(f"không có tầng {cut[0]} trong bản đọc", file=sys.stderr)
             return 2
         for line in tom_tat(reading, saved, cut):
             print(line)
+        if args.gop:
+            try:
+                lines = gop(reading, args.gop, given)
+            except (OSError, ValueError) as err:
+                print(f"không ghi được vào {args.gop}/params.json: {err}", file=sys.stderr)
+                return 2
+            for line in lines:
+                print(line)
         if args.image and reading["floors"]:
             try:
                 print(f"Ảnh em đọc được thế này: {anh(reading, src, out, cut)}")

@@ -3,8 +3,10 @@
 `lat_cat` builds the section's profile from the number table: what the cut meets along its
 path, storey by storey — walls with their openings, floor plates with their holes and beams,
 stairs cut along or across their flights, the rooms and voids it passes through, the codes of
-the floor build-ups. Another source (a drawing read by the plugin) can build the same profile.
-`ve_lat_cat` draws a profile; `mat_cat` does both.
+the floor build-ups. A section whose table entry names a drawing (`from`) takes what the cut meets
+from the architect's own drawing, read by scripts/doc_ban_ve.py: `tu_ban_ve` turns that part of
+the reading into a cut-down table, and `lat_cat` builds the same profile from it. `ve_lat_cat`
+draws a profile; `mat_cat` does both.
 
 The cut runs along grid-square segments; segments parallel to the look direction are the jogs
 of a broken cut and draw nothing. Along the cutting segments, s is the horizontal position on
@@ -314,6 +316,147 @@ def lat_cat(d, section, floors, todo):
         todo.append("mặt cắt: chưa có bảng cấu tạo (assemblies) — xin KTS các lớp của sàn, mái, nền, khu ướt; "
                     "tờ không bịa")
     return lat
+
+
+# ---- the first half, from the architect's drawing ---------------------------------
+
+DIR_OF = {(1, 0): "+x", (-1, 0): "-x", (0, 1): "+y", (0, -1): "-y"}
+DIRS_V = {v: k for k, v in DIR_OF.items()}
+
+
+def tu_ban_ve(d, section, reading, todo):
+    """The number table cut down to what the section's cut meets on the architect's drawing, and
+    its floors: (table, {level: Floor}), or None with the reason in `todo`.
+    - Each wall the cut crosses on a plan becomes a wall 2 m long across the cut, where the drawing
+      has it and as thick (`by: drawing`).
+    - An opening in it becomes an opening of the kind, height and sill the architect gave in the
+      section's `openings` (matched by level and by `at`, the position along the cut's axis, within
+      300 mm); without an answer the sheet stops, as for any opening on a cut.
+    - A stair flight read on the cut becomes a straight stair, or a U when a flight runs beside it,
+      with as many risers as tread lines drawn (the library draws a flight of n risers with n lines);
+      the section's `stairs` says which way the flight climbs (`up`) and, for a U, whether the flight
+      the cut passes is the lower one (`first`: cut) or the upper (beside). Without an answer the
+      stair is left out and said so.
+    Storeys, build-ups, structure and site stay the table's own. A plan the cut crosses no wall of
+    is said so (a cut grazing a wall's end misses it)."""
+    import doc_ban_ve  # scripts/: the cut through a reading (lib/dung.py reaches scripts/ the same way)
+    names = (d.get("doc") or {}).get(section["from"], {}).get("floors", {})  # region in the reading -> level
+    plans = {names.get(f["name"], f["name"]): f for f in reading["floors"] if f.get("plan")}
+    grid = {"x": {}, "y": {}}
+    for f in plans.values():
+        for ax in grid:
+            for lab, v in f["grid"][ax].items():
+                grid[ax].setdefault(lab, v)
+    for ax in grid:
+        grid[ax].setdefault("O", 0.0)
+    cut = Cut(section, grid)
+    if not cut.segments:
+        todo.append(f"mặt cắt {section['name']}: đường cắt không đi theo trục của bản vẽ")
+        return None
+    types = {k: dict(v) for k, v in d.get("types", {}).items()}
+    for k in ("walls", "openings", "stairs"):
+        types.setdefault(k, {})
+    names_up = [lv["name"] for lv in d["levels"]]
+    raw_floors = {}
+
+    def pt(p):
+        return [["O", round(p[0], 1)], ["O", round(p[1], 1)]]
+    for i, lv in enumerate(d["levels"]):
+        name = lv["name"]
+        raw = raw_floors[name] = {"walls": [], "openings": [], "stairs": []}
+        f = plans.get(name)
+        if f is None or lv["kind"] == "roof":
+            continue
+        crossed = 0
+        for c, lo, hi in cut.segments:
+            def plan(s_, c=c):
+                v = -s_ if cut.flip else s_
+                return (v, c) if cut.axis == 0 else (c, v)
+            p0, p1 = plan(lo), plan(hi)
+            L = math.dist(p0, p1)
+            u = ((p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L)
+            n = (-u[1], u[0])
+            got = doc_ban_ve.lat_cat(reading, f["name"], p0, p1)
+            for w in got["walls"]:
+                crossed += 1
+                mid = (p0[0] + u[0] * w["s"], p0[1] + u[1] * w["s"])
+                t = round(w["t"])
+                types["walls"].setdefault(f"ban-ve-{t}", {"thickness": t, "by": "drawing"})
+                wid = f"cat-{len(raw['walls']) + 1}"
+                raw["walls"].append({"id": wid, "type": f"ban-ve-{t}", "align": "center", "by": "drawing",
+                                     "from": pt((mid[0] - n[0] * 1000, mid[1] - n[1] * 1000)),
+                                     "to": pt((mid[0] + n[0] * 1000, mid[1] + n[1] * 1000))})
+                if not w["opening"]:
+                    continue
+                at = round(mid[cut.axis])
+                ans = next((o for o in section.get("openings", []) if o["level"] == name and abs(o["at"] - at) <= 300),
+                           None)
+                if ans is None:
+                    todo.append(f"mặt cắt {section['name']}: chưa vẽ, {'cửa' if w['door'] else 'ô trống'} tầng {name} ở "
+                                f"{doc_ban_ve._o_truc(f, mid)} trên đường cắt chưa có loại, cao và bệ: ghi vào "
+                                f"sections[].openings (level {name}, at {at})")
+                    return None
+                width = round(min(w.get("width") or 900, 1900))
+                label = f"ban-ve-{name}-{at}"
+                types["openings"][label] = {"kind": ans["kind"], "width": width, "height": ans["height"],
+                                            "sill": ans["sill"], "by": ans["by"]}
+                raw["openings"].append({"id": f"{wid}-o", "type": label, "wall": wid, "offset": round(1000 - width / 2),
+                                        "by": "drawing"})
+            for fl in got.get("stairs", []):
+                one = _thang_ban_ve(section, name, f, fl, p0, u, n, cut, todo, doc_ban_ve._o_truc)
+                if one:
+                    st, kind = one
+                    types["stairs"][st["type"]] = kind
+                    st["up_to"] = names_up[i + 1] if i + 1 < len(names_up) else "next"
+                    raw["stairs"].append(st)
+        if not crossed:
+            todo.append(f"mặt cắt {section['name']}: đường cắt không qua bức tường nào ở tầng {name} trên bản vẽ "
+                        "(xem đường cắt có sượt đầu tường không)")
+    cut_down = {**d, "grid": grid, "types": types, "floors": raw_floors, "placements": [], "clusters": {}}
+    return cut_down, {lv["name"]: Floor(cut_down, lv["name"]) for lv in d["levels"]}
+
+
+def _thang_ban_ve(section, name, f, fl, p0, u, n, cut, todo, where):
+    """One stair from a flight read on the cut, as (number-table stair, its type), or None."""
+    mid = (p0[0] + u[0] * (fl["s0"] + fl["s1"]) / 2, p0[1] + u[1] * (fl["s0"] + fl["s1"]) / 2)
+    at = round(mid[cut.axis])
+    seen = f"thang tầng {name} ở {where(f, mid)}: đọc được {fl['lines']} bậc" + (
+        f" và {fl['beside']['lines']} bậc ở vế bên cạnh" if fl["beside"] else "")
+    ans = next((o for o in section.get("stairs", []) if o["level"] == name and abs(o["at"] - at) <= 1500), None)
+    if ans is None:
+        todo.append(f"chưa vẽ: {seen}; cần chiều lên (sections[].stairs: level {name}, at {at}, up"
+                    + (", first" if fl["beside"] else "") + ")")
+        return None
+    up = DIRS_V[ans["up"]]
+    sign = up[0] * u[0] + up[1] * u[1]  # +1: the cut flight climbs along the cut
+    if abs(abs(sign) - 1) > 1e-6:
+        todo.append(f"chưa vẽ: {seen}; chiều lên {ans['up']} không chạy dọc đường cắt")
+        return None
+    b2 = fl["beside"]
+    first_cut = ans.get("first", "cut") == "cut" or not b2
+    flight = fl if first_cut else b2
+    lines = list(ans.get("flights") or ([flight["lines"], (b2 if first_cut else fl)["lines"]] if b2 else [fl["lines"]]))
+    climb = sign if first_cut else -sign  # along the cut, + or -
+    s_start = flight["s0"] if climb > 0 else flight["s1"]
+    lo, hi = flight["side"]
+    other = (b2 if first_cut else fl) if b2 else None
+    toward = 1 if other is None or other["side"][0] >= hi - 5 else -1  # the side the other flight lies on, across +n
+    left_is_plus = climb > 0  # facing the climb, left is +n when climbing along +u
+    turn = "left" if (toward > 0) == left_is_plus else "right"
+    edge = lo if toward > 0 else hi  # the start sits on the outer edge, away from the turn
+    d_ = (climb * u[0], climb * u[1])
+    start = (p0[0] + u[0] * s_start + n[0] * edge, p0[1] + u[1] * s_start + n[1] * edge)
+    kind = {"kind": "u_turn" if b2 else "straight", "flight_width": round(hi - lo), "tread": round(fl["tread"]),
+            "by": "drawing"}
+    if b2:
+        kind["gap"] = round(max(0.0, other["side"][0] - hi if toward > 0 else lo - other["side"][1]))
+    st = {"id": f"thang-{name}-{at}", "type": f"ban-ve-thang-{name}-{at}", "dir": DIR_OF[(round(d_[0]), round(d_[1]))],
+          "turn": turn, "start": [["O", round(start[0], 1)], ["O", round(start[1], 1)]],
+          "risers": sum(lines), "by": ans.get("by", "drawing")}
+    if b2:
+        st["flights"] = lines
+    todo.append(f"mặt cắt {section['name']}: {seen}; vẽ {'chữ U' if b2 else 'một vế'}, {sum(lines)} bậc theo bản vẽ")
+    return st, kind
 
 
 def _doc_theo(one, stair, cut, c, h, z0, S):
@@ -670,6 +813,14 @@ def mat_cat(L, d, section, origin, floors=None):
     `floors`: {level: Floor}, built once by the caller (built here when not given)."""
     L.origin = origin
     todo = []
+    if section.get("from"):  # from the architect's drawing: lib/dung.py puts the readings in d["_ban_ve"]
+        reading = (d.get("_ban_ve") or {}).get(section["from"])
+        got = tu_ban_ve(d, section, reading, todo) if reading else None
+        if got is None:
+            if not reading:
+                todo.append(f"mặt cắt {section['name']}: chưa có bản đọc của {section['from']} (doc_ban_ve.py --gop)")
+            return todo, None
+        d, floors = got
     floors = floors or {lv["name"]: Floor(d, lv["name"]) for lv in d["levels"]}
     lat = lat_cat(d, section, floors, todo)
     if lat is None:

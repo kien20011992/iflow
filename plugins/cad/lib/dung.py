@@ -58,7 +58,7 @@ from bang_so import Floor  # noqa: E402
 from chay import run  # noqa: E402
 from lenh import Lenh  # noqa: E402
 from mat_bang import bang  # noqa: E402
-from mat_cat import mat_cat  # noqa: E402
+from mat_cat import mat_cat, tu_ban_ve  # noqa: E402
 
 KHUNG = "KHUNG-TEN"
 FRAME = "A-KHUNG"            # frame, title block and revision table: not part of a sheet's content
@@ -564,6 +564,12 @@ def dung(args, combined=True):
             print(f"TRẢ LẠI  {sid}: lệnh dựng dựng lại và ghi đè tờ này")
     steps = d.get("title_block", {}).get("approvals") or ["Duyệt"]
     floors = {lv["name"]: Floor(d, lv["name"]) for lv in d["levels"]}  # built once for every sheet
+    readings = {}  # the architect's drawings the table names (doc), as read by scripts/doc_ban_ve.py
+    for name, e in (d.get("doc") or {}).items():
+        f = folder / e["reading"]
+        if f.exists():
+            readings[name] = json.loads(f.read_text(encoding="utf-8"))
+    d = {**d, "_ban_ve": readings}  # a section `from` a drawing reads it here (lib/mat_cat.py); never written back
     report, bad, built, new_state, msgs = [], False, {}, {}, {}
     absorbed, kept, blocked = {}, [], []
 
@@ -687,6 +693,15 @@ def dung(args, combined=True):
         elif built and any(f.stairs or f.rooms for f in floors.values()):
             checks, failed = data_checks(d)
             bad = bad or failed
+        for sheet in sheets:  # a section from a drawing: its stairs, as read, through the same checks
+            kind, _, ref = sheet["drawing"].partition(":")
+            sec = next((x for x in d.get("sections", []) if x["name"] == ref), None) if kind == "section" else None
+            if sheet["id"] in built and sec and sec.get("from") in readings:
+                got = tu_ban_ve(d, sec, readings[sec["from"]], [])
+                if got and any(fl.stairs for fl in got[1].values()):
+                    found, failed = data_checks(got[0])
+                    checks += [f"{sheet['id']} (thang đọc từ bản vẽ):"] + found
+                    bad = bad or failed
         out_dir.mkdir(exist_ok=True)
         (folder / ".giao").mkdir(exist_ok=True)
         for sid, path in built.items():  # every sheet built and none edited by hand: write them all

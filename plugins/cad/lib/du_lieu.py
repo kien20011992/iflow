@@ -26,11 +26,11 @@ def loai(d):
 
 
 def nguoi_dua(by):
-    """True when `by` names a person: the skill's user, the owner, or a discipline
-    (whose name is in the object's own `discipline` field). A number the model chose
-    or took from data is not, and neither is a missing `by`.
-    scripts/params_check.is_person is the checker's copy."""
-    return by in ("user", "owner", "discipline")
+    """True when `by` names a person: the skill's user, the owner, a discipline (whose
+    name is in the object's own `discipline` field), or the architect's own drawing,
+    read by scripts/doc_ban_ve.py. A number the model chose or took from data is not,
+    and neither is a missing `by`. scripts/params_check.is_person is the checker's copy."""
+    return by in ("user", "owner", "discipline", "drawing")
 
 
 def ket_cau_do(d):

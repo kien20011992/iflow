@@ -19,16 +19,21 @@ plugin: nhà phố ba tầng, chung cư chín tầng, khách sạn B&B.
 ## Luật chung
 
 - Mọi kích thước là milimét nguyên, và bề rộng, chiều cao, mặt bậc, cỡ
-  cột, tỷ lệ phải lớn hơn 0. Chỉ ba khoá được có số lẻ:
-  `need_area` (m²), `value` (chỉ tiêu khu đất) và `north_deg` (độ).
+  cột, tỷ lệ phải lớn hơn 0. Chỉ bốn khoá được có số lẻ:
+  `need_area` (m²), `value` (chỉ tiêu khu đất), `north_deg` (độ) và `units`
+  (milimét mỗi đơn vị của một bản vẽ đã đọc).
 - Số suy ra bằng phép chia, như chiều cao một bậc thang, không ghi vào bảng.
 - Mỗi đối tượng mang số phải có `by`, nói ai chốt số đó: `user` (người dùng
   skill, KTS hay chủ nhà đang làm việc với skill), `owner` (chủ nhà, khi người
   dùng skill là KTS), `discipline` (bên làm một bộ môn; tên bên ghi ở trường
   `discipline` của chính đối tượng, ví dụ `"by": "discipline", "discipline":
-  "kết cấu"`), `model` (AI chọn) hoặc `default` (lấy mặc định của dữ liệu).
-  Thiếu `by` là lỗi, `params_check.py` nêu đúng đường dẫn. Ba loại đầu là người
-  đưa; hai loại sau mang dấu `*` trên tờ lát sàn, tờ trần và bảng cửa. `grid` và
+  "kết cấu"`), `drawing` (đọc từ bản vẽ của chính KTS bằng
+  `scripts/doc_ban_ve.py`), `model` (AI chọn) hoặc `default` (lấy mặc định của
+  dữ liệu). Thiếu `by` là lỗi, `params_check.py` nêu đúng đường dẫn. Bốn loại
+  đầu là người đưa: bản vẽ của KTS là lời KTS. Hai loại sau mang dấu `*` trên
+  tờ lát sàn, tờ trần và bảng cửa. Số nào thắng: lời KTS (`user`, `owner`,
+  `discipline`), rồi bản vẽ (`drawing`), rồi mặc định; lời KTS lệch bản vẽ thì
+  giữ lời KTS và nói ra. `grid` và
   `drawings` không mang `by`. Mục đang chờ người dùng chọn mang
   `"pending": true`. `note` là ghi chú tự do.
 - Một khoá không được viết hai lần trong cùng một bảng: JSON chỉ giữ lần
@@ -71,6 +76,7 @@ Ranh đất là ngoại lệ: nó không nằm trên lưới, nên viết bằng
 | `structure` | không | Số kết cấu để vẽ mặt cắt. Xem dưới. |
 | `defaults` | không | Số của chính dự án cho một khoá của `assets/du-lieu-theo-loai.json`, ví dụ quy ước của văn phòng: `{"curtain_slot": {"value": 150, "by": "user"}}`. Thắng mọi lớp của file dữ liệu; tên khoá phải có trong file đó. |
 | `law_inputs` | không | Số luật cần mà bản vẽ không cho. Xem dưới. |
+| `doc` | không | Bản vẽ của KTS đã đọc, theo tên file: `reading` (đường dẫn bản đọc trong `doc/`), `sha256`, `units`, `layers` (ánh xạ layer đã dùng), `floors` (vùng của bản đọc → tên tầng, khi KTS chỉ), `confirmed` (KTS đã xác nhận cách đọc). `doc_ban_ve.py --gop` ghi phần này; xem "Mặt cắt và danh mục hình". |
 | khoá của một khâu | không | Tờ ngoài mặt bằng (bảng tra trong SKILL.md của `/cad:draw`) có thể đọc thêm khoá riêng, như `finishes` của tờ lát sàn và trần. Khoá đó khai trong file nghề của khâu ở `references/khau/`, không khai ở đây. |
 
 ### Khu đất
@@ -257,6 +263,28 @@ hơn hai là cắt gãy. Mỗi hình trong `drawings` có `id` dạng `plan:<t�
 `section:<tên>`, `elevation:<hướng nhìn>` (ví dụ `elevation:-y`) hay
 `site`, và `origin` là gốc của hình đó trong không gian mô hình. Hình `site`
 cần phần `site`. Hai hình cùng `id`, hay hai mặt cắt cùng tên, là lỗi.
+
+**Mặt cắt từ bản vẽ của KTS.** Mặt cắt ghi `"from": "<tên file trong doc>"` thì
+lấy tường, ô cửa, thang trên đường cắt từ chính bản vẽ đó, không từ `floors`.
+Đường cắt khi đó tính theo trục của bản vẽ; bản vẽ không có trục ghi nhãn thì
+dùng trục giả `O` (gốc của bản đọc). Cao tầng, cấu tạo, kết cấu vẫn lấy từ bảng
+số. Hai thứ bản vẽ không cho, KTS trả lời trong chính mặt cắt đó:
+
+```json
+"sections": [{"name": "1-1", "look": "-x", "from": "KT-A.dwg",
+              "path": [[["1", 2450], ["A", -1000]], [["1", 2450], ["C", 1800]]],
+              "openings": [{"level": "L1", "at": 3600, "kind": "door", "height": 2200, "sill": 0, "by": "user"}],
+              "stairs": [{"level": "L1", "at": 1610, "up": "+y", "first": "cut", "by": "user"}]}]
+```
+
+- `openings`: ô cửa trên đường cắt. `at` là vị trí theo trục của đường cắt (ví
+  dụ toạ độ y khi đường cắt chạy theo y), khớp trong 300 mm. Thiếu câu trả lời
+  thì tờ dừng và nói ô cửa ở đâu.
+- `stairs`: thang trên đường cắt. `up` là hướng vế bị cắt đi lên; `first` là
+  `cut` khi vế bị cắt là vế dưới của thang chữ U, `beside` khi là vế trên;
+  `flights` (không bắt buộc) sửa số bậc từng vế khi bản vẽ đếm sai. Số bậc đọc
+  từ bản vẽ: mỗi nét mặt bậc là một bậc, như thư viện vẽ. Thiếu câu trả lời
+  thì thang không vẽ và tờ nói ra.
 
 ### Tờ và khung tên
 
