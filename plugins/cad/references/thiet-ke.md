@@ -1,18 +1,18 @@
 # Từ đề bài tới các cách xếp
 
-Đọc file này trước khi làm sản phẩm 1 đến 4: nhu cầu, giới hạn có sẵn, phép
+Đọc file này trước khi đưa hướng cho KTS chọn: nhu cầu, giới hạn có sẵn, phép
 tính sổ, các cách xếp. File không chứa con số của luật nào. Nó nói phải tìm
-loại thông tin gì, hỏi ai, lúc nào, và mỗi sản phẩm phải bày ra cái gì.
+loại thông tin gì, hỏi ai, lúc nào, và mỗi phần phải bày ra cái gì.
 
 ## Tra gì, hỏi gì, lúc nào
 
 Luật, khí hậu và cách xây của đúng nơi xây là dữ kiện chính. Nơi khác chỉ để
 so sánh và phải ghi rõ là so sánh.
 
-Mỗi sản phẩm tra và hỏi đúng thứ nó cần, lúc bắt đầu làm nó. Không quét hết
+Mỗi phần tra và hỏi đúng thứ nó cần, lúc bắt đầu làm nó. Không quét hết
 ngay từ đầu.
 
-| Làm sản phẩm | Tra | Hỏi người dùng |
+| Đang làm | Tra | Hỏi người dùng |
 |---|---|---|
 | 1, nhu cầu | Luật riêng của loại công trình: phòng bắt buộc, diện tích tối thiểu. | Ai dùng, bao nhiêu người, có người già, trẻ nhỏ hay người đi xe lăn không. Một ngày ở đó diễn ra thế nào. Vài năm nữa có đổi không. |
 | 2, giới hạn, khi xây mới | Luật quy hoạch áp cho lô: lùi, phần đất được phủ, số tầng và chiều cao. Luật mở cửa về phía đất người khác. Nắng, gió, mưa, ngập của nơi xây. Thiên tai của vùng: động đất, bão, và sóng thần với nơi ven biển, kèm luật thiết kế cho nó. Khí hậu cũng cần nguồn, không chỉ ước. | Hình lô đất có kích thước từng cạnh theo giấy tờ, hướng bắc, cạnh nào giáp đường và đường rộng bao nhiêu, bên kia mỗi cạnh còn lại là gì, đất cao hay thấp hơn đường. Giấy ghi chỉ tiêu riêng của lô, nếu có. |
@@ -20,9 +20,9 @@ ngay từ đầu.
 | 3, tính sổ | Đơn giá xây của nơi đó và năm đó. | Có bao nhiêu tiền cho phần xây, xây một đợt hay nhiều đợt, khi nào cần xong. |
 | 4, cách xếp | Kích thước thang, lối thoát, chiếu sáng và thông gió theo luật. Thông lệ xây tại chỗ: tường bằng gì dày bao nhiêu, khung chịu lực và nhịp cột thường gặp, chiều cao tầng quen dùng. | Thứ tự ưu tiên khi hai nhu cầu đụng nhau. |
 
-Tra tới khi sản phẩm đang làm có đủ căn cứ cho từng dòng của nó, hoặc khi đã
+Tra tới khi phần đang làm có đủ căn cứ cho từng dòng của nó, hoặc khi đã
 thử ba cách tìm khác nhau cho một điều mà không ra. Điều tra không ra thành
-một dòng trong phần còn phải tra, và sản phẩm vẫn được bày ra với mức chắc
+một dòng trong phần còn phải tra, và phần đó vẫn được bày ra với mức chắc
 ghi rõ.
 
 Luật hỏi:
@@ -34,7 +34,7 @@ Luật hỏi:
 - Một giải pháp nêu sẵn trong đề bài ("ba tầng", "bốn phòng ngủ") được ghi
   là người dùng nói, rồi hỏi nhu cầu đứng sau nó ("vì sao ba tầng", "ai ngủ ở
   đâu"). Câu trả lời cho biết khi không vừa thì nên bớt gì.
-- Câu hỏi về cách vẽ thuộc sản phẩm 5, xem [ve.md](ve.md).
+- Câu hỏi về cách vẽ thuộc lúc ghi bảng số, xem [ve.md](ve.md).
 
 ## Chuẩn cho mọi thông tin tìm về
 
@@ -57,7 +57,7 @@ cửa kính". Thông tin không đổi quyết định nào thì bỏ.
 
 Các hướng tra độc lập nhau có thể giao cho agent theo luật trong SKILL.md của `/cad:project`.
 
-## Sản phẩm 1: nhu cầu
+## Nhu cầu
 
 Bày ra một bảng phòng. Mỗi phòng một dòng:
 
@@ -80,7 +80,7 @@ câu hỏi.
 Loại công trình có luật riêng thì luật đó thêm phòng bắt buộc và diện tích
 tối thiểu theo đầu người vào bảng. Ghi rõ dòng nào do luật buộc.
 
-## Sản phẩm 2: giới hạn có sẵn
+## Giới hạn có sẵn
 
 **Khi xây mới**, bày ra phần được phép xây như một cái hộp bằng số:
 
@@ -98,21 +98,21 @@ nền phải cao hơn đường bao nhiêu.
 chịu lực, dầm, hộp kỹ thuật, ống thoát), thứ dời được nhưng đắt (khu vệ sinh,
 bếp), và thứ dời tự do.
 
-Khi nhà chưa được đo, bản nháp đầu của sản phẩm này là một danh sách thứ cần
+Khi nhà chưa được đo, bản nháp đầu của phần này là một danh sách thứ cần
 đo và chụp ảnh, làm được trong chừng mười phút, xếp theo mức nó đổi cách xếp:
 kích thước bao, tường và cột bên trong, chỗ có ống nước, cửa và cửa sổ, chiều
 cao trần, cạnh nào giáp đường và hai bên là gì.
 
-Mỗi dòng trong sản phẩm này ghi mức chắc. Cái hộp tính từ luật chung khi chưa
+Mỗi dòng trong phần này ghi mức chắc. Cái hộp tính từ luật chung khi chưa
 có chỉ tiêu riêng của lô vẫn được bày ra, với chữ "ước lượng" ngay trên sơ
 đồ.
 
-## Sản phẩm 3: phép tính sổ
+## Phép tính sổ
 
 Viết phép tính ra, không chỉ kết quả:
 
-- Diện tích cần (từ sản phẩm 1) so với diện tích được xây (diện tích phủ nhân
-  số tầng, từ sản phẩm 2).
+- Diện tích cần (từ phần nhu cầu) so với diện tích được xây (diện tích phủ
+  nhân số tầng, từ phần giới hạn).
 - Chi phí ước bằng diện tích sàn nhân đơn giá. Đơn giá phải có nguồn và năm.
   Không có nguồn thì ghi là ước lượng và nói khoảng dao động.
 - Thời hạn, nếu người dùng có nêu.
@@ -124,7 +124,7 @@ Không vừa thì dừng và hỏi ngay, trước khi nghĩ cách xếp nào. B�
 kèm cái giá: bớt phòng nào trong nhóm "muốn có", thêm tầng, thêm tiền, hoặc
 xây làm nhiều đợt. Không tự thu nhỏ phòng cho vừa mà không nói.
 
-## Sản phẩm 4: các cách xếp
+## Các cách xếp
 
 Làm theo ba việc, bày kết quả của từng việc.
 
@@ -179,10 +179,11 @@ khối, số căn, mật độ, phần trăm đất phủ, sân chung và lối 
 còn có một khối mẫu đủ số để tính sổ. Cách được chọn đi vào `params.json`
 dưới dạng một cụm đặt lặp, theo [bang-so.md](bang-so.md).
 
-Chọn cách nào là chỗ xin duyệt thứ nhất của `/cad:project`.
+KTS chọn cách nào là một quyết định, ghi kèm ai chốt, theo mục "Showing a
+choice" của `/cad:project`.
 
-Khi người dùng mang phác thảo riêng, sản phẩm này được bỏ qua và việc bắt đầu
-ở bảng số, theo mục "Where to start" của `/cad:project`. Chỉ hỏi họ có muốn xem
+Khi người dùng mang phác thảo hay bản vẽ riêng, phần này được bỏ qua và việc
+bắt đầu ở bảng số. Chỉ hỏi họ có muốn xem
 thêm cách xếp khác không khi phác thảo vướng một giới hạn mà sửa nhỏ không gỡ
 được, và hỏi đúng một lần.
 
@@ -198,7 +199,7 @@ và nhà tự xây dần thường rơi vào đây. Các dự án khác bỏ qua
   tính theo đơn giá của chính nó rồi chia theo số căn dùng nó.
 - Diện tích giao suy từ tiền xây chia đơn giá, không suy từ lưới trục. Lưới
   cho ra số lớn hơn thì đó là tiền thiếu: nêu số thiếu, và coi nó là câu hỏi
-  chặn của lần duyệt thứ nhất. Khi người dùng ra lệnh cứ làm, ghi một lối ra
+  chặn khi đưa hướng cho KTS chọn. Khi người dùng ra lệnh cứ làm, ghi một lối ra
   tạm (thu nhỏ phần giao, thêm nguồn tiền, bớt căn) kèm chữ "chưa phải quyết
   định của người dùng".
 - Sân chung nói rõ thuộc nhóm nào và bao nhiêu căn dùng nó.

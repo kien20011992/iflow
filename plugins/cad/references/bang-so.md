@@ -2,7 +2,7 @@
 
 Bảng số (`params.json`) ghi phương án đã chọn thành số, đủ để dựng lại bản
 vẽ mà không cần hội thoại. Mọi dự án, cả bốn loại công trình, dùng chung
-một khuôn này. Thư viện vẽ, trình kiểm và sơ đồ duyệt đều đọc đúng khuôn này,
+một khuôn này. Thư viện vẽ, trình kiểm và sơ đồ cho KTS xem đều đọc đúng khuôn này,
 nên bảng số sai khuôn thì không dựng.
 
 Kiểm một bảng số:
@@ -62,7 +62,7 @@ Ranh đất là ngoại lệ: nó không nằm trên lưới, nên viết bằng
 | Phần | Bắt buộc | Chứa gì |
 |---|---|---|
 | `schema` | có | Luôn là `"cad-params/1"`. Script từ chối bản khác. |
-| `project` | có | `name`; `type` là `house`, `apartment`, `hotel` hay `apartment_building`; `work` là `new` (xây mới), `renovation` (cải tạo) hay `fit_out` (nhận thô làm nội thất: kết cấu và sàn đã đổ, vách và hoàn thiện làm mới), chép từ phiếu, để chọn dữ liệu theo loại công trình; `depth` là giai đoạn hồ sơ: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở) hay `construction` (kỹ thuật thi công); `scale`. |
+| `project` | có | `name`; `type` là `house`, `apartment`, `hotel` hay `apartment_building`; `work` là `new` (xây mới), `renovation` (cải tạo) hay `fit_out` (nhận thô làm nội thất: kết cấu và sàn đã đổ, vách và hoàn thiện làm mới), để chọn dữ liệu theo loại công trình; `depth` là giai đoạn hồ sơ: `scheme` (phương án), `permit` (xin phép hay thiết kế cơ sở) hay `construction` (kỹ thuật thi công); `scale`. |
 | `site` | khi xây mới, trừ căn hộ, và kế hoạch có tờ mặt bằng hay khu đất | Khu đất. Xem dưới. Kế hoạch chỉ có mặt cắt, lát sàn hay tờ khác không cần lô đất thì không bắt buộc (`params_check.NEEDS`). Cải tạo và nhận thô không bắt buộc, vì lô đất nằm ngoài việc; có ghi thì vẫn kiểm. Cải tạo thêm một tầng toàn tường mới thì bắt buộc, để kiểm mật độ, tổng sàn, khoảng lùi. Không có khu đất thì `luat_check.py` báo ba phép đó chưa kiểm. |
 | `grid` | có | `x` và `y`, mỗi bên là bảng tên trục → tọa độ. |
 | `levels` | có | Danh sách tầng từ dưới lên. |

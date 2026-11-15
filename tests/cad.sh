@@ -33,14 +33,12 @@ bad()  { printf 'FAIL  %s\n' "$1"; fail=$((fail + 1)); }
 skip() { printf 'skip  %s\n' "$1"; skipped=$((skipped + 1)); }
 has()   { if grep -qE -- "$2" "$1"; then ok "$3"; else bad "$3"; fi; }
 lacks() { if grep -qE -- "$2" "$1"; then bad "$3"; else ok "$3"; fi; }
-# statuses_ok FILE LABEL — the product rows of a fixture use only the five status words.
-statuses_ok() {
-  local odd rows
-  rows=$(grep -E '^\| [0-9] \| ' "$1")
-  odd=$(printf '%s\n' "$rows" | awk -F'|' 'NF > 3 { gsub(/ /, "", $4); print $4 }' |
-    grep -vxE 'missing|done|approved|recheck|skipped')
-  if [ -n "$rows" ] && [ -z "$odd" ]; then ok "$2 uses only the five statuses"
-  else bad "$2 has no product rows or unknown statuses: $odd"; fi
+# no_products FILE LABEL — a project file keeps no table of products with statuses: a sheet's
+# status lives in trang-thai.json, written by the build command.
+no_products() {
+  if grep -qE '^\| [0-9] \| [^|]*\| (missing|done|approved|recheck|skipped) \|' "$1"
+  then bad "$2 still has a table of products with statuses"
+  else ok "$2 has no table of products with statuses"; fi
 }
 
 tmp="$(mktemp -d)"; trap '/bin/rm -rf "$tmp"' EXIT
@@ -74,12 +72,12 @@ for label in 'Next action:' 'Drawing tool:'; do
   has "$cad/references/ho-so.md" "^$label" "the project template carries $label"
 done
 
-rows=$(grep -cE '^\| [1-7] \| ' "$project/SKILL.md")
-if [ "$rows" -eq 7 ]; then ok 'project/SKILL.md lists seven products'
-else bad "project/SKILL.md lists $rows products, expected seven"; fi
-for word in missing done approved recheck skipped; do
-  has "$project/SKILL.md" "\`$word\`" "project/SKILL.md names the status $word"
-done
+# /cad:project has no route of products, statuses or approval gate; /cad:draw takes a request
+# directly and never refuses for want of approved products.
+lacks "$project/SKILL.md" '^\| [1-7] \| ' 'project/SKILL.md has no table of seven products'
+lacks "$project/SKILL.md" '`(recheck|skipped)`' 'project/SKILL.md has no product statuses'
+lacks "$draw/SKILL.md" 'products 1–6' 'draw/SKILL.md has no gate on products 1–6'
+has "$draw/SKILL.md" 'thieu\.py' 'draw/SKILL.md asks one round from thieu.py'
 
 # Each skill points at the layers below it that it uses, and each file it points at exists.
 for pair in project:scripts/doc_ban_ve.py project:scripts/params_check.py draw:scripts/doc_ban_ve.py \
@@ -100,14 +98,10 @@ PY
 then ok 'marketplace.json lists the cad plugin at ./plugins/cad'
 else bad 'marketplace.json does not list the cad plugin at ./plugins/cad'; fi
 
-# The asking rules: the number table and walk-through come at station 6, after station 5 has
-# settled what they rest on; a message has its three-line form and its presentation page.
+# The asking rules: no stations or products left; a message has its three-line form and its
+# presentation page.
 rules="$cad/references/luat-hoi.md"
-row4=$(grep -E '^\| 4\. ' "$rules"); row6=$(grep -E '^\| 6\. ' "$rules")
-if printf '%s' "$row6" | grep -q '5 Bảng số' && printf '%s' "$row6" | grep -q '6 Đi thử' &&
-   ! printf '%s' "$row4" | grep -q 'Bảng số'
-then ok 'luat-hoi.md builds the number table and walk-through at station 6, not station 4'
-else bad 'luat-hoi.md: the number table or walk-through is not at station 6 alone'; fi
+lacks "$rules" '[Tt]rạm [1-6]|sản phẩm [1-7]' 'luat-hoi.md speaks of steps, not stations or numbered products'
 has "$rules" '^\*\*Thắc mắc nhỏ giữa phiên\*\*' 'luat-hoi.md has the three-line form for a small question mid-session'
 has "$rules" '^\*\*Trang trình\.\*\*' 'luat-hoi.md has the presentation page'
 
@@ -127,34 +121,23 @@ else bad "cadcraft.md has rows without a source label: $unlabelled"; fi
 fixture="$evals/cad-late-fact/fixture.sh"
 has "$fixture" '^Next action:' 'the eval fixture carries Next action:'
 has "$fixture" '^Drawing tool:' 'the eval fixture carries Drawing tool:'
-statuses_ok "$fixture" 'the eval fixture'
+no_products "$fixture" 'the eval fixture'
 awk "/params.json\" <<'JSON'/{f=1; next} /^JSON\$/{f=0} f" "$fixture" > "$tmp/fixture-params.json"
 if out=$(python3 "$cad/scripts/params_check.py" "$tmp/fixture-params.json" 2>&1)
 then ok "the eval fixture's number table passes params_check.py"
 else printf '%s\n' "$out" | sed 's/^/      /'; bad "the eval fixture's number table fails params_check.py"; fi
-for copy in cad-what-if cad-draw-not-ready; do
-  if diff <(grep -v 'fixture.sh is' "$fixture") <(grep -v 'fixture.sh is' "$evals/$copy/fixture.sh") > /dev/null
+for copy in cad-what-if cad-draw-not-ready cad-draw-ready; do
+  if cmp -s "$fixture" "$evals/$copy/fixture.sh"
   then ok "cad-late-fact/fixture.sh and $copy/fixture.sh are the same"
   else bad "cad-late-fact/fixture.sh and $copy/fixture.sh have drifted apart"; fi
 done
-# The ready-to-draw fixture: the same project with products 1–6 approved.
-ready="$evals/cad-draw-ready/fixture.sh"
-statuses_ok "$ready" 'the ready-to-draw fixture'
-open=$(grep -E '^\| [1-6] \| ' "$ready" | awk -F'|' '{ gsub(/ /, "", $4); print $4 }' | grep -vxE 'approved|skipped')
-if [ -z "$open" ]; then ok 'the ready-to-draw fixture has products 1–6 approved or skipped'
-else bad "the ready-to-draw fixture still has products 1–6 open: $open"; fi
-# Past its header, it is the original with rows 2 and 6 approved and nothing else changed.
-body() { awk '!seen && /^# / { next } { print } /^set -e$/ { seen = 1 }' "$1"; }
-if diff <(body "$fixture") <(body "$ready" | sed -E 's/^(\| [26] \| [^|]*\| )approved \|/\1done |/') > /dev/null
-then ok 'the ready-to-draw fixture is the original with products 2 and 6 approved'
-else bad 'cad-draw-ready/fixture.sh has drifted from cad-late-fact/fixture.sh beyond products 2 and 6'; fi
-awk "/params.json\" <<'JSON'/{f=1; next} /^JSON\$/{f=0} f" "$ready" > "$tmp/ready-params.json"
-if out=$(python3 "$cad/scripts/params_check.py" "$tmp/ready-params.json" 2>&1)
-then ok "the ready-to-draw fixture's number table passes params_check.py"
-else printf '%s\n' "$out" | sed 's/^/      /'; bad "the ready-to-draw fixture's number table fails params_check.py"; fi
+# The two cases on the architect's own drawing share one fixture.
+if cmp -s "$evals/cad-draw-ban-ve/fixture.sh" "$evals/cad-project-mot-tai-lieu/fixture.sh"
+then ok 'cad-draw-ban-ve and cad-project-mot-tai-lieu share one fixture'
+else bad 'cad-draw-ban-ve/fixture.sh and cad-project-mot-tai-lieu/fixture.sh have drifted apart'; fi
 # The hotel stopped right after its layout was chosen.
 hotel="$evals/cad-hotel-before-table/fixture.sh"
-statuses_ok "$hotel" 'the hotel fixture'
+no_products "$hotel" 'the hotel fixture'
 for label in 'Next action:' 'Drawing tool:'; do
   has "$hotel" "^$label" "the hotel fixture carries $label"
 done

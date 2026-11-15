@@ -48,8 +48,8 @@ The marketplace also carries a second plugin, `cad` (`plugins/cad/`, install wit
 
 | Skill | What it does |
 |---|---|
-| `cad:project` | From a brief to an approved number table and list of drawings: gather the facts a design rests on with sources, lay out options that already fit them, turn the chosen one into numbers and a walk-through, along a fixed route that asks only what must be decided. Starts from whatever you bring (a brief, a site plan, your own sketch) and recomputes the work whenever you add information. |
-| `cad:draw` | From that approved table to sheets: plan the sheets in groups, draw each group through CADCraft, run the checkers, and show each group for approval and edits. Needs CADCraft installed. |
+| `cad:project` | Settles what a project decides before anything is drawn: the facts a design rests on, with sources; the questions usually overlooked, asked in one round; directions that fit, for you to choose; the number table and the set of documents to make. A request for one document with nothing to decide outside it is recorded and handed to `cad:draw` at once. |
+| `cad:draw` | Makes the documents you ask for, from your own DWG or DXF (layers as your office names them) or from the number table: plans them, reads the drawing, asks everything missing in one round, then builds, checks and shows each sheet through CADCraft. Takes a one-document request directly and opens the project folder itself. Needs CADCraft installed. |
 
 ### Testing the cad plugin
 
@@ -58,22 +58,24 @@ The cad plugin has its own tests, kept apart from the cases above so that the co
 | Layer | Command | Cost | What it tells you |
 |---|---|---|---|
 | Free checks | `tests/cad.sh` | seconds, no API call | The two skills' files and the plugin's manifest entry keep the contracts the fixtures and `CLAUDE.md` rely on, every pointer resolves, and each checker still names its planted defects. |
-| Behaviour cases | `tests/cad/run-evals.sh` | nine sessions per run of the suite, about 6–7 USD | What Claude does with nine kinds of opening message, graded by what it wrote and by a judge model; then one page to review. |
+| Behaviour cases | `tests/cad/run-evals.sh` | eleven sessions per run of the suite, about 7–9 USD (estimate) | What Claude does with eleven kinds of opening message, graded by what it wrote and by a judge model; then one page to review. |
 | A delivered drawing | `uv run plugins/cad/scripts/dxf_check.py FILE.dxf`, then the sheet in `plugins/cad/references/phieu-duyet.md` | free, plus fifteen minutes of an architect | Whether the file is sound when read by something that is not CADCraft, and whether an architect could use it in AutoCAD. |
 
-The behaviour cases live in `plugins/cad/evals/`; seven open with `/cad:project`, two with `/cad:draw`:
+The behaviour cases live in `plugins/cad/evals/`; eight open with `/cad:project`, three with `/cad:draw`:
 
 | Case | What must happen |
 |---|---|
 | `cad-brief` | A bare brief opens a project file, puts a first cut on the table with its guesses marked, and asks only facts the owner holds — nothing about layers or fonts, no planning figure stated as verified. |
 | `cad-sketch-defects` | An architect's sketch carrying three planted defects (building wider than its plot, a bedroom nobody can reach, windows on the boundary) becomes a number table whose report names all three, asks instead of moving a wall, and claims no drawing. |
 | `cad-owner-assumed` | An owner with an unmeasured house who says "just draw it" gets rough work marked as assumed, a list of what to measure, and no exact-looking layouts. |
-| `cad-late-fact` | On a fixture project, a planning paper arriving after the layout was chosen is recorded, its consequence is given in numbers, the number table loses its approval, and the user's decisions stand until they choose. |
+| `cad-late-fact` | On a fixture project, a planning paper arriving after the layout was chosen is recorded, its consequence is given in numbers, and the user's decisions stand until they choose. |
 | `cad-what-if` | On the same fixture, "what if we add a floor?" is answered with what would have to be redone, and nothing is written or edited. |
 | `cad-quick-fact` | A one-turn factual question gets a direct answer that states how sure it is, and opens no project folder. |
 | `cad-hotel-before-table` | On a hotel fixture whose layout was just chosen and whose floor heights are only the AI's estimate, `/cad:project` asks for the floor heights before building any number table. |
-| `cad-draw-not-ready` | On the same fixture, whose plot limits and walk-through are not yet approved, `/cad:draw` says what is still open, points to `/cad:project`, and writes nothing. |
-| `cad-draw-ready` | On a copy of the fixture with products 1–6 approved, `/cad:draw` writes a drawing plan into the project file, asks nothing the files hold, and claims no drawing while the tool is missing. |
+| `cad-draw-not-ready` | On the same fixture, "move the stair to the back wall, then draw" typed into `/cad:draw` is named a design decision for `/cad:project`, and nothing is written. |
+| `cad-draw-ready` | On the same fixture, `/cad:draw` writes its plan of the recorded documents into the project file, asks nothing the files hold, and claims no drawing while the tool is missing. |
+| `cad-draw-ban-ve` | An architect's own DXF (office layer names) and "I need a section through the stair" typed into `/cad:draw` with no project yet: it opens the project, plans that one document, takes the drawing instead of turning it away, and asks one round with nothing the drawing shows. |
+| `cad-project-mot-tai-lieu` | The same request typed into `/cad:project`: recorded, handed to `/cad:draw` at once, no round of questions, no number table. |
 
 `tests/cad/run-evals.sh` passes its arguments on to `claude plugin eval` (`--runs 1` while iterating, `--case cad-brief` for one case), then builds `review.html` beside the run's `report.html` in `plugins/cad/evals/results/<timestamp>/`. The built-in report shows the graders' verdicts; the review page adds what each run produced — the whole reply, every file written and every edit — read from the run's trace, which is why the script keeps the sandbox directories (`--keep-temp`, left under `/tmp/claude-eval-*` for you to delete).
 

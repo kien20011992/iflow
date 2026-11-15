@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# A three-star hotel stopped right after its layout was chosen: products 1–4
-# approved, no number table yet. The floor heights are only the AI's estimate
+# A three-star hotel stopped right after its layout was chosen: the direction
+# decided, no number table yet. The floor heights are only the AI's estimate
 # used to size the stairs, and nothing else settles them.
 set -e
 d=docs/iflow/khach-san-son-tra-c3d4/cad
@@ -13,7 +13,7 @@ updated: 2026-11-12
 ---
 # Khách sạn Sơn Trà
 
-## Đang ở đâu
+## Việc đang làm
 Khách sạn 3 sao xây mới, 9 tầng, 64 phòng, trên lô 20×30 m ở quận Sơn Trà, Đà
 Nẵng. Đã chọn phương án B: hành lang giữa, phòng hai bên, hai thang bộ ở hai
 đầu nhà và một lõi thang máy ở giữa. Chưa có bảng số.
@@ -46,7 +46,7 @@ Nẵng. Đã chọn phương án B: hành lang giữa, phòng hai bên, hai than
 ### Cách vẽ của văn phòng
 - Milimét, tỷ lệ 1:100, font Arial, layer mặc định. Mặc định.
 
-## Các sản phẩm đã làm
+## Nhu cầu, phép tính và cách xếp
 ### Danh sách phòng
 64 phòng như đã chốt; sảnh, lễ tân, nhà hàng 120 chỗ ở tầng 1; kho, giặt, phòng
 nhân viên ở tầng 1 phía sau.
@@ -70,16 +70,6 @@ tầng, chưa có mặt cắt hay bộ hồ sơ xin phép.
 - Giấy thông tin quy hoạch của lô, người dùng gửi 2026-11-10.
 
 ## Trạng thái cho phiên sau
-| # | Product | Status | Where | Weakest ground |
-|---|---|---|---|---|
-| 1 | Danh sách phòng | approved | file này | — |
-| 2 | Phần được xây | approved | file này | — |
-| 3 | Phép tính | approved | file này | Đơn giá là ước lượng |
-| 4 | Các cách xếp | approved | file này | Lưới cột và cao tầng là AI ước |
-| 5 | Bảng số | missing | — | — |
-| 6 | Bản kiểm | missing | — | — |
-| 7 | Bản vẽ | missing | — | — |
-
 Next action: Đi tiếp từ phương án B đã chọn.
 Drawing tool: not installed
 Working with this user: trả lời ngắn, nêu con số.

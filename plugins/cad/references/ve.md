@@ -1,7 +1,7 @@
-# Từ cách xếp đã chọn tới file DXF
+# Từ hướng đã chọn tới file DXF
 
-Đọc file này trước khi làm sản phẩm 5 đến 7: bảng số, bản kiểm, bản vẽ và
-danh sách giao. Cách gọi CADCraft nằm ở [cadcraft.md](cadcraft.md).
+Đọc file này trước khi ghi bảng số, đi thử nó, dựng các tờ và giao. Phần về
+tờ ở mục "Các tờ: dựng, kiểm, giao". Cách gọi CADCraft nằm ở [cadcraft.md](cadcraft.md).
 
 Nguyên tắc xuyên suốt: mọi tọa độ trong sơ đồ và bản vẽ được tính từ bảng
 số. Không con số hình học nào được gõ tay trong script. Muốn đổi bản vẽ thì
@@ -13,7 +13,7 @@ giữ phần phán đoán: hỏi gì, kiểm gì, giao gì.
 
 Hỏi các mục dưới đây khi bắt đầu làm bảng số, bằng một câu nêu các mặc định
 và mời sửa chỗ khác. Người dùng không phải người trong nghề thì không hỏi:
-dùng mặc định và liệt kê chúng khi xin duyệt bảng số. Câu trả lời ghi vào
+dùng mặc định và liệt kê chúng khi trình bảng số. Câu trả lời ghi vào
 nhóm "cách vẽ của văn phòng" trong `project.md`.
 
 | Mục | Mặc định khi người dùng không nói |
@@ -31,11 +31,11 @@ Mặc định nào mâu thuẫn với một số người dùng đã đưa thì 
 dụ: trục ở tim tường bao làm nhà rộng hơn lô đất người dùng nêu. Khi đó chỗ
 ấy thành một lựa chọn phải hỏi, theo mục "Asking" của `/cad:project`.
 
-## Sản phẩm 5: bảng số
+## Bảng số
 
 `params.json` ghi cách xếp đã chọn thành số, theo khuôn `cad-params/1` ở
 [bang-so.md](bang-so.md), và phải qua `scripts/params_check.py` trước khi
-xin duyệt. Nó phải đủ để một người khác dựng lại đúng bản vẽ mà không cần
+trình KTS. Nó phải đủ để một người khác dựng lại đúng bản vẽ mà không cần
 hội thoại.
 
 Phán đoán khi ghi bảng số:
@@ -44,7 +44,7 @@ Phán đoán khi ghi bảng số:
   chiếu nghỉ sâu bằng bề rộng vế thang; cửa đi mở vào phòng mà nó dẫn tới,
   cửa ra ngoài nhà mở vào trong, trừ cửa trên lối thoát nạn; má tường hai
   bên ô cửa ít nhất 100. Má không đủ 100 thì hạ bề rộng cửa một bậc (900
-  xuống 800), ghi `"by": "model"` và nêu khi xin duyệt.
+  xuống 800), ghi `"by": "model"` và nêu khi trình bảng số.
 - Kích thước người dùng nêu mà không nói đo tới tim hay tới mặt tường, đo
   lọt lòng hay theo trục, là một lựa chọn phải hỏi, không tự chọn. Ví dụ:
   "cách trục 2 đúng 2000", "vệ sinh 1500×2000".
@@ -57,7 +57,7 @@ Phán đoán khi ghi bảng số:
   phần để lại cho người dùng. Cỡ chữ và khoảng cách chú thích tính từ tỷ lệ
   trong thư viện (`PAPER` trong `lib/lenh.py`), không nhập tay.
 
-### Sơ đồ cho người duyệt
+### Sơ đồ cho KTS xem
 
 `preview.py` đọc `params.json` và sinh `preview.svg`, chỉ dùng thư viện
 chuẩn của Python. Sơ đồ có:
@@ -69,7 +69,7 @@ chuẩn của Python. Sơ đồ có:
 - Thước tỷ lệ và mũi tên chỉ bắc. Chưa biết hướng bắc thì ghi "chưa có".
 - Màu khác cho mục đang chờ người dùng chọn và cho số AI tự chọn.
 
-Sơ đồ không phải bản vẽ. Nó để người duyệt chỉ vào một trục hay một phòng và
+Sơ đồ không phải bản vẽ. Nó để KTS chỉ vào một trục hay một phòng và
 nói "dời cái này".
 
 Trước khi cho người dùng xem, tự nhìn sơ đồ một lần để bắt chữ tràn khỏi
@@ -78,10 +78,10 @@ phòng, cánh cửa chắn lối, hình đè nhau. Máy không có công cụ đ
 cung mở cửa so với ô cửa bên cạnh), và nói với người dùng là sơ đồ chưa được
 nhìn bằng mắt.
 
-## Sản phẩm 6: bản kiểm
+## Đi thử: kiểm bảng số trước khi dựng
 
-Làm trên bảng số và sơ đồ, trước khi xin duyệt bảng số. Kết quả đi kèm lời
-xin duyệt. Mỗi phép kiểm ghi một dòng: đạt, không đạt, hoặc chưa kiểm được vì
+Làm trên bảng số và sơ đồ, trước khi trình bảng số. Kết quả đi kèm bảng số
+khi trình. Mỗi phép kiểm ghi một dòng: đạt, không đạt, hoặc chưa kiểm được vì
 thiếu gì.
 
 - **Vừa đất.** Phủ bì của nhà, tính cả bề dày tường, nằm trong phần được xây.
@@ -103,33 +103,33 @@ thiếu gì.
   phải chạm một mặt sàn ở tầng trên, không đâm vào tường hay lỗ sàn. Thang
   không đạt mà số đó do
   người dùng đưa thì không vẽ tiếp: báo bằng số và hỏi, theo luật "không tự
-  lật quyết định" của `/cad:project`. Bảng số đã duyệt cũng vậy: quay lại lần
-  duyệt thứ hai, kèm một hai cách sửa đã tính bằng số (chiếu nghỉ sâu hơn,
-  bớt bậc mỗi vế, dời tường).
+  lật quyết định" của `/cad:project`. Bảng số đã chốt cũng vậy: trình lại,
+  kèm một hai cách sửa đã tính bằng số (chiếu nghỉ sâu hơn, bớt bậc mỗi vế,
+  dời tường).
 - **Chồng tầng.** Khu ướt, cột, tường chịu lực các tầng thẳng nhau. Tường
   tầng trên có thứ gì đỡ bên dưới.
 - **Sáng và gió.** Phòng nào không có cửa ra ngoài, và nó được thông gió
   bằng gì.
-- **Luật.** Dò lại từng ràng buộc đã ghi ở sản phẩm 2: lùi, diện tích phủ,
-  chiều cao, diện tích và bề rộng tối thiểu, lối thoát. Khi sản phẩm 2 được
-  bỏ qua vì người dùng tự giữ, chỉ dò những ràng buộc tra nhanh được và báo,
-  không chặn.
+- **Luật.** Dò lại từng ràng buộc đã ghi trong phần luật của `project.md`:
+  lùi, diện tích phủ, chiều cao, diện tích và bề rộng tối thiểu, lối thoát.
+  Khi dự án không tra giới hạn vì KTS tự giữ, chỉ dò những ràng buộc tra nhanh
+  được và báo, không chặn.
 - **Sổ.** Tính lại tổng diện tích sàn và chi phí theo bảng số hiện tại.
 
 Phép kiểm không đạt mà sửa được bằng một số AI có quyền chọn thì sửa bảng số
 và báo. Phép kiểm không đạt chạm tới thứ người dùng đã đưa hoặc đã chốt thì
 theo luật "không tự lật quyết định" của `/cad:project`.
 
-## Sản phẩm 7: bản vẽ và danh sách giao
+## Các tờ: dựng, kiểm, giao
 
 ### Dựng
 
-Chép `lib/build_mau.py` vào thư mục dự án thành `build.py`, rồi chỉ sửa phần
-riêng của dự án; giữ nguyên đầu file, chỗ nó tìm thư viện. Chạy
-`CAD_SKILL_DIR=<thư mục plugin cad> python3 build.py params.json out/<tên>-NN.dxf --png`:
-mỗi lần dựng một file mới, số NN tăng dần, không ghi đè file đã giao. Lần
-chạy in danh sách "Chưa vẽ"; danh sách đó đi vào phần thứ hai hay thứ ba
-của danh sách giao.
+Lệnh dựng `lib/dung.py dung <thư mục dự án> --sheets <số hiệu>` dựng từng tờ
+trong `sheets` của bảng số thành `to/<số hiệu>.dxf`, kèm khung tên và bảng
+lần sửa, rồi ghi trạng thái từng tờ vào `trang-thai.json`. Tờ không đổi thì
+không ghi lại; tờ đổi thì lần sửa tăng. Lần chạy in danh sách "chưa vẽ"; danh
+sách đó đi vào phần thứ hai hay thứ ba của danh sách giao. Mặt cắt ghi `from`
+một bản vẽ của KTS thì lấy nét trên đường cắt từ bản đọc trong `doc/`.
 
 Việc nào do hàm nào làm, để biết sửa ở đâu khi một hình sai:
 
@@ -166,8 +166,8 @@ nên phải nghĩ trước khi ghi:
 - Văn phòng in theo bảng nét gắn với màu thì màu layer theo bảng của họ:
   thay file mẫu, không sửa từng bản vẽ.
 
-**Thứ thư viện chưa vẽ.** Thư viện không vẽ được thì không vẽ tay trong
-`build.py`: để nguyên đám mây đánh dấu, đưa vào danh sách giao, và ghi vào sổ
+**Thứ thư viện chưa vẽ.** Thư viện không vẽ được thì không vẽ tay: để nguyên
+đám mây đánh dấu, đưa vào danh sách giao, và ghi vào sổ
 quan sát cho đợt sửa skill sau. Hôm nay thư viện chưa có: tường xiên và cong,
 thang chữ L, mặt đứng, lan can quanh lỗ thang
 ở tầng trên cùng, mái kính trên mặt cắt, mẫu tô phân biệt hai loại tường.
@@ -188,14 +188,15 @@ vẽ:
 nào không chạy được thì ghi "chưa kiểm được" và đưa mục đó vào phần thứ hai
 của danh sách giao. Không ghi "đạt" cho thứ chưa đo.
 
-Ảnh xuất ra dùng để người duyệt nhìn, không phải bằng chứng về dữ liệu.
+Ảnh xuất ra dùng để KTS nhìn, không phải bằng chứng về dữ liệu.
 Máy không có font của bản vẽ thì ảnh vẽ chữ rộng hơn thật. Chữ trông chạm
 nhau trên ảnh mà `dxf_check.py` cho đạt thì không sửa theo ảnh: ghi vào phần
 thứ hai của danh sách giao, để người dùng xem lại trong AutoCAD. Trước khi
 cho người dùng xem, tự nhìn ảnh một lần: chữ đè nhau, nét sai kiểu, hình
 trống. Chỗ mắt thấy sai mà máy không bắt là một dòng cho sổ quan sát.
 
-Bản vẽ là chỗ xin duyệt thứ ba, của `/cad:draw`, mỗi nhóm tờ một lần.
+Mỗi tờ trình KTS ở `/cad:draw`; KTS ưng thì `lib/dung.py duyet` ghi vào
+`trang-thai.json`.
 
 ### Giao
 
@@ -209,11 +210,11 @@ Giao file kèm danh sách ba phần:
 2. **Đã làm nhưng cần mắt người trong AutoCAD.** Những thứ chưa kiểm được,
    những số còn là giả định hoặc do AI chọn, các mục rủi ro trong
    [cadcraft.md](cadcraft.md) có mặt trong bản vẽ, và các dòng "Chưa vẽ" của
-   `build.py` (đám mây trên bản vẽ chỉ chỗ cần người vẽ tiếp).
+   lệnh dựng (đám mây trên bản vẽ chỉ chỗ cần người vẽ tiếp).
 3. **Chưa làm.** Khung tên, trang in và bảng nét in, bảng thống kê, chi tiết
    tỷ lệ lớn, kết cấu và hệ thống kỹ thuật tính toán.
 
-Kèm phiếu duyệt: chép [phieu-duyet.md](phieu-duyet.md) vào thư mục dự án
+Kèm phiếu soát: chép [phieu-duyet.md](phieu-duyet.md) vào thư mục dự án
 thành `review.md`, điền sẵn tên file, và mời người dùng điền sau khi mở file
 trong AutoCAD. Phiếu điền xong quay về là sự thật mới của dự án: mục nào
 "không" thì ghi vào ghi chép CADCraft và sửa ở lần dựng sau.

@@ -13,7 +13,7 @@
     {
       "name": "cad",
       "source": "./plugins/cad",
-      "description": "cad:project, cad:draw — architectural drafting from a brief to DXF sheets through CADCraft"
+      "description": "cad:project, cad:draw — architectural drafting beside an architect, from a brief or their own drawing to DXF sheets through CADCraft"
     }
   ]
 }

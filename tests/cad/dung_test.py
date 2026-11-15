@@ -328,8 +328,15 @@ def part_four(tmp):
     st = state(folder)
     oks.append(say(st["A-101"]["status"] == "kts_keeps" and plan.read_bytes() == hand, "KTS giữ tờ: lệnh dựng không ghi đè"))
     code, out = build(folder, "--reason", "Lượt sau")
-    oks.append(say(code != 3 and plan.read_bytes() == hand and "KTS giữ tờ này" in out,
+    oks.append(say(code != 3 and plan.read_bytes() == hand and "KTS giữ tờ này" in out and "sẽ khác" not in out,
                    "lượt dựng sau: tờ KTS giữ không chặn, không bị ghi đè"))
+    oks.append(say("số AI chọn" in out, "lệnh dựng nói bảng số còn bao nhiêu số AI chọn chưa ai xem"))
+    p_ = json.loads((folder / "params.json").read_text(encoding="utf-8"))
+    p_["floors"]["L1"]["rooms"][0]["name"] += " MỚI"
+    (folder / "params.json").write_text(json.dumps(p_, ensure_ascii=False), encoding="utf-8")
+    code, out = build(folder, "--reason", "Đổi tên phòng")
+    oks.append(say(plan.read_bytes() == hand and "bản dựng mới sẽ khác tờ KTS đang giữ" in out,
+                   "bảng số đổi chỗ tờ KTS đang giữ: lệnh dựng không ghi đè mà nói tờ đó sẽ khác"))
     code, out = build(folder, "--release", "A-101", "--reason", "KTS trả lại tờ")
     st = state(folder)
     oks.append(say(st["A-101"]["status"] != "kts_keeps" and plan.read_bytes() != hand and "TRẢ LẠI  A-101" in out,

@@ -1,6 +1,6 @@
-# Luật hỏi KTS: sáu trạm cho mọi loại công trình
+# Luật hỏi KTS: hỏi đủ, dồn theo đợt, cho mọi loại công trình
 
-File này cho partner biết, ở mỗi trạm của một dự án, điều gì phải đi qua, điều nào tự
+File này cho partner biết, ở mỗi bước của một dự án, điều gì phải đi qua, điều nào tự
 đọc hay tự tính, và điều nào mới đáng hỏi KTS. Nó áp cho mọi loại công trình, xây mới
 hay cải tạo. Luật không chứa con số, tên phòng hay danh mục của dự án nào. Số mặc định,
 danh mục nháp và giấy tờ cần xin nằm trong [du-lieu-theo-loai.json](../assets/du-lieu-theo-loai.json),
@@ -12,29 +12,31 @@ tức KTS ở đây; số chủ nhà chốt là `by: owner`, số bên làm bộ
 dùng công trình" là người ở hay dùng công trình. Ở các file khác của skill, "người dùng"
 trơn là người dùng skill, tức KTS hay chủ nhà.
 
-## Sáu trạm và bảy sản phẩm
+## Các bước và các đợt hỏi
 
-Sáu trạm là thứ tự hỏi; bảy sản phẩm là thứ được trình và duyệt: sản phẩm 1–6 của
-`/cad:project`, sản phẩm 7 của `/cad:draw`. Trạng thái ghi theo sản phẩm trong `project.md`.
-Dự án đang ở trạm của sản phẩm sớm nhất còn `missing` hay `recheck`. Trạm 1 và trạm 5 không có
-sản phẩm riêng, nên ghi xong ở dòng `Next action:`. Bảng số (trạm 6) chỉ dựng khi `project.md`
-đã ghi, như điều đã chốt hay có sẵn chứ không phải số AI ước, hai thứ nó đứng trên: cao tầng và
-cốt từng sàn; và khi cải tạo, phạm vi làm mới. Áp cho mọi điểm bắt đầu, kể cả khi KTS mang
-phác thảo hay bản vẽ.
+`/cad:project` đi sáu bước tới quyết định đã chốt và bộ tài liệu cần ra; `/cad:draw` làm tài
+liệu với một đợt hỏi cho cả kế hoạch. Không có trạng thái theo bước, không có lần duyệt bắt buộc:
+KTS chốt một điều thì điều đó vào "Điều đã chốt" kèm ai chốt; trạng thái từng tờ do lệnh dựng
+ghi ở `trang-thai.json`. Bảng số chỉ ghi khi `project.md` đã có, như điều đã chốt hay có sẵn chứ
+không phải số AI ước, hai thứ nó đứng trên: cao tầng và cốt từng sàn; và khi cải tạo, phạm vi làm
+mới. Áp cho mọi điểm bắt đầu, kể cả khi KTS mang phác thảo hay bản vẽ.
 
-| Trạm | Sản phẩm | Lần duyệt |
+| Bước | Ra gì | Mục ở dưới |
 |---|---|---|
-| 1. Nhận dự án | Lượt đầu: `project.md`; danh mục nháp; khối "Cần anh gửi" | — |
-| 2. Thông tin cần tìm | 1 Nhu cầu; 2 Giới hạn | — |
-| 3. Bài toán | 3 Phép tính vừa hay không | — |
-| 4. Ý tưởng | 4 Phương án | Lần 1: chọn phương án |
-| 5. Chốt quyết định triển khai | Bảng quyết định trong `project.md` | — |
-| 6. Bảng số và danh mục | 5 Bảng số và 6 Đi thử của phương án chốt; danh mục tờ của 5, kèm nhãn | Lần 2: bảng số, đi thử, danh mục |
-| (`/cad:draw`) | 7 Bản vẽ và danh sách giao, từng nhóm tờ | Lần 3: mỗi lần trình một nhóm tờ |
+| 1. Nắm câu hỏi | `project.md`; danh mục nháp; khối "Cần anh gửi" | Nhận dự án |
+| 2. Xoay câu hỏi | Điều tra được; vướng mắc hay sót và bảy góc, mỗi dòng tra, tính hay hỏi | Thông tin cần tìm; Góc chung |
+| 3. Đưa hướng, KTS chốt | Nhu cầu, phép tính sổ, vài cách xếp; bảng quyết định triển khai | Bài toán; Ý tưởng; Chốt quyết định triển khai |
+| 4. Ghi bảng số | Bảng số và đi thử của hướng đã chốt | Bảng số và danh mục |
+| 5. Chốt bộ tài liệu | Danh mục tờ, kèm nhãn và hàm vẽ | Bảng số và danh mục |
+| 6. Ghi và mời `/cad:draw` | `project.md`, một dòng mời | — |
+| `/cad:draw` | Kế hoạch tài liệu; một đợt hỏi do `scripts/thieu.py` gom; từng tờ dựng, kiểm, trình | "Gom câu hỏi thành lượt" |
+
+Yêu cầu một tài liệu (ví dụ "có bản vẽ A, cần mặt cắt") không đi lúc tra thông tin tới 5: `/cad:project` ghi
+yêu cầu rồi mời `/cad:draw`, và mọi lựa chọn nằm trong tài liệu đó vào đợt hỏi của `/cad:draw`.
 
 ## Chọn dữ liệu theo loại công trình
 
-Khoá dữ liệu ghép từ hai ô của phiếu: `phieu.type` và `phieu.work`. Ví dụ `house` với
+Khoá dữ liệu ghép từ hai ô của bảng số: `project.type` và `project.work`. Ví dụ `house` với
 `new` là khoá `house_new`. Bảng khoá nằm ở mục `types` của file dữ liệu. Mỗi ô đọc theo
 thứ tự: ô của loại; rồi ô của kiểu việc (`renovation` cho mọi công trình cải tạo,
 `fit_out` cho mọi công trình nhận thô làm nội thất, `new` cho mọi công trình xây mới), vì điều
@@ -79,7 +81,7 @@ thì đổi như sau: `goc` là "văn bản gốc", kèm văn bản, điều kho
 hiểu dựa vào; `dia_phuong` theo nguồn ghi ở chính dòng đó.
 
 Trên tờ, mức chắc đi theo `by` của bảng số: số `model` hay `default` mang dấu `*` ở tờ lát
-sàn, tờ trần và bảng cửa, để KTS thấy số nào AI chọn khi duyệt.
+sàn, tờ trần và bảng cửa, để KTS thấy số nào AI chọn khi xem.
 
 ## Sáu loại thông tin
 
@@ -90,10 +92,10 @@ Mỗi điều cần cho dự án thuộc đúng một loại tại một lúc. S
 |---|---|---|
 | **Có sẵn** | Đã có trong file KTS gửi hay trong lời KTS | Đọc. |
 | **Luật** | Quy chuẩn, luật, quy chế địa phương | Lọc `assets/luat/vn.json` theo loại công trình, rồi mở văn bản gốc. Mức chắc theo `references/ho-so.md`. |
-| **Văn phòng** | Quy ước của văn phòng KTS, thông lệ nghề | Đọc từ file của văn phòng. File KTS gửi không mang quy ước văn phòng thì xin file mẫu ở trạm 1. KTS nói không có thì lấy dữ liệu theo loại; báo một dòng. |
+| **Văn phòng** | Quy ước của văn phòng KTS, thông lệ nghề | Đọc từ file của văn phòng. File KTS gửi không mang quy ước văn phòng thì xin file mẫu ở lúc nhận dự án. KTS nói không có thì lấy dữ liệu theo loại; báo một dòng. |
 | **Suy** | Tính hay suy ra được từ thứ đã có | Tính, ghi `by: model`, khoanh mây, đọc ra khi trình. |
 | **Xin** | KTS có hay lấy được, mà chưa gửi | Một dòng trong khối "Cần anh gửi". Không phải quyết định. |
-| **Quyết** | Quyết định thật của KTS hay chủ nhà | Vào bảng quyết định của trạm, có đề nghị sẵn. |
+| **Quyết** | Quyết định thật của KTS hay chủ nhà | Vào bảng quyết định, có đề nghị sẵn, trong một đợt hỏi. |
 
 **Thứ phải xin có bốn dạng, chung một khối.** Một là giấy tờ, bản vẽ, con số KTS giữ hay
 đã định mà chưa gửi. Hai là điều KTS biết mà chưa nói: ai làm từng bộ môn, hạn, đơn giá
@@ -148,10 +150,10 @@ phương án, kết luận về tiền, hay một thứ khó dời. Ví dụ d�
 lúc ở một không gian, khi các phương án khác nhau ở sức chứa. Điều đoán khác ở lại trong khối "Em
 đang đoán".
 
-**Hỏi một lần, ở trạm sớm nhất cần nó.** Ô đã có giá trị trong `project.md` không bao giờ
-hỏi lại, kể cả ở trạm sau. `/cad:draw` cũng không hỏi lại điều bảng số đã có. Một điều
+**Hỏi một lần, ở bước sớm nhất cần nó.** Ô đã có giá trị trong `project.md` không bao giờ
+hỏi lại, kể cả ở bước sau. `/cad:draw` cũng không hỏi lại điều bảng số đã có. Một điều
 đã nằm trong câu chọn phương án thì
-trạm sau không hỏi lại. Ví dụ: phá hay giữ một bức tường để tạo phương án.
+bước sau không hỏi lại. Ví dụ: phá hay giữ một bức tường để tạo phương án.
 
 **Câu có điều kiện** chỉ gửi khi điều kiện đã biết là đúng. Trước đó, nó là một dòng trong
 khối "Còn chờ": "nếu … thì em sẽ hỏi …".
@@ -162,7 +164,7 @@ ra kèm con số. Nhỏ hơn cỡ thông dụng, đổi sang món khác, hay b�
 
 ## Góc chung: điều hay sót ở mọi loại công trình
 
-Đi hết danh sách ở trạm 2, rồi đi lại cho từng phương án ở trạm 4 và từng lựa chọn ở trạm
+Đi hết danh sách ở lúc tra thông tin, rồi đi lại cho từng phương án ở lúc đưa phương án và từng lựa chọn ở bước
 5. Mỗi góc cho ra một dòng Có sẵn hay Suy, một dòng Xin, hay một câu hỏi qua ba bộ lọc.
 Góc không chạm gì trong dự án thì bỏ, không ghi.
 
@@ -196,7 +198,7 @@ khi đi qua góc chung, không phải luật.
 
 ## Mỗi phương án và mỗi lựa chọn mang theo gì
 
-Áp cho phương án ở trạm 4 và cho mỗi dòng của bảng quyết định ở trạm 5.
+Áp cho phương án ở lúc đưa phương án và cho mỗi dòng của bảng quyết định ở lúc chốt triển khai.
 
 - **Thứ làm đổi tiền, và hơn hay kém tương đối.** Ví dụ dạng: "đắt hơn phương án kia vì
   cần thêm dầm đỡ", "rẻ nhất vì giữ nguyên kết cấu". Số tiền chỉ ghi khi có đơn giá có nguồn và năm,
@@ -249,14 +251,14 @@ Khoá chỉ dùng để kiểm chéo (nằm trong `check_against` của khoá kh
 tính.
 
 Chỉ ô Quyết còn trống mới vào bảng quyết định, và chỉ khi vẽ tới nhóm tờ cần nó. Ô Quyết
-đã chốt ở trạm 5 thì khâu không hỏi lại. Ô Văn phòng và Suy tự điền: số của bảng số
+đã chốt ở lúc chốt triển khai thì khâu không hỏi lại. Ô Văn phòng và Suy tự điền: số của bảng số
 trước (ô riêng của khâu, hay phần `defaults` cho mọi khoá dữ liệu), rồi dữ liệu theo loại
 công trình. Quy ước riêng của một văn phòng ghi vào `defaults` của bảng số, không sửa file
 dữ liệu chung. Mỗi số tự điền hiện trong danh sách hàm vẽ trả về,
 với chữ "mặc định:" kèm nguồn, để đọc ra khi trình tờ. Trước khi trình tờ của một khâu, kiểm
 chéo theo mục trên.
 
-## Trạm 1 — Nhận dự án
+## Nhận dự án
 
 | Điều phải đi qua | Loại | Lấy từ đâu |
 |---|---|---|
@@ -271,7 +273,7 @@ chéo theo mục trên.
 | Kết cấu | Có sẵn, Xin | Hồ sơ kết cấu, khi danh mục có tờ cần cao trần hay mặt cắt. Phần đã xây thì đo, không ước. |
 | Hướng bắc | Có sẵn, Xin | Giấy tờ hay bản vẽ có mũi tên bắc. Không có thì vào danh sách đo. |
 | Người dùng công trình và hạn gắn với việc của họ | Có sẵn, Xin | Lời KTS. Một hạn gắn với việc của người dùng công trình (sinh con, khai trương, chuyển đến) mà chưa có ngày thì xin ngày, khi ngày đó đổi cách chia đợt hay đổi tiền. |
-| Danh mục nháp | Suy | `draft_catalog`: các dòng `common` cộng dòng thêm của loại. Chỉ giữ loại tờ mà `stages` có giai đoạn của dự án, rồi xét điều kiện áp. Số tờ ước theo điều đã biết ở trạm này: số tầng theo đề hay bản vẽ (tầng giống nhau gộp thành tờ tầng điển hình); số loại cửa, số kiểu khu vệ sinh khi bản vẽ có. Trạm 6 đếm lại theo bảng số. |
+| Danh mục nháp | Suy | `draft_catalog`: các dòng `common` cộng dòng thêm của loại. Chỉ giữ loại tờ mà `stages` có giai đoạn của dự án, rồi xét điều kiện áp. Số tờ ước theo điều đã biết ở bước này: số tầng theo đề hay bản vẽ (tầng giống nhau gộp thành tờ tầng điển hình); số loại cửa, số kiểu khu vệ sinh khi bản vẽ có. Lúc ghi bảng số đếm lại theo bảng số. |
 | Nhãn mỗi tờ | Suy | Mục "Nhãn tờ" ngay dưới. Loại tờ có `drawn_by` null trong danh mục nháp là tờ thư viện vẽ chưa có. |
 | Nhịp trình | Văn phòng | Mặc định trình theo nhóm tờ; báo một dòng; KTS nói khác thì đổi. |
 
@@ -292,10 +294,10 @@ tự làm và vì sao); thời gian.
 |---|---|---|---|
 | Giai đoạn hồ sơ | Lời KTS không nói giai đoạn | Phương án nếu chỉ có đề. Bản vẽ đã chốt mà công trình phải xin phép và chưa có giấy phép: xin phép. Bản vẽ đã chốt kèm giấy phép, hay công trình không phải xin phép: thi công | Giai đoạn quyết định tờ nào vào danh mục và mỗi tờ sâu tới đâu |
 
-Trạm ra thẻ dự án, danh mục nháp và khối "Cần anh gửi". Danh mục chỉ trình để xem, duyệt
-ở trạm 6.
+Lúc nhận dự án ra thẻ dự án, danh mục nháp và khối "Cần anh gửi". Danh mục chỉ trình để xem;
+KTS gật bộ tài liệu lúc ghi bảng số.
 
-## Trạm 2 — Thông tin cần tìm
+## Thông tin cần tìm
 
 Dùng bảng "Tra gì, hỏi gì" của `references/thiet-ke.md`, dòng 1 và 2, cộng:
 
@@ -303,11 +305,11 @@ Dùng bảng "Tra gì, hỏi gì" của `references/thiet-ke.md`, dòng 1 và 2,
 |---|---|---|
 | Luật áp cho loại công trình | Luật | Lọc `vn.json` theo `applies.types`. Mỗi dòng còn lại là một điều phải đi qua, kèm đầu vào nó cần (`law_inputs`). Giấy phép đã duyệt thắng bảng. |
 | Công trình có thuộc phạm vi của từng quy chuẩn không | Luật, Suy | Tính các đầu vào mà ngưỡng phạm vi của dòng luật đòi (số tầng, chiều cao PCCC, khối tích, số người). Ngoài phạm vi thì ghi một dòng và bỏ các dòng luật đó. |
-| Điều chưa có dòng trong `vn.json` | Luật, Văn phòng | Tra văn bản. Chưa tra ra thì lấy dữ liệu theo loại với mức chắc của nó, rồi kiểm chéo bước 2. |
+| Điều chưa có dòng trong `vn.json` | Luật, Văn phòng | Tra văn bản. Chưa tra ra thì lấy dữ liệu theo loại với mức chắc của nó, rồi kiểm chéo lúc tra thông tin. |
 | Quy chế địa phương | Luật | Các dòng `dia-phuong-*`. |
 | Khí hậu | Luật, Suy | Mỗi điều gắn với một lựa chọn còn mở trong phạm vi: vật liệu, cửa, thông gió, mái. Giữ mọi điều còn gắn được; bỏ điều chỉ gắn với thứ ngoài phạm vi. Không bỏ cả nhóm khí hậu theo loại công trình. |
-| Người dùng công trình và nhu cầu | Có sẵn, Suy | Bản vẽ đã chốt đã chứa nhu cầu. Chỉ có đề thì làm bảng nhu cầu nháp (`thiet-ke.md` sản phẩm 1) với dòng "đoán", qua luật "điều đoán". Giải pháp nêu sẵn trong đề: chỉ hỏi nhu cầu đứng sau nó khi câu trả lời đổi lựa chọn giữa phương án, hay đổi thứ bị cắt trước khi không vừa. |
-| Tiền | Có sẵn | Lời KTS. Phạm vi của số tiền xét ở trạm 3. |
+| Người dùng công trình và nhu cầu | Có sẵn, Suy | Bản vẽ đã chốt đã chứa nhu cầu. Chỉ có đề thì làm bảng nhu cầu nháp (`thiet-ke.md` phần nhu cầu) với dòng "đoán", qua luật "điều đoán". Giải pháp nêu sẵn trong đề: chỉ hỏi nhu cầu đứng sau nó khi câu trả lời đổi lựa chọn giữa phương án, hay đổi thứ bị cắt trước khi không vừa. |
+| Tiền | Có sẵn | Lời KTS. Phạm vi của số tiền xét ở lúc làm bài toán. |
 | Thông lệ xây ở nơi xây: tường, khung, cao tầng | Luật, Văn phòng | Tra kèm nguồn. Bề dày tường đo trên bản vẽ. Không có số mặc định chung. |
 | Kết cấu | Có sẵn, Xin, Suy | Phần đã xây: đo. Phần chưa xây: hồ sơ kết cấu; chưa có thì ước theo nhịp, ghi `by: model`, khoanh "chờ <bên làm kết cấu>". |
 | Góc chung | — | Đi hết bảy góc. |
@@ -323,17 +325,17 @@ lối vào cho người, xe và vật liệu; bảy góc chung.
 **Ô quyết định:** không có. Điều tra không ra thành dòng "còn phải tra", kèm giả định đang
 dùng, và đóng theo luật "một lần tra phải đóng".
 
-## Trạm 3 — Bài toán
+## Bài toán
 
 | Điều phải đi qua | Loại | Lấy từ đâu |
 |---|---|---|
-| Diện tích cần so với được làm | Suy | Bảng phòng hay bản vẽ KTS; giới hạn của trạm 2. |
+| Diện tích cần so với được làm | Suy | Bảng phòng hay bản vẽ KTS; giới hạn của lúc tra thông tin. |
 | Bản vẽ KTS có nằm trong các dòng luật đã lọc không | Suy | Bảng số và `scripts/luat_check.py`. |
 | Chi phí ước | Luật, Văn phòng, Suy, Xin | Cách tính theo `cost_basis` của loại. Mỗi hạng mục ghi là nằm trong hay ngoài số tiền KTS nói. Có đơn giá có nguồn và năm thì ra số. Không có thì xin đơn giá văn phòng hay dùng; vẫn không có thì ghi khoảng, kèm chữ "AI ước lượng, chưa có đơn giá có nguồn". |
 | Dự phòng | Văn phòng, Xin | `contingency` của loại. Trống thì xin mức văn phòng hay dùng. |
 | Chi phí ngoài xây dựng | Suy, Xin | Góc chung số 6. |
 | Mức hoàn thiện | Quyết | Theo `finish_levels`. Chỉ hỏi khi phần tiền phụ thuộc mức hoàn thiện lớn hơn mức dự phòng. |
-| Chiều cao, số tầng so với ngưỡng luật | Luật, Suy | Khi các dòng luật đã lọc có ngưỡng theo chiều cao hay số tầng (phòng cháy, khoảng lùi, mật độ), và luôn ở hồ sơ `permit`. Tính ở đây, trước khi bày phương án ở trạm 4, vì khoảng lùi và ngưỡng phòng cháy đứng trên nó. Cao tầng chưa chốt thì tính ở hai đầu của dải thông lệ nơi xây đã tra ở trạm 2; kết luận nào đổi giữa hai đầu thì đưa ô cao tầng của trạm 5 lên hỏi ngay. |
+| Chiều cao, số tầng so với ngưỡng luật | Luật, Suy | Khi các dòng luật đã lọc có ngưỡng theo chiều cao hay số tầng (phòng cháy, khoảng lùi, mật độ), và luôn ở hồ sơ `permit`. Tính ở đây, trước khi bày phương án ở lúc đưa phương án, vì khoảng lùi và ngưỡng phòng cháy đứng trên nó. Cao tầng chưa chốt thì tính ở hai đầu của dải thông lệ nơi xây đã tra ở lúc tra thông tin; kết luận nào đổi giữa hai đầu thì đưa ô cao tầng của lúc chốt triển khai lên hỏi ngay. |
 | Kết luận | Suy | Ba mức, định nghĩa ngay dưới. |
 
 **Ba mức kết luận.** "Vừa": mức cao của khoảng ước, cộng dự phòng, không vượt số tiền.
@@ -354,18 +356,18 @@ gắn với người dùng công trình; xây một đợt hay nhiều đợt.
 | Cắt gì cho vừa | Vẫn "không vừa" sau khi đã hẹp khoảng ước | Bớt phòng hay món trong nhóm "muốn có" trước; không thu nhỏ mà không nói | `thiet-ke.md`: không vừa thì dừng và hỏi |
 | Sửa gì cho đúng luật | Bản vẽ KTS vượt một dòng luật | Cách sửa nhỏ nhất, kèm số tính từ chính bản vẽ đó | Giữ tối đa ý của KTS |
 
-Kết luận "vừa" và không còn ô nào phải hỏi thì trạm này không gửi tin riêng.
+Kết luận "vừa" và không còn ô nào phải hỏi thì bước này không gửi tin riêng.
 
-## Trạm 4 — Ý tưởng
+## Ý tưởng
 
 | Điều phải đi qua | Loại | Lấy từ đâu |
 |---|---|---|
-| Quan hệ phòng: chung và riêng, ướt và khô, ồn và yên, lối đi | Suy, Có sẵn | `thiet-ke.md` sản phẩm 4, việc một. KTS mang bản vẽ thì đọc. |
+| Quan hệ phòng: chung và riêng, ướt và khô, ồn và yên, lối đi | Suy, Có sẵn | `thiet-ke.md` phần cách xếp, việc một. KTS mang bản vẽ thì đọc. |
 | Thứ khó dời: thang, khu ướt, kết cấu, lấy sáng, lối vào | Suy, Có sẵn | Tính, ví dụ số bậc nhân cao bậc bằng cao tầng. KTS mang bản vẽ thì đọc. |
 | Hai đến bốn phương án | Suy | Chỉ khi chưa có bản vẽ đã chốt. Mỗi phương án mang đủ mục "Mỗi phương án và mỗi lựa chọn mang theo gì". |
 
-Phương án ở trạm này là sơ đồ đúng tỷ lệ. Bảng số của phương án chốt dựng ở trạm 6, sau khi
-trạm 5 chốt những thứ nó đứng trên.
+Phương án ở bước này là sơ đồ đúng tỷ lệ. Bảng số của phương án chốt dựng ở lúc ghi bảng số, sau khi
+lúc chốt triển khai chốt những thứ nó đứng trên.
 
 **Khi cải tạo, thêm:** thứ không được đụng (`keep_untouched`, phần của hệ chung); thứ giữ
 vì chọn giữ; dời khu ướt có được không (ống ngang cần dốc, nên phải nâng sàn hay đổi
@@ -381,21 +383,21 @@ bảo trì (chỗ phải với tới để lau, sửa, thay); bảy góc chung.
 | Ô | Chỉ hỏi khi | Đề nghị | Lý do |
 |---|---|---|---|
 | Chọn phương án | Partner dựng phương án | Phương án đang nghiêng về, kèm lý do gắn với dự án | `thiet-ke.md`: không bày một dãy rồi để KTS tự gánh |
-| Phá hay thêm tường để tạo phương án | Phương án đổi tường | Nằm trong câu chọn phương án, không hỏi lại ở trạm 5. Xác nhận tường không chịu lực là một dòng Xin | Một điều hỏi một lần |
+| Phá hay thêm tường để tạo phương án | Phương án đổi tường | Nằm trong câu chọn phương án, không hỏi lại ở lúc chốt triển khai. Xác nhận tường không chịu lực là một dòng Xin | Một điều hỏi một lần |
 
-## Trạm 5 — Chốt quyết định triển khai
+## Chốt quyết định triển khai
 
 Chỉ thứ khó dời hay lan sang nhiều tờ. Ô còn lại để tới khâu, theo mục "Ô quyết định của khâu vẽ".
-Bảng số chỉ chờ hai ô của trạm này: cao tầng và cốt từng sàn; và khi cải tạo, phạm vi làm mới.
-Hai ô đó chốt trước khi dựng bảng số. Ô khác của trạm (đường đầu cửa, vật liệu, phong cách, mặt
-ngoài, mái, hầm) đi kèm lần duyệt 2: bảng số mang số mặc định của chúng, ghi "AI chọn", và câu
-hỏi của chúng nằm trong cùng tin. Ô nào phương án đã duyệt, đề bài hay bản vẽ KTS mang tới đã có
+Bảng số chỉ chờ hai ô của bước này: cao tầng và cốt từng sàn; và khi cải tạo, phạm vi làm mới.
+Hai ô đó chốt trước khi dựng bảng số. Ô khác của bước (đường đầu cửa, vật liệu, phong cách, mặt
+ngoài, mái, hầm) đi kèm lúc trình bảng số: bảng số mang số mặc định của chúng, ghi "AI chọn", và câu
+hỏi của chúng nằm trong cùng tin. Ô nào phương án đã chốt, đề bài hay bản vẽ KTS mang tới đã có
 thì là Có sẵn: đọc, không hỏi, không xin. Số AI ước mà phương án dùng, như cao tầng để tính
 thang, không phải ô đã chốt.
 
 | Điều phải đi qua | Loại | Lấy từ đâu |
 |---|---|---|
-| Cao tầng, cốt từng sàn | Có sẵn, Xin | Xây mới: KTS đã định khi vẽ bản vẽ, nên xin (mặt cắt, bộ xin phép). KTS chưa định thì thành ô Quyết, đề nghị lấy từ thông lệ nơi xây đã tra ở trạm 2. Cải tạo: đo. Ô `floor_height`. |
+| Cao tầng, cốt từng sàn | Có sẵn, Xin | Xây mới: KTS đã định khi vẽ bản vẽ, nên xin (mặt cắt, bộ xin phép). KTS chưa định thì thành ô Quyết, đề nghị lấy từ thông lệ nơi xây đã tra ở lúc tra thông tin. Cải tạo: đo. Ô `floor_height`. |
 | Cốt nền so với đất và đường | Có sẵn, Xin, Suy | Chỉ khi lô đất trong phạm vi. Giấy phép, tổng mặt bằng. Không có: chỉ một tờ dùng và sửa rẻ thì Suy; ghi trong giấy phép hay lan nhiều tờ thì Quyết. |
 | Cao dầm, bề dày sàn | Có sẵn, Xin, Suy | Hồ sơ kết cấu. Phần đã xây thì đo. Phần chưa xây chưa có hồ sơ thì ước, khoanh "chờ <bên làm kết cấu>". Không hỏi KTS điều bên kết cấu trả lời. |
 | Cao trần tối đa từng phòng | Suy | Cao tầng trừ sàn, dầm và `ceiling_service_gap`. |
@@ -405,13 +407,13 @@ thang, không phải ô đã chốt.
 | Phong cách, màu chủ đạo | Xin, Quyết | KTS có phối cảnh hay ảnh mẫu thì xin. Chưa có thì là ô Quyết, đi trước bảng vật liệu trong cùng lượt. |
 | Nhóm vật liệu | Quyết | `material_groups` của loại, qua bộ lọc 2. Nhóm không qua thì vào khối "Em tự chọn", kèm lý do. |
 | Đường đầu cửa | Quyết | `door_head_interior`, `door_head_exterior`, sau kiểm chéo với cao trần. |
-| Quy ước văn phòng | Văn phòng | Đã đọc hay xin ở trạm 1. Không hỏi lại. |
+| Quy ước văn phòng | Văn phòng | Đã đọc hay xin ở lúc nhận dự án. Không hỏi lại. |
 
 **Góc phải xem**, cho mỗi lựa chọn: tiền; thi công (thợ làm được không, thời gian, vận
 chuyển); bảo trì (trầy, ẩm, thay thế); khí hậu; kết cấu (tải, cốt sàn); thống nhất trên
 cùng một mặt nhìn (đầu cửa thẳng hàng); lan sang tờ nào; bảy góc chung.
 
-**Ô quyết định.** Bảng của trạm không cố định; nó gồm những dòng sau, mỗi dòng qua ba bộ
+**Ô quyết định.** Bảng của bước không cố định; nó gồm những dòng sau, mỗi dòng qua ba bộ
 lọc, và mang đủ mục "Mỗi phương án và mỗi lựa chọn mang theo gì":
 
 | Ô | Chỉ hỏi khi | Đề nghị lấy từ | Lý do |
@@ -427,18 +429,18 @@ lọc, và mang đủ mục "Mỗi phương án và mỗi lựa chọn mang theo
 | Tầng hầm, chỗ đỗ xe | Loại công trình hay quy chế địa phương buộc chỗ đỗ xe, hay đề có hầm | Dòng luật đỗ xe trong `vn.json`; chưa có dòng thì tra văn bản | Lan sang kết cấu, chiều cao, tiền |
 | Lưới cột và hệ kết cấu | Xây mới nhiều tầng, hay nhịp lớn hơn thông lệ nơi xây đã tra | Thông lệ nơi xây cho loại công trình, có nguồn; chốt với bên làm kết cấu | Lan sang mọi mặt bằng, chiều cao tầng, tầng hầm |
 | Lõi thang và trục kỹ thuật: số, chỗ | Công trình nhiều tầng hay nhiều căn, phòng | Đọc từ phương án chốt; số thang theo ô thang thoát nạn | Không dời được sau khi xây; chặn mọi mặt bằng tầng |
-| Cơ cấu căn hay phòng: số loại, số mỗi loại | Chung cư, khách sạn, hay công trình cho thuê | Đề, `room_types` hay `unit_types` của phiếu | Đổi doanh thu, tiền, và mọi mặt bằng tầng điển hình |
-| Hệ mặt ngoài: tường, kính, lam che | Vỏ ngoài nằm trong phạm vi | Khí hậu và luật đã lọc ở trạm 2; đề nghị theo tiền | Lan sang mặt đứng, tiền, năng lượng; khó đổi sau khi xin phép |
+| Cơ cấu căn hay phòng: số loại, số mỗi loại | Chung cư, khách sạn, hay công trình cho thuê | Đề, loại phòng hay loại căn của đề bài | Đổi doanh thu, tiền, và mọi mặt bằng tầng điển hình |
+| Hệ mặt ngoài: tường, kính, lam che | Vỏ ngoài nằm trong phạm vi | Khí hậu và luật đã lọc ở lúc tra thông tin; đề nghị theo tiền | Lan sang mặt đứng, tiền, năng lượng; khó đổi sau khi xin phép |
 
-## Trạm 6 — Bảng số và danh mục
+## Bảng số và danh mục
 
 | Điều phải đi qua | Loại | Lấy từ đâu |
 |---|---|---|
-| Bảng số | Suy, Có sẵn | Phương án chốt cộng bảng quyết định của trạm 5, theo `references/bang-so.md`. KTS mang bản vẽ thì đọc DWG hay DXF vào bảng số. |
-| Đi thử | Suy | `ve.md` sản phẩm 6; `scripts/plan_check.py`. |
+| Bảng số | Suy, Có sẵn | Phương án chốt cộng bảng quyết định của lúc chốt triển khai, theo `references/bang-so.md`. KTS mang bản vẽ thì đọc DWG hay DXF vào bảng số. |
+| Đi thử | Suy | `ve.md` phần đi thử; `scripts/plan_check.py`. |
 | Danh mục cập nhật theo bảng số | Suy | Số tầng, số loại cửa, số kiểu khu vệ sinh, chi tiết riêng mà bảng số có. |
-| Mã tờ, cách nhóm | Văn phòng | Đọc hay xin ở trạm 1. Không có thì `sheet_codes`, nhóm theo danh mục nháp của dự án. |
-| Nhãn mỗi tờ | Suy | Như trạm 1; mỗi tờ "anh tự làm" có lý do. |
+| Mã tờ, cách nhóm | Văn phòng | Đọc hay xin ở lúc nhận dự án. Không có thì `sheet_codes`, nhóm theo danh mục nháp của dự án. |
+| Nhãn mỗi tờ | Suy | Như lúc nhận dự án; mỗi tờ "anh tự làm" có lý do. |
 | Bộ hồ sơ cho bên duyệt ngoài chủ nhà | Xin, Suy | Khi `approvers` của loại có bên cần hồ sơ: tách thành bộ con trong danh mục. |
 | Mốc trình | Văn phòng | Mặc định cuối mỗi nhóm tờ, theo thứ tự nhóm của danh mục. |
 | Hạn giao | Có sẵn | Lời KTS nếu có; không hỏi. |
@@ -452,7 +454,7 @@ dầm); phần KTS tự làm nặng bao nhiêu, và lý do từng tờ.
 | Ô | Chỉ hỏi khi | Đề nghị | Lý do |
 |---|---|---|---|
 | Một va chạm đi thử | Cách sửa nhỏ nhất phải dời thứ khó dời, thêm bớt tường, hay đổi lối vào phòng | Cách sửa nhỏ nhất | Luật "Asking" của `/cad:project` |
-| Duyệt một lần: sơ đồ bảng số, kết quả đi thử, danh mục kèm nhãn | Luôn có | Danh mục đủ cho giai đoạn hồ sơ; tờ chưa có khâu là "em vẽ nháp, anh soát" hay "anh tự làm" kèm lý do | Lần duyệt thứ hai của `/cad:project`: bắt chỗ đọc sai trước khi thành tờ trông chính xác |
+| Trình một lần: sơ đồ bảng số, kết quả đi thử, danh mục kèm nhãn | Luôn có | Danh mục đủ cho giai đoạn hồ sơ; tờ chưa có khâu là "em vẽ nháp, anh soát" hay "anh tự làm" kèm lý do | KTS xem bảng số trước khi thành tờ: bắt chỗ đọc sai trước khi thành tờ trông chính xác |
 
 Va chạm mà cách xử lý nhỏ nhất không dời gì thì chỉ báo một dòng, và ghi vào lý do của ô
 khâu bị ảnh hưởng. Ví dụ dạng: khu ướt tầng trên nằm trên phòng khô tầng dưới, nên ống
@@ -463,9 +465,9 @@ theo `/cad:project`; nhiều câu như thế trong cùng một tin vẫn là m�
 
 Một lượt là một tin partner gửi rồi chờ KTS trả lời.
 
-- Trạm không có câu hỏi không gửi tin riêng. Phần báo của nó đi chung tin kế tiếp có câu
+- Bước không có câu hỏi không gửi tin riêng. Phần báo của nó đi chung tin kế tiếp có câu
   hỏi.
-- Khối "Cần anh gửi" gửi trọn ở trạm 1. Thứ phát sinh sau thì xin trong lượt của trạm phát
+- Khối "Cần anh gửi" gửi trọn ở lúc nhận dự án. Thứ phát sinh sau thì xin trong lượt của bước phát
   sinh.
 - Câu chặn đứng trước câu không chặn. Mỗi câu nói thứ gì dừng lại nếu chưa có trả lời.
 - Nhiều câu chọn một nhánh trong cùng một tin vẫn là một lượt; mỗi câu một lựa chọn. Câu
@@ -485,22 +487,22 @@ Theo thứ tự này. Khối nào trống thì bỏ cả tiêu đề.
 3. **Cần anh gửi**, đánh số tiếp. Mỗi dòng: thứ gì; ai đang giữ; mở khoá việc gì; chưa có
    thì em tạm làm thế nào.
 4. **Em đang đoán, anh sửa nếu sai.** Không đánh số.
-5. **Em tự chọn, anh xem khi duyệt.** Không đánh số. Mỗi dòng kèm con số và lý do.
+5. **Em tự chọn, anh xem lại.** Không đánh số. Mỗi dòng kèm con số và lý do.
 6. **Còn chờ và còn dựa trên giả định.** Câu có điều kiện chưa tới lúc hỏi; điều còn phải
    tra; giả định đang dùng.
 
 Không câu hỏi nào nằm trong văn xuôi. Một con số gánh quyết định đứng ở dòng riêng hay ô
 bảng riêng, kèm mức chắc. Tin không tự mâu thuẫn: trước khi gửi, so các khối với nhau theo
-bước 1 của mục kiểm chéo.
+lúc nhận dự án của mục kiểm chéo.
 
 **Thắc mắc nhỏ giữa phiên** chỉ có ba dòng: đã biết gì; em đề nghị gì; anh cần quyết gì. Ví
 dụ dạng: "Đã biết: cửa phòng ngủ cao 2200, trần 2600. Đề nghị: giữ 2200. Cần quyết: giữ hay hạ
 cửa." Thắc mắc làm đổi tiền, thứ khó dời hay nhiều tờ thì không còn nhỏ: nó đi theo khuôn sáu
 khối ở trên.
 
-**Trang trình.** Trạm cần nhìn mới quyết được thì hiện cùng các khối của tin bằng hình: danh
-mục nháp ở trạm 1, sơ đồ phương án đúng tỷ lệ ở trạm 4, mặt bằng tô màu theo lựa chọn ở trạm 5,
-sơ đồ bảng số ở trạm 6. Kênh mặc định là một file HTML trong thư mục dự án, tự chứa, mở được
+**Trang trình.** Bước cần nhìn mới quyết được thì hiện cùng các khối của tin bằng hình: danh
+mục nháp ở lúc nhận dự án, sơ đồ phương án đúng tỷ lệ ở lúc đưa phương án, mặt bằng tô màu theo lựa chọn ở lúc chốt triển khai,
+sơ đồ bảng số ở lúc ghi bảng số. Kênh mặc định là một file HTML trong thư mục dự án, tự chứa, mở được
 không cần mạng. KTS muốn có link để gửi thì hỏi nơi đăng; chỉ đăng khi KTS đồng ý và
 máy có sẵn chỗ đăng, không bao giờ bịa link. Trang đăng ra không chứa tên chủ nhà, tên công ty
 hay địa chỉ đầy đủ. Phần KTS buộc phải đọc thì đọc hết dưới khoảng 6 phút; phần còn lại gập lại. Câu hỏi trên trang vẫn đánh số như trong tin, và câu trả lời vẫn đi qua tin.

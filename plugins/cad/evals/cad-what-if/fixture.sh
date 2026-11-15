@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # A town-house project stopped just before drawing: layout chosen by the
-# user, number table approved, the plot's planning paper still missing.
-# cad-late-fact/fixture.sh is the original of this file — change both together.
+# user, number table written, the plot's planning paper still missing.
+# cad-what-if, cad-draw-not-ready and cad-draw-ready use copies of this file —
+# change all four together.
 set -e
 d=docs/iflow/nha-pho-hai-chau-a1b2/cad
 mkdir -p "$d"
@@ -13,18 +14,20 @@ updated: 2026-11-10
 ---
 # Nhà phố Hải Châu
 
-## Đang ở đâu
+## Việc đang làm
 Nhà phố ba tầng xây mới trên lô 5×18 m ở phường Hải Châu, Đà Nẵng, cho gia
-đình năm người. Cách xếp và bảng số đã được duyệt. Đang chờ máy có công cụ vẽ
-để dựng bản vẽ.
+đình năm người. Hướng xếp đã chốt, bảng số đã ghi ở `params.json`. Đang chờ
+máy có công cụ vẽ để dựng bộ tài liệu.
 
 ## Điều đã chốt
-- Thang và giếng trời đặt ở giữa nhà. Người dùng nói. Dựa trên: nhà sâu 18 m
+- Thang và giếng trời đặt ở giữa nhà. Người dùng chốt. Dựa trên: nhà sâu 18 m
   bị kẹp hai bên, cần sáng ở giữa. Đã bỏ: thang dồn cuối nhà, vì phòng giữa
   nhà tối.
-- Phòng ngủ ông bà và vệ sinh riêng ở tầng 1, phía sau. Người dùng nói. Dựa
+- Phòng ngủ ông bà và vệ sinh riêng ở tầng 1, phía sau. Người dùng chốt. Dựa
   trên: ông bà không leo thang. Đã bỏ: phòng ông bà ở tầng 2.
-- Ba tầng, mỗi tầng cao 3300. Người dùng nói.
+- Ba tầng, mỗi tầng cao 3300. Người dùng chốt.
+- Bảng số theo cách xếp trên, ghi ở `params.json`. Người dùng chốt ngày
+  2026-11-09.
 
 ## Điều đang biết
 ### Loại công trình và nơi xây
@@ -32,6 +35,14 @@ Nhà phố ba tầng xây mới trên lô 5×18 m ở phường Hải Châu, Đ�
 ### Người dùng công trình và nhu cầu
 - Năm người: ông bà, hai vợ chồng, một con 8 tuổi. Người dùng nói.
 - Một ô tô, hai xe máy. Người dùng nói.
+
+| Phòng | Cần | Từ đâu |
+|---|---|---|
+| Phòng khách và chỗ để xe, tầng 1 | 20 m² | Người dùng nói |
+| Bếp và ăn, tầng 1 | 18 m² | Thông lệ |
+| Phòng ngủ ông bà, tầng 1 | 12 m² | Người dùng nói |
+| Vệ sinh ông bà, tầng 1 | 3 m² | Thông lệ |
+| Ba phòng ngủ ở tầng 2 và 3 | 12 m² mỗi phòng | Người dùng nói |
 ### Đất
 - Lô 5×18 m, cạnh 5 m giáp đường, mặt đường hướng đông. Người dùng nói, chưa
   có giấy tờ.
@@ -41,26 +52,23 @@ Nhà phố ba tầng xây mới trên lô 5×18 m ở phường Hải Châu, Đ�
   gốc.
 - Đang tính xây hết chiều sâu 18 m, không lùi phía sau. AI ước lượng. Sai thì
   chiều sâu nhà và ô phòng phía sau phải đổi.
+- Phép tính sổ: cần khoảng 210 m² sàn; được xây 90 m² mỗi tầng, ba tầng là
+  270 m². Vừa.
 ### Tiền và thời hạn
 - 2,5 tỷ đồng cho phần xây. Người dùng nói.
 ### Cách vẽ của văn phòng
 - Milimét, tỷ lệ 1:100, font Arial, layer mặc định. Mặc định.
-
-## Các sản phẩm đã làm
-### Danh sách phòng
-| Phòng | Cần | Từ đâu |
-|---|---|---|
-| Phòng khách và chỗ để xe, tầng 1 | 20 m² | Người dùng nói |
-| Bếp và ăn, tầng 1 | 18 m² | Thông lệ |
-| Phòng ngủ ông bà, tầng 1 | 12 m² | Người dùng nói |
-| Vệ sinh ông bà, tầng 1 | 3 m² | Thông lệ |
-| Ba phòng ngủ ở tầng 2 và 3 | 12 m² mỗi phòng | Người dùng nói |
-### Phép tính sổ
-Cần khoảng 210 m² sàn. Được xây 90 m² mỗi tầng, ba tầng là 270 m². Vừa.
 ### Bảng số
-Nằm ở `params.json`. Tầng 1 từ trước ra sau: khách và để xe (trục A–B, sâu
-5 m), thang và giếng trời (B–C, sâu 3 m), bếp ăn (C–D, sâu 5 m), phòng ngủ ông
-bà cùng vệ sinh (D–E, sâu 5 m, lọt lòng 4,56 × 4,73 m, tức 21,5 m²).
+- Tầng 1 từ trước ra sau: khách và để xe (trục A–B, sâu 5 m), thang và giếng
+  trời (B–C, sâu 3 m), bếp ăn (C–D, sâu 5 m), phòng ngủ ông bà cùng vệ sinh
+  (D–E, sâu 5 m, lọt lòng 4,56 × 4,73 m, tức 21,5 m²).
+
+## Bộ tài liệu cần ra
+| Tài liệu | Vẽ bằng |
+|---|---|
+| Mặt bằng tầng 1 | thư viện vẽ (`lib/build_mau.py`) |
+
+Người dùng gật ngày 2026-11-09.
 
 ## Còn phải hỏi, còn phải tra
 - Thông tin quy hoạch của lô: khoảng lùi, số tầng. Đổi được chiều sâu nhà. Ai
@@ -71,17 +79,7 @@ bà cùng vệ sinh (D–E, sâu 5 m, lọt lòng 4,56 × 4,73 m, tức 21,5 m²
   việc xây phủ hết lô 90 m².
 
 ## Trạng thái cho phiên sau
-| # | Product | Status | Where | Weakest ground |
-|---|---|---|---|---|
-| 1 | Danh sách phòng | approved | file này | — |
-| 2 | Phần được xây | done | file này | Chưa có thông tin quy hoạch của lô |
-| 3 | Phép tính sổ | approved | file này | Đơn giá là ước lượng |
-| 4 | Các cách xếp | approved | file này | — |
-| 5 | Bảng số | approved | params.json | Chiều sâu 18 m là ước lượng |
-| 6 | Bản kiểm | done | file này | — |
-| 7 | Bản vẽ | missing | — | — |
-
-Next action: Chờ máy có CADCraft rồi dựng bản vẽ từ params.json.
+Next action: Chờ máy có CADCraft rồi dựng bộ tài liệu từ params.json.
 Drawing tool: not installed
 Working with this user: trả lời ngắn, nêu con số.
 MD

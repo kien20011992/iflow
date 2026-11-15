@@ -445,6 +445,16 @@ def combined_checks(d, params, tmp):
     return lines
 
 
+def ai_chon(d):
+    """How many numbers of the table the model chose or took from data (`by`: model, default):
+    a project from before the table was shown to anyone still draws, and says so."""
+    if isinstance(d, dict):
+        return (d.get("by") in ("model", "default")) + sum(ai_chon(v) for k, v in d.items() if k != "doc")
+    if isinstance(d, list):
+        return sum(ai_chon(v) for v in d)
+    return 0
+
+
 def data_checks(d):
     """The stair and room-height checks from the table, without a drawing: lines to print and
     whether one failed. The combined plan check runs the same stair check when a plan is built."""
@@ -564,6 +574,9 @@ def dung(args, combined=True):
             print(f"TRẢ LẠI  {sid}: lệnh dựng dựng lại và ghi đè tờ này")
     steps = d.get("title_block", {}).get("approvals") or ["Duyệt"]
     floors = {lv["name"]: Floor(d, lv["name"]) for lv in d["levels"]}  # built once for every sheet
+    chosen = ai_chon(d)
+    if chosen:
+        print(f"Bảng số có {chosen} số AI chọn hay lấy mặc định (by: model, default) chưa ai xem: KTS xem khi trình tờ.")
     readings = {}  # the architect's drawings the table names (doc), as read by scripts/doc_ban_ve.py
     for name, e in (d.get("doc") or {}).items():
         f = folder / e["reading"]
@@ -604,6 +617,19 @@ def dung(args, combined=True):
                                     if now["layers"].get(k) != st["sheets"][sid].get("layers", {}).get(k))
                 blocked.append(f"{sid}: file trên đĩa khác lúc lệnh dựng ghi, ở lớp {changed}")
 
+    def kept_differs(sheet):
+        """Whether the table now draws a sheet the architect keeps differently from its last build."""
+        L = Lenh(DETAIL_SCALE if sheet["drawing"] == "door_details" else d["project"]["scale"])
+        L.setup()
+        try:
+            got = draw(L, d, sheet, floors)
+        except ValueError:
+            return True
+        if got is None:
+            return False
+        apply_edits(L, sheet, floors)
+        return content_fingerprint(L.cmds) != st["sheets"][sheet["id"]].get("content")
+
     def make(sheet, tmp, list_rows=None):
         nonlocal bad
         sid = sheet["id"]
@@ -641,7 +667,9 @@ def dung(args, combined=True):
                 if sheet["drawing"] == "list" or (want and sid not in want):
                     continue
                 if st["sheets"].get(sid, {}).get("status") == "kts_keeps":
-                    report.append(f"{sid}: KTS giữ tờ này, lệnh dựng không dựng lại, không ghi đè")
+                    report.append(f"{sid}: KTS giữ tờ này, lệnh dựng không dựng lại, không ghi đè"
+                                  + ("; bảng số đã đổi chỗ tờ này vẽ: bản dựng mới sẽ khác tờ KTS đang giữ"
+                                     if kept_differs(sheet) else ""))
                     continue
                 make(sheet, tmp)
             hand_pass([x["id"] for x in sheets if x["id"] in built])

@@ -13,20 +13,18 @@ việc.
 
 | File | Là gì | Sinh ra khi nào |
 |---|---|---|
-| `project.md` | Điều đang biết, quyết định, câu còn hỏi, trạng thái. | Đầu lượt đầu, ngay từ đề bài, trước khi tra cứu. |
-| `layouts.json`, `layout-<tên>.svg` | Số của từng cách xếp đang so, và sơ đồ đúng tỷ lệ của từng cách. | Khi làm sản phẩm 4. |
-| `params.json` | Bảng số của cách xếp đã chọn. | Khi làm sản phẩm 5. |
-| `preview.py`, `preview.svg` | Script sinh sơ đồ và sơ đồ đúng tỷ lệ cho người duyệt. Script chỉ đọc `layouts.json` hoặc `params.json`, không chứa số hình học nào. | Từ sản phẩm 4. Sơ đồ sinh lại mỗi lần số đổi. |
+| `project.md` | Việc đang làm, điều đã chốt và ai chốt, điều đang biết, bộ tài liệu cần ra, câu còn hỏi, nguồn. | Đầu lượt đầu, ngay từ đề bài hay yêu cầu, trước khi tra cứu. `/cad:draw` tự lập bản ngắn khi được gọi thẳng. |
+| `layouts.json`, `layout-<tên>.svg` | Số của từng cách xếp đang so, và sơ đồ đúng tỷ lệ của từng cách. | Khi đưa hướng cho KTS chọn. |
+| `params.json` | Bảng số của hướng đã chọn, hay của bản vẽ KTS đưa. | Khi ghi bảng số, hay khi đọc bản vẽ của KTS. |
+| `preview.py`, `preview.svg` | Script sinh sơ đồ và sơ đồ đúng tỷ lệ cho KTS xem. Script chỉ đọc `layouts.json` hoặc `params.json`, không chứa số hình học nào. | Từ lúc đưa hướng. Sơ đồ sinh lại mỗi lần số đổi. |
 | `doc/` | Bản vẽ của KTS đã đọc, mỗi bản một file theo mã băm, do `scripts/doc_ban_ve.py --gop` ghi. | Khi KTS đưa bản vẽ. |
-| `build.py` | Bản chép của `lib/build_mau.py` trong skill, chỉ sửa phần riêng của dự án. | Khi làm sản phẩm 7. |
+| `to/<số hiệu>.dxf`, `trang-thai.json` | Mỗi tờ một file; trạng thái từng tờ (dựng, kiểm, KTS ưng, KTS giữ), do lệnh dựng `lib/dung.py` ghi. Đây là chỗ duy nhất giữ trạng thái. | Mỗi lần dựng. |
 | `check.py` | Chỉ khi dự án có phép kiểm riêng mà `dxf_check.py` và `plan_check.py` không làm. | Khi cần. |
-| `out/<tên>-NN.dxf` và ảnh | Mỗi lần dựng một số NN mới. Không ghi đè file đã giao. | Mỗi lần dựng. |
-| `review.md` | Phiếu duyệt bản vẽ, người dùng điền sau khi mở file trong AutoCAD. | Khi giao. |
+| `review.md` | Phiếu soát bản vẽ, người dùng điền sau khi mở file trong AutoCAD. | Khi giao. |
 | `cadcraft-<phiên-bản>.md` | Ghi chép dò CADCraft của bản đang cài. | Lần đầu vẽ, và khi phiên bản đổi. |
 
-Một sản phẩm ngắn hơn chừng 40 dòng nằm ngay trong `project.md`. Dài hơn,
-hoặc không phải chữ, thì thành file riêng bên cạnh và bảng trạng thái trỏ
-tới.
+Một phần ngắn hơn chừng 40 dòng nằm ngay trong `project.md`. Dài hơn, hoặc
+không phải chữ, thì thành file riêng bên cạnh và `project.md` trỏ tới.
 
 **File nào thắng.** Quyết định trong `project.md` thắng `params.json`. Hai
 bên lệch thì sửa bảng số theo quyết định, rồi dựng lại. `params.json` thắng
@@ -34,8 +32,8 @@ mọi file dựng ra từ nó.
 
 ## Ghi lúc nào
 
-Ghi trong chính lượt mà điều đang biết, một quyết định, một câu hỏi hay một
-trạng thái thay đổi. Ghi trước, làm sau. Lượt không đổi gì thì không ghi.
+Ghi trong chính lượt mà điều đang biết, một quyết định, một câu hỏi hay bộ
+tài liệu cần ra thay đổi. Ghi trước, làm sau. Lượt không đổi gì thì không ghi.
 
 Mỗi lần ghi, viết lại phần bị chạm để file nói bức tranh hôm nay như thể
 viết một lần. Không để lại dấu vết kiểu "trước đây là…", trừ lựa chọn đã bỏ
@@ -58,11 +56,12 @@ updated: <YYYY-MM-DD>
 ---
 # <tên dự án>
 
-## <Đang ở đâu>
-Hai đến bốn câu: thiết kế gì, cho ai, ở đâu, đã chốt gì, đang chờ gì.
+## <Việc đang làm>
+Hai đến bốn câu: thiết kế hay vẽ gì, cho ai, ở đâu, của văn phòng nào, KTS
+đã đưa gì, đang chờ gì.
 
 ## <Điều đã chốt>
-- <chọn gì>. <người dùng nói | người dùng giao AI chọn>. Dựa trên: <căn cứ>.
+- <chọn gì>. <ai chốt: KTS | chủ nhà | KTS giao AI chọn>. Dựa trên: <căn cứ>.
   Đã bỏ: <lựa chọn kia>, vì <lý do>.
 
 ## <Điều đang biết>
@@ -71,18 +70,16 @@ Hai đến bốn câu: thiết kế gì, cho ai, ở đâu, đã chốt gì, đa
 ### <Đất hoặc phần nhà có sẵn>
 ### <Luật, khí hậu, địa hình nơi xây>
 ### <Tiền và thời hạn>
-### <Cách vẽ của văn phòng>
-### <Phác thảo hoặc ý tưởng của người dùng>
+### <Cách vẽ và thói quen của văn phòng>
+### <Bản vẽ, phác thảo hoặc ý tưởng của người dùng>
 - <nội dung>. <mức chắc>.
 
-## <Các sản phẩm đã làm>
-Mỗi sản phẩm một mục con, đặt tên theo thứ nó chứa. Sản phẩm dài hoặc không
-phải chữ thì mục con chỉ có một dòng trỏ tới file.
+## <Bộ tài liệu cần ra>
+| Tài liệu | Vẽ bằng |
+|---|---|
+| <tên tài liệu bằng lời thường> | <hàm vẽ của thư viện, hay "thư viện chưa vẽ được"> |
 
-Mục con của sản phẩm 7 là kế hoạch vẽ, do `/cad:draw` ghi ở lượt đầu của nó:
-| Nhóm tờ | Các tờ | Vẽ bằng | Status |
-|---|---|---|---|
-| <tên nhóm bằng lời thường> | <các tờ> | <build.py, hàm khâu, hay "chưa có khâu"> | missing |
+<ai gật bộ này, ngày nào>
 
 ## <Còn phải hỏi, còn phải tra>
 - <câu hỏi>. Đổi được gì. Ai trả lời được: <người dùng | tra tiếp>.
@@ -92,10 +89,6 @@ Mục con của sản phẩm 7 là kế hoạch vẽ, do `/cad:draw` ghi ở lư
 - <tên văn bản hoặc đường dẫn>. Chống đỡ cho điều gì. Ngày đọc.
 
 ## <Trạng thái cho phiên sau>
-| # | Product | Status | Where | Weakest ground |
-|---|---|---|---|---|
-| 1 | <tên sản phẩm bằng lời thường> | missing | — | — |
-
 Next action: <một câu mệnh lệnh làm được ngay>
 Drawing tool: <tên lệnh và phiên bản tìm thấy | not installed>
 Working with this user: <điều họ đã dặn về cách làm>
@@ -127,32 +120,34 @@ Số đo của thế giới thật (đất, nhà có sẵn, nền đất) không
 ô "đang tạm tính" của câu hỏi về chúng ghi "không tạm tính". Ngoại lệ duy
 nhất là khi người dùng ra lệnh cứ vẽ, theo mục "Asking" của `/cad:project`. Khi
 đó mỗi số đặt tạm được ghi "giả định theo lệnh người dùng", câu hỏi về nó
-vẫn nằm trong phần còn phải hỏi, và mọi sản phẩm đứng trên nó mang chữ "giả
-định".
+vẫn nằm trong phần còn phải hỏi, và mọi sơ đồ, bảng số, tờ đứng trên nó mang
+chữ "giả định".
 
 Chỉ lời của chính người dùng mới nâng một suy đoán lên thành "người dùng
 nói": điều họ tự nêu, câu trả lời khẳng định, hoặc một mệnh lệnh. Câu hỏi,
 lời nước đôi, lời khen và im lặng thì không.
 
-## Bảng trạng thái
+## Khối trạng thái
 
-Bảng dựng lúc lập dự án từ bảy sản phẩm của `/cad:project`, tên sản phẩm viết
-bằng lời thường của người dùng. Dòng sản phẩm 7 gộp trạng thái các nhóm tờ
-trong kế hoạch vẽ: `approved` khi mọi nhóm `approved` hay `skipped`. Cột "Weakest ground" ghi căn cứ kém chắc
-nhất mà sản phẩm đang đứng trên, và ghi `—` khi sản phẩm chưa làm. Đây là
-danh sách phải đọc ra trước mỗi lần xin duyệt.
+Khối cuối file chỉ có ba dòng nhãn tiếng Anh. Trạng thái từng tờ không ghi ở
+đây: lệnh dựng ghi nó trong `trang-thai.json`.
 
 `Next action:` đổi ngay khi việc kế tiếp đổi, không đợi cuối lượt. Khi đang
 chờ người dùng, nó nói đang chờ câu trả lời nào và việc gì làm được trong
 lúc chờ. Dự án đã giao xong thì `status: done` ở đầu file và `Next action:`
 trỏ tới danh sách giao.
 
+Dự án lập trước cách làm này có bảng bảy sản phẩm với trạng thái ở cuối file.
+Mở lại thì giữ nguyên quyết định và bảng số của nó; lần ghi đầu tiên thay bảng
+đó bằng khối ba dòng trên.
+
 ## Kiểm trước khi rời file
 
 Một người chưa thấy hội thoại đọc file từ trên xuống phải trả lời được:
 
 - Đang thiết kế gì, cho ai, ở đâu.
-- Điều gì đã chốt, và lựa chọn nào đã bỏ.
+- Điều gì đã chốt, ai chốt, và lựa chọn nào đã bỏ.
+- Tài liệu nào phải ra.
 - Điều gì là sự thật có nguồn, điều gì là ước lượng.
 - Còn thiếu thông tin gì, ai có nó.
 - Việc kế tiếp là gì.
