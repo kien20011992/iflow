@@ -3,8 +3,8 @@
 Đọc file này khi danh mục bản vẽ có tờ tường xây của một tầng (`drawing: "masonry:<tầng>"`).
 Thợ xây cầm tờ này ra công trường để bật mực, nên nó là tờ dày số nhất bộ hồ sơ. Hàm vẽ ở
 `lib/tuong_xay.py`: `ve_tuong_xay(L, d, tầng, gốc)` vẽ một tầng lên một `Lenh`, trả danh sách việc
-còn lại cùng khung bao của hình. Tờ dựng từ bảng số. Dựng thẳng từ bản vẽ DWG hay DXF của KTS chưa làm
-được: bộ đọc hôm nay chỉ ghép mặt tường dọc một đường cắt, chưa đọc được cả tầng.
+còn lại cùng khung bao của hình. Tờ dựng từ bảng số, hay thẳng từ bản vẽ DWG hay DXF của KTS khi tờ
+ghi `from` (xem mục "Dựng từ bản vẽ của KTS" ở dưới).
 
 ## Tờ mang gì
 
@@ -36,6 +36,28 @@ còn lại cùng khung bao của hình. Tờ dựng từ bảng số. Dựng th�
 
 Tờ không vẽ chân tường khu ướt, lanh tô, giằng lên hình mà chỉ ghi chú; tường lửng và tường chắn mái
 chưa vẽ. Danh sách việc còn lại nói ra các thứ đó.
+
+## Dựng từ bản vẽ của KTS
+
+Tờ ghi `"from": "<tên file>"` thì `lib/tu_ban_ve.py` đọc tầng đó của bản vẽ (`doc_ban_ve.mat_bang`) thành
+bảng số rút gọn, rồi vẽ như tờ dựng từ bảng số. Cách đọc:
+- Bộ đọc cắt ngang cả tầng tại mọi đầu nét mặt tường, theo cả hai chiều. Mẩu liền nhau có cùng hai mặt nối
+  thành một tường; chỗ đường cắt đọc là cửa hay ô trống thành ô cửa của tường.
+- Đầu tường chạm mặt trong của tường vuông góc thì kéo tới mặt ngoài của tường đó, nên góc chữ L có nét cắt
+  ngắn vẫn kín.
+- Loại tường theo bề dày đọc được, mã `BV<bề dày>`; vật liệu theo `wall_material`, hỏi trong đợt hỏi khi trống.
+- Phòng: tên trên layer tên phòng, công năng AI đoán từ tên. Không gian kín không có tên mang tên tạm
+  "Phòng n", để có chuỗi xuyên phòng.
+
+Giới hạn, mỗi điều đều được nói ra trong danh sách việc còn lại của tờ:
+- Tường xiên, tường cong chưa đọc, chỉ đếm số nét.
+- Cửa sổ đọc thành ô trống, nên đám mây "BT" coi cửa sổ là chỗ chặn đoạn tường.
+- Thang của bản vẽ chưa vẽ.
+- Bản vẽ bẩn đọc được một phần: nét lẻ không thành tường được đếm, và không có phòng kín thì không có chuỗi
+  xuyên phòng. Đo trên tám bản vẽ thật công khai: ở các đường cắt đã có kích thước, tầng đọc ra khớp 28/34
+  tường, bằng cách đọc dọc một đường cắt; bản có layer khung xương nhận nhầm là tường thì không khớp.
+
+Ảnh "đọc thế nào" của bản vẽ (`doc_ban_ve.py --image`) đi cùng tờ để KTS xem trước.
 
 ## Cam kết kỹ thuật
 

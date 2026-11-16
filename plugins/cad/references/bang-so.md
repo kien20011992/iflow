@@ -312,7 +312,10 @@ file `to/<id>.dxf` có khung tên.
 (trần), `doors:<tầng>` (định vị cửa), `masonry:<tầng>` (tường xây), `door_schedule` (bảng cửa), `door_details` (hình đứng
 cửa), `section:<tên>` hay `list` (danh mục, dựng sau cùng từ khung tên các tờ). Loại khác thì
 lệnh dựng báo "chưa có khâu" và không dựng. `paper` là A3, A2, A1 hay A0; bỏ trống thì lệnh
-dựng chọn khổ nhỏ nhất lọt hình. Hai tờ trùng `id` hay trùng `name` là lỗi.
+dựng chọn khổ nhỏ nhất lọt hình. Hai tờ trùng `id` hay trùng `name` là lỗi. Tờ `masonry:<tầng>`
+có thể ghi `from` (tên file trong `doc`): tờ dựng thẳng từ bản vẽ đó, tầng đọc thành tường,
+ô cửa, cột, tên phòng (`lib/tu_ban_ve.py`), không đọc tầng trong `floors`; tờ khác mang `from`
+là lỗi.
 
 Mỗi tờ có thể mang `edits`, lời sửa trình bày của KTS cho riêng tờ đó, áp sau khi vẽ nên tờ
 khác không đổi:

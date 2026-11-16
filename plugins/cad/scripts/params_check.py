@@ -673,6 +673,7 @@ def stage_shape(d, rep):
 
 SHEET_PAPERS = ("A3", "A2", "A1", "A0")
 SHEET_LEVEL_KINDS = ("plan", "finish", "ceiling", "doors", "masonry")  # drawing "<kind>:<level>"
+FROM_DRAWING = ("masonry",)  # sheets a step draws straight from the architect's drawing (`from`)
 TITLE_TEXTS = ("client", "firm", "lead", "manager", "item", "discipline")
 
 
@@ -735,6 +736,12 @@ def check_sheets(d, rep):
                     rep.err(f"{p}.name", f"tên tờ {name!r} trùng sheets[{first_name[name]}]")
                 first_name.setdefault(name, i)
             check_edits(sh.get("edits"), p, rep)
+            if "from" in sh:  # drawn straight from the architect's drawing, as read into doc
+                kind = drawing.partition(":")[0] if isinstance(drawing, str) else None
+                if kind not in FROM_DRAWING:
+                    rep.err(f"{p}.from", f"tờ {kind} chưa dựng được từ bản vẽ (chỉ {', '.join(FROM_DRAWING)})")
+                elif not isinstance(sh["from"], str) or sh["from"] not in (d.get("doc") or {}):
+                    rep.err(f"{p}.from", f"bản vẽ {sh['from']!r} chưa có trong doc: chạy doc_ban_ve.py --gop")
             if isinstance(drawing, str):
                 kind, _, ref = drawing.partition(":")
                 if kind in SHEET_LEVEL_KINDS and ref not in levels:

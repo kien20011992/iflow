@@ -343,15 +343,8 @@ def tu_ban_ve(d, section, reading, todo):
     is said so (a cut grazing a wall's end misses it), and so is a cut naming a grid line the drawing
     lacks. The cut's points name the drawing's grid lines, or `_O`, the reading's origin."""
     import doc_ban_ve  # scripts/: the cut through a reading (lib/dung.py reaches scripts/ the same way)
-    names = (d.get("doc") or {}).get(section["from"], {}).get("floors", {})  # region in the reading -> level
-    plans = {names.get(f["name"], f["name"]): f for f in reading["floors"] if f.get("plan")}
-    grid = {"x": {}, "y": {}}
-    for f in plans.values():
-        for ax in grid:
-            for lab, v in f["grid"][ax].items():
-                grid[ax].setdefault(lab, v)
-    for ax in grid:
-        grid[ax][GOC] = 0.0
+    from tu_ban_ve import luoi
+    plans, grid = luoi(d, section["from"], reading)  # region in the reading -> level, and the grid they share
     try:
         cut = Cut(section, grid)
     except KeyError as e:  # 1: a grid line the drawing does not have

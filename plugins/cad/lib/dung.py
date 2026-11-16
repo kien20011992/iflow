@@ -53,6 +53,7 @@ import build_mau  # noqa: E402
 import cua  # noqa: E402
 import dxf_check  # noqa: E402
 import hoan_thien  # noqa: E402
+from tu_ban_ve import tang as tang_ban_ve  # noqa: E402  (mat_cat.tu_ban_ve is the section's)
 import tuong_xay  # noqa: E402
 import luat_check  # noqa: E402
 import params_check  # noqa: E402
@@ -230,9 +231,18 @@ STEPS = {
 
 def draw(L, d, sheet, floors):
     """Draw the sheet's content at the origin: (todo, extent), or None when no step draws
-    its kind. A step that stops on missing input raises ValueError."""
+    its kind. A step that stops on missing input raises ValueError. A sheet `from` the architect's
+    drawing draws on the floor read from it (lib/tu_ban_ve.py), its reading lines first in the todo."""
     kind, _, ref = sheet["drawing"].partition(":")
     step = STEPS.get(kind)
+    if step and sheet.get("from"):
+        read = []
+        reading = (d.get("_ban_ve") or {}).get(sheet["from"])
+        got = tang_ban_ve(d, sheet["from"], ref, reading, read) if reading else None
+        if got is None:
+            raise ValueError("; ".join(read) or f"chưa có bản đọc của {sheet['from']}: chạy doc_ban_ve.py --gop")
+        todo, ext = step(L, got[0], ref, got[1])
+        return read + todo, ext
     return step(L, d, ref, floors) if step else None
 
 

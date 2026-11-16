@@ -40,7 +40,9 @@ run of neighbouring parallel face lines that overlap around the cut, its outer t
 (the lines between are finishes or studs); a face broken by an opening is bridged when the gap is
 short and the pieces either side are faces, not the end cap of a stub wall. It also gives the
 flights of a stair the cut runs along (tread lines across it, evenly spaced) and a flight beside.
-With --image it draws what was read over the drawing (layers DOC-*) and writes a PNG.
+With --image it draws what was read over the drawing (layers DOC-*) and writes a PNG. `mat_bang` reads a
+whole floor the same way, cut after cut, into walls, the openings in them, columns and room names, for a
+sheet drawn straight from the drawing (lib/tu_ban_ve.py).
 
 With --gop PROJECT the reading is saved in PROJECT/doc/ and recorded in PROJECT/params.json (made
 if missing), key `doc`: the file's name, its reading, units, layer map, and whether the architect
@@ -1133,38 +1135,31 @@ def _parallel(a, b):
     return min(abs(a - b), 180 - abs(a - b)) <= PARALLEL
 
 
-def lat_cat(reading, floor, p0, p1):
-    """What a straight cut from p0 to p1 (mm, on the floor's own axes) meets: walls (place `s`
-    along the cut from p0, thickness `t` between the outer faces at `s0` and `s1`, the number of
-    face lines, door or opening in it), loose lines and the dimensions running along the cut."""
-    f = next((x for x in reading["floors"] if x["name"] == floor), None)
-    if f is None:
-        raise ValueError(f"không có tầng {floor} trong bản đọc")
-    L = math.dist(p0, p1)
-    if L < 1:
-        raise ValueError("đường cắt cần hai điểm khác nhau")
-    u = ((p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L)
+def _frame(seg):
+    """Direction, angle in [-0.5, 179.5) and offset of a face's line. The direction comes from
+    the angle, so two faces of a wall drawn in opposite senses, or a hair off vertical, get the
+    same normal and offsets of the same sign."""
+    (x0, y0), (x1, y1) = seg
+    ang = math.degrees(math.atan2(y1 - y0, x1 - x0)) % 180
+    if ang >= 179.5:
+        ang -= 180
+    dx, dy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    off = -dy * x0 + dx * y0  # signed distance of the line from the origin, along its normal
+    return dx, dy, ang, off
 
-    def frame(seg):
-        """Direction, angle in [-0.5, 179.5) and offset of a face's line. The direction comes from
-        the angle, so two faces of a wall drawn in opposite senses, or a hair off vertical, get the
-        same normal and offsets of the same sign."""
-        (x0, y0), (x1, y1) = seg
-        ang = math.degrees(math.atan2(y1 - y0, x1 - x0)) % 180
-        if ang >= 179.5:
-            ang -= 180
-        dx, dy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-        off = -dy * x0 + dx * y0  # signed distance of the line from the origin, along its normal
-        return dx, dy, ang, off
 
-    groups = []  # lines along which wall faces lie: [direction, angle, offset, [(q0, q1, layer)]]
+def _mat_tuong(f):
+    """(groups, doors) of a floor: the lines along which its wall faces lie, [direction, angle,
+    offset, runs (q0, q1, layer) joined where they touch], and its door and window lines. A whole
+    floor read cut after cut (mat_bang) works them out once and hands them to every cut."""
+    groups = []
     for w in f["roles"]["tuong"]:
         if "seg" not in w:  # a circle or a text on the wall layer
             continue
         seg = w["seg"]
         if math.dist(*seg) < 1:
             continue
-        dx, dy, ang, off = frame(seg)
+        dx, dy, ang, off = _frame(seg)
         q = sorted((seg[0][0] * dx + seg[0][1] * dy, seg[1][0] * dx + seg[1][1] * dy))
         for g in groups:
             if min(abs(g[1] - ang), 180 - abs(g[1] - ang)) <= 0.2 and abs(g[2] - off) <= 1:
@@ -1181,6 +1176,24 @@ def lat_cat(reading, floor, p0, p1):
                 runs.append((a, b, ly))
         g[3] = runs
     doors = [x["seg"] for x in f["roles"]["cua"] if "seg" in x]
+    return groups, doors
+
+
+def lat_cat(reading, floor, p0, p1, mat=None):
+    """What a straight cut from p0 to p1 (mm, on the floor's own axes) meets: walls (place `s`
+    along the cut from p0, thickness `t` between the outer faces at `s0` and `s1`, the angle `ang`
+    of their faces, the number of face lines, door or opening in it), loose lines and the
+    dimensions running along the cut. `mat`: the floor's faces as _mat_tuong groups them, when the
+    caller cuts the same floor many times."""
+    f = next((x for x in reading["floors"] if x["name"] == floor), None)
+    if f is None:
+        raise ValueError(f"không có tầng {floor} trong bản đọc")
+    L = math.dist(p0, p1)
+    if L < 1:
+        raise ValueError("đường cắt cần hai điểm khác nhau")
+    u = ((p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L)
+
+    groups, doors = mat or _mat_tuong(f)
 
     def is_face(g, lo, hi):
         """A piece of line is a wall face, not the end cap of a stub wall, when it is longer than a
@@ -1276,6 +1289,7 @@ def lat_cat(reading, floor, p0, p1):
                 opening = "cua" if door_in(first, last) else "o_trong"
                 width = _r1(min(first["gap"][1] - first["gap"][0], last["gap"][1] - last["gap"][0]))
             walls.append({"s": _r1((first["s"] + last["s"]) / 2), "t": _r1(abs(last["off"] - first["off"])),
+                          "ang": _r1(first["ang"]),
                           "s0": _r1(first["s"]), "s1": _r1(last["s"]), "lines": b - a + 1,
                           "door": opening == "cua", "opening": opening, "width": width, "by": "drawing"})
         i += n
@@ -1290,6 +1304,128 @@ def lat_cat(reading, floor, p0, p1):
         dims.append({"meas": x["meas"], "text": x["text"], "shown": x.get("shown", ""),
                      "s": sorted(_r1((p[0] - p0[0]) * u[0] + (p[1] - p0[1]) * u[1]) for p in x["pts"])})
     return {"walls": walls, "loose": loose, "dims": dims, "stairs": _ve_thang(f["roles"]["thang"], p0, u, L)}
+
+
+SAME_FACE = 2.0   # mm: two pieces of one wall have their faces this close
+SQUARE = 0.5      # degrees off the axes a face may lie and still be read as straight
+
+
+def mat_bang(reading, floor):
+    """A whole floor read as walls, the openings in them, columns and room names, by cutting it
+    across with `lat_cat` (no second way of pairing faces): between every two neighbouring ends of
+    the wall faces running along x a cut along y meets the walls running along x, each with its two
+    faces; and the same along y. Neighbouring pieces with the same two faces join into one wall; a
+    piece the cut reads as a door or an opening is an opening of that wall. A wall's end that meets
+    the near face of a wall across it runs on to that wall's far face, so an L corner whose lines
+    stop short is closed. On the floor's own axes, in mm:
+    {"walls": [{"axis": "x"|"y", "a", "b" (its extent along the axis), "lo", "hi" (its faces across),
+    "openings": [{"a", "b", "door"}]}], "columns": [[x0, y0, x1, y1]], "rooms": [{"name", "at"}],
+    "slanted": faces neither along x nor along y, "loose": lines a cut met that made no wall}."""
+    f = next((x for x in reading["floors"] if x["name"] == floor), None)
+    if f is None:
+        raise ValueError(f"không có tầng {floor} trong bản đọc")
+    segs = [w["seg"] for w in f["roles"]["tuong"] if "seg" in w and math.dist(*w["seg"]) >= 1]
+    along = {"x": [], "y": []}
+    slanted = 0
+    for (x0, y0), (x1, y1) in segs:
+        ang = math.degrees(math.atan2(y1 - y0, x1 - x0)) % 180
+        if min(ang, 180 - ang) <= SQUARE:
+            along["x"] += [x0, x1]
+        elif abs(ang - 90) <= SQUARE:
+            along["y"] += [y0, y1]
+        else:
+            slanted += 1
+    if not segs:
+        return {"walls": [], "columns": [], "rooms": [], "slanted": 0, "loose": 0}
+    lo_x, hi_x = min(min(p[0] for p in s_) for s_ in segs) - 1000, max(max(p[0] for p in s_) for s_ in segs) + 1000
+    lo_y, hi_y = min(min(p[1] for p in s_) for s_ in segs) - 1000, max(max(p[1] for p in s_) for s_ in segs) + 1000
+    loose, mat = 0, _mat_tuong(f)
+
+    def quet(axis):
+        """The walls running along `axis`: one cut across them between every two neighbouring ends."""
+        nonlocal loose
+        ends = sorted(along[axis])
+        stops = [e for i, e in enumerate(ends) if i == 0 or e - ends[i - 1] > 0.5]
+        pieces = []
+        for a, b in zip(stops, stops[1:]):
+            m = (a + b) / 2
+            p0, p1 = ((m, lo_y), (m, hi_y)) if axis == "x" else ((lo_x, m), (hi_x, m))
+            got = lat_cat(reading, floor, p0, p1, mat)
+            loose += len(got["loose"])
+            start = p0[1] if axis == "x" else p0[0]
+            for w in got["walls"]:
+                ang = w["ang"] % 180
+                if min(ang, 180 - ang) > SQUARE if axis == "x" else abs(ang - 90) > SQUARE:
+                    continue  # a slanted wall the cut crosses: counted in `slanted`, not read as pieces
+                pieces.append((start + w["s0"], start + w["s1"], a, b, w["opening"]))
+        walls = []
+        for f0, f1, a, b, opening in sorted(pieces, key=lambda q: (q[2], q[0])):  # along the axis
+            # the wall this piece carries on: same two faces, ending where the piece begins
+            w = next((w for w in walls if abs(w["lo"] - f0) <= SAME_FACE and abs(w["hi"] - f1) <= SAME_FACE
+                      and abs(a - w["b"]) <= 0.5), None)
+            if w is None:
+                w = {"axis": axis, "a": a, "b": b, "lo": _r1(f0), "hi": _r1(f1), "openings": []}
+                walls.append(w)
+            w["b"] = max(w["b"], b)
+            if opening:
+                ops = w["openings"]
+                if ops and ops[-1]["b"] >= a - 0.5 and ops[-1]["door"] == (opening == "cua"):
+                    ops[-1]["b"] = b
+                else:
+                    ops.append({"a": a, "b": b, "door": opening == "cua"})
+        return walls
+
+    found = {"x": quet("x"), "y": quet("y")}
+    for axis, other in (("x", "y"), ("y", "x")):
+        across = [dict(w) for w in found[other]]  # as read, before this round of corners
+        for w in found[axis]:
+            for v in across:
+                if not (v["a"] <= w["hi"] + SAME_FACE and v["b"] >= w["lo"] - SAME_FACE):
+                    continue  # that wall does not reach this one's band
+                if abs(v["hi"] - w["a"]) <= SAME_FACE and v["lo"] < w["a"]:
+                    w["a"] = v["lo"]
+                elif abs(v["lo"] - w["b"]) <= SAME_FACE and v["hi"] > w["b"]:
+                    w["b"] = v["hi"]
+    kept = {}
+    for axis in ("x", "y"):
+        kept[axis] = []
+        for w in found[axis]:
+            # An opening at a wall's end has no wall on that side: the wall ends where the opening does.
+            while w["openings"] and w["openings"][0]["a"] <= w["a"] + 0.5:
+                w["a"] = w["openings"].pop(0)["b"]
+            while w["openings"] and w["openings"][-1]["b"] >= w["b"] - 0.5:
+                w["b"] = w["openings"].pop()["a"]
+            if w["b"] - w["a"] >= 1:
+                kept[axis].append(w)
+    found = kept
+    for w in found["x"] + found["y"]:
+        w["a"], w["b"] = _r1(w["a"]), _r1(w["b"])
+        for o in w["openings"]:
+            o["a"], o["b"] = _r1(o["a"]), _r1(o["b"])
+    # A column: lines on the column layer joined end to end (one polyline, or four loose lines), three
+    # sides or more; or a circle there. Its box on the floor's axes.
+    lines = [c["seg"] for c in f["roles"]["cot"] if "seg" in c]
+    parent = list(range(len(lines)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i, a_ in enumerate(lines):
+        for j in range(i):
+            if any(math.dist(p, q) <= 1 for p in a_ for q in lines[j]):
+                parent[root(i)] = root(j)
+    parts = {}
+    for i, sg in enumerate(lines):
+        parts.setdefault(root(i), []).append(sg)
+    columns = [[_r1(min(p[0] for s_ in v for p in s_)), _r1(min(p[1] for s_ in v for p in s_)),
+                _r1(max(p[0] for s_ in v for p in s_)), _r1(max(p[1] for s_ in v for p in s_))]
+               for v in parts.values() if len(v) >= 3]
+    columns += [[_r1(c["center"][0] - c["r"]), _r1(c["center"][1] - c["r"]), _r1(c["center"][0] + c["r"]),
+                 _r1(c["center"][1] + c["r"])] for c in f["roles"]["cot"] if "center" in c]
+    rooms = [{"name": t["text"], "at": t["at"]} for t in f["roles"]["ten_phong"] if t.get("text", "").strip()]
+    return {"walls": found["x"] + found["y"], "columns": columns, "rooms": rooms, "slanted": slanted, "loose": loose}
 
 
 def _ve_thang(items, p0, u, L):

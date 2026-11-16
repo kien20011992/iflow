@@ -286,7 +286,10 @@ def du_lieu_can(d):
     walls = d.get("types", {}).get("walls", {}) if isinstance(d.get("types"), dict) else {}
     own = all(isinstance(t, dict) and t.get("material") for t in walls.values()
               if isinstance(t, dict) and t.get("thickness", 0) > 0)
-    return tuple(k for k in DOC["data"] if not (k == "wall_material" and own))
+    # a sheet drawn from the architect's drawing has wall types of its own, none with a material
+    read = any(isinstance(s, dict) and s.get("from") and str(s.get("drawing", "")).startswith("masonry:")
+               for s in d.get("sheets") or [])
+    return tuple(k for k in DOC["data"] if not (k == "wall_material" and own and not read))
 
 
 def sao(src):
@@ -389,6 +392,8 @@ def ve_tuong_xay(L, d, level, origin, floor=None, arrivals=None):
             _, nums, took = ke(L, axis, pts, c, c, obstacles, L)
             numbers += nums
             obstacles += took
+    if not nen["rooms"]:
+        todo.append(f"{level}: không phòng kín nào trên mặt bằng: chưa có chuỗi kích thước xuyên phòng")
 
     # Panels longer than the threshold: a cloud, for the structure's party to look at.
     long_ = []
