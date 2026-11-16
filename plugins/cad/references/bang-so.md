@@ -127,7 +127,9 @@ Tường bề dày 0 là ranh ảo giữa hai phòng thông nhau: script dò ph�
 là tường, script vẽ tường bỏ qua nó. Loại tường có thể ghi `material` (chữ, ví dụ
 `"Gạch không nung"`), vật liệu tờ tường xây in ra; không ghi thì tờ lấy `wall_material`
 của dữ liệu theo loại công trình. Loại ô cửa là `door`, `window`,
-`shutter` (cửa cuốn) hay `opening` (ô trống). Hồ sơ `construction` cần chiều
+`shutter` (cửa cuốn) hay `opening` (ô trống). Mã cửa đi và cửa sổ có thể ghi cách chia ô (`panes`) và vật
+liệu kính, khuôn, cánh (`glass`, `frame`, `leaf`), như
+[khau/cua.md](khau/cua.md) mục "Bảng số cần gì" tả. Hồ sơ `construction` cần chiều
 cao của mọi ô cửa và cao bệ của cửa sổ; hồ sơ `permit` cũng vậy, vì mặt đứng của bộ xin
 phép cần chúng; hồ sơ `scheme` chỉ cần bề rộng. Khi danh sách tờ (`sheets`) không có tờ nào
 cần cỡ cửa (mặt bằng, mặt đứng, tờ cửa, tờ trần), hai khoá đó không bắt buộc; mặt cắt tự xin cỡ

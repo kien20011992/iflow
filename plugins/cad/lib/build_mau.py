@@ -66,7 +66,7 @@ def ve_tang(L, d, level, origin, arrivals=None, floor=None, phong=True, nhan=Tru
     """Draw one floor plan; return the list of things left undrawn, the plan's
     extent, and what a sheet drawn over the plan needs: {"rooms": outline info
     by room id, "obstacles": boxes later text avoids, "soft": the stairs among
-    them}. A sheet over the plan (references/khau/) turns off what it does not
+    them, "rings": each tagged opening's ring by opening id}. A sheet over the plan (references/khau/) turns off what it does not
     show: `phong` room outlines and names (the sheet then draws its own
     outlines on X-AREA), `nhan` opening tags, `noi_that` furniture.
     `arrivals`: stairs of other floors that come up to this one, found when
@@ -150,6 +150,7 @@ def ve_tang(L, d, level, origin, arrivals=None, floor=None, phong=True, nhan=Tru
             else:
                 small.append(r)
     outlines = [i["outline"] for i in rooms.values()]
+    rings = {}  # opening id -> its tag's ring, for a sheet that writes beside the tag
     for op in (f.openings if nhan else []):
         ring = nhan_cua(L, op, outlines, obstacles)
         if ring is not None:
@@ -182,6 +183,8 @@ def ve_tang(L, d, level, origin, arrivals=None, floor=None, phong=True, nhan=Tru
                     obstacles += [b for *_, b in moved]
         if ring is None:
             todo.append(f"{level}: nhãn {op.label} của {op.id} không có chỗ")
+        else:
+            rings[op.id] = ring
     for rid, plan in labels.items():
         ve_ten_phong(L, plan, rid)
     # The floor level, in a hall if there is one.
@@ -257,7 +260,7 @@ def ve_tang(L, d, level, origin, arrivals=None, floor=None, phong=True, nhan=Tru
     tieu_de(L, ((X0 + X1) / 2, y_ring[0] - r - 2 * L.size("title")),
             title.format(name=level_title(d, level), scale=d["project"]["scale"]))
     return todo, (x_ring[0] - 2 * r, y_ring[0] - 4 * L.size("title"), x_ring[1] + 6 * r, y_ring[1] + 2 * r), \
-        {"rooms": rooms, "obstacles": obstacles, "soft": soft}
+        {"rooms": rooms, "obstacles": obstacles, "soft": soft, "rings": rings}
 
 
 def stair_roles(leaving, arrivals):

@@ -8,8 +8,9 @@
 Each sheet is drawn by the step its `drawing` names, framed to its paper, and given the
 KHUNG-TEN title block (assets/blocks/, built by assets/dung_mau.py) and a revision table.
 The list sheet is built last, from the title blocks read back from the other sheets. Every
-sheet is checked with dxf_check.py; plan_check.py and luat_check.py run once on a combined
-build of the plans. A fingerprint of each sheet's content (its drawing, not its frame) is
+sheet is checked with dxf_check.py, a door sheet also against the table (plan_check.cua_dinh_vi,
+bang_cua); plan_check.py and luat_check.py run once on a combined build of the plans. A
+fingerprint of each sheet's content (its drawing, not its frame) is
 kept in trang-thai.json beside params.json: a rebuild whose content did not change keeps the
 sheet's revision and status; a changed one gets the next revision, and an approved sheet
 goes back to `recheck`. Sheets of a kind no step draws are listed, not drawn. A sheet's own
@@ -55,6 +56,7 @@ import hoan_thien  # noqa: E402
 import tuong_xay  # noqa: E402
 import luat_check  # noqa: E402
 import params_check  # noqa: E402
+import plan_check  # noqa: E402
 from bang_so import Floor  # noqa: E402
 from chay import run  # noqa: E402
 from lenh import Lenh  # noqa: E402
@@ -536,6 +538,11 @@ def _build(L, sheet, got, d, st, args, steps, date, tmp, report, floors):
     if code != 0 or not path.exists():
         raise RuntimeError(f"{sid}: CADCraft lỗi {code}: {err.strip()[-600:]}")
     res = dxf_check.check(str(path), "X-AREA", "A-WALL", "AC1032")
+    kind, _, ref = sheet["drawing"].partition(":")
+    if kind == "doors":  # the door sheets against the table: tags and their sizes, the schedule's totals
+        res += plan_check.cua_dinh_vi(str(path), d, ref)
+    elif kind in ("door_schedule", "door_details"):
+        res += plan_check.bang_cua(str(path), d)
     fails = [f"{r['title']}: {'; '.join(r['details'][:3])}" for r in res if r["status"] == "fail"]
     status = status_after(prev, content, bool(fails))
     entry = {**(prev or {}), "status": status, "revision": n, "revisions": revs, "content": content,

@@ -19,8 +19,9 @@ import argparse
 import json
 import math
 import pathlib
+import re
 import sys
-from collections import deque
+from collections import Counter, deque
 
 import ezdxf
 from ezdxf import bbox
@@ -118,7 +119,7 @@ def add_block(out, block, grid, tf, mirrored, prefix, d, level_name, next_level)
             insert = centre
         out["openings"].append({"id": prefix + o["id"], "centre": centre, "insert": insert,
                                 "u": (ux, uy), "kind": t["kind"], "wall_t": w["t"],
-                                "width": t["width"]})
+                                "width": t["width"], "type": o["type"], "phase": o.get("phase", "new")})
     for r in block.get("rooms", []):
         out["rooms"].append({"id": prefix + r["id"], "name": r["name"], "at": pt(r["at"]),
                              "use": r["use"], "need_area": r.get("need_area")})
@@ -277,6 +278,108 @@ def footprint_sum(rooms, walls, extras):
 
 
 # ---- the checks -------------------------------------------------------------
+
+# ---- the door sheets: what the location plans and the schedule say, against the table --------
+
+KEPT_TITLE = "CỬA HIỆN TRẠNG GIỮ LẠI"  # the kept table's title (lib/cua.KEPT_TITLE; a test holds them equal)
+SIZE_RE = re.compile(r"^(\d+)(?:×(\d+))?(?: \+(\d+[.,]\d+))?$")
+
+
+def _ket_qua(key, title, bad, skip=None, warn=()):
+    return {"id": key, "title": title, "status": "skip" if skip else "fail" if bad else "warn" if warn else "pass",
+            "details": [skip] if skip else list(bad) + list(warn)}
+
+
+def cua_dinh_vi(dxf_path, d, level):
+    """A door location plan of `level` against the table: as many tags of each code (a ring on A-ANNO
+    holding the code) as the table has openings of that code standing on the level, and beside each
+    tag the size line of its code (width×height, a window's sill as +m.mm), each line read once. A tag
+    missing or a size line saying another size fails; a tag with no size line beside it is a look (the
+    schedule holds the size too)."""
+    msp = ezdxf.readfile(dxf_path).modelspace()
+    types = d["types"]["openings"]
+    texts = [(e.plain_text().strip(), (e.dxf.insert.x, e.dxf.insert.y)) for e in msp.query('MTEXT[layer=="A-ANNO"]')]
+    rings = []
+    for c in msp.query('CIRCLE[layer=="A-ANNO"]'):
+        ctr, r = (c.dxf.center.x, c.dxf.center.y), c.dxf.radius
+        code = next((t for t, at in texts if t in types and math.dist(at, ctr) <= r), None)
+        if code:
+            rings.append((code, ctr, r))
+    want = Counter(o["type"] for o in flatten(d)[level]["openings"])
+    got = Counter(code for code, _, _ in rings)
+    bad = [f"{level} {c}: mặt bằng có {got[c]} nhãn, bảng số có {want[c]} ô cửa" for c in sorted(set(want) | set(got))
+           if got[c] != want[c]]
+    sizes = [(m, at) for t, at in texts for m in [SIZE_RE.match(t)] if m]
+
+    def need(code):
+        t = types[code]
+        return t["width"], t.get("height"), t.get("sill") if t["kind"] == "window" else None
+
+    def shown(m):
+        return (int(m.group(1)), int(m.group(2)) if m.group(2) else None,
+                round(float(m.group(3).replace(",", ".")) * 1000) if m.group(3) else None)
+
+    near = sorted((math.dist(ctr, at), i, j) for i, (_, ctr, r) in enumerate(rings)
+                  for j, (_, at) in enumerate(sizes) if math.dist(ctr, at) <= 8 * r)
+    took, used = {}, set()
+    # a ring takes the nearest line that says its own code's size, then the nearest line left over
+    for exact in (True, False):
+        for _, i, j in near:
+            if i not in took and j not in used and (not exact or shown(sizes[j][0]) == need(rings[i][0])):
+                took[i] = j
+                used.add(j)
+    warn = []
+    for i, (code, ctr, _) in enumerate(rings):
+        where, want_size = f"{level} {code} tại ({ctr[0]:.0f}, {ctr[1]:.0f})", need(code)
+        if i not in took:
+            warn.append(f"{where}: không có dòng cỡ cạnh nhãn")
+        elif shown(sizes[took[i]][0]) != want_size:
+            bad.append(f"{where}: dòng cỡ gần nhất ghi {sizes[took[i]][0].group(0)}, bảng số {want_size[0]}"
+                       + (f"×{want_size[1]}" if want_size[1] is not None else "")
+                       + (f" bệ {want_size[2]}" if want_size[2] is not None else ""))
+    return [_ket_qua("door_tags", "Nhãn cửa trên mặt bằng định vị khớp bảng số: đủ số, đúng cỡ", bad,
+                     skip=None if want or got else f"{level} không có ô cửa", warn=warn)]
+
+
+def bang_cua(dxf_path, d):
+    """The schedule of openings to make against the table: in each row of a code, the cell under the
+    header TỔNG equals the table's count of that code's new openings over the whole building, and the
+    TỔNG row the count of all. Read by the text's place: the cells of a row share the height of their
+    first line, a column the left edge of its header. The kept table, below its own title, is not read."""
+    msp = ezdxf.readfile(dxf_path).modelspace()
+    texts = [(e.plain_text().strip(), round(e.dxf.insert.x, 1), round(e.dxf.insert.y, 1))
+             for e in msp.query('MTEXT[layer=="A-TEXT"]')]
+    cut = next((y for t, _, y in texts if t == KEPT_TITLE), None)
+    rows = {}
+    for t, x, y in texts:
+        if cut is None or y > cut:
+            rows.setdefault(y, []).append((x, t))
+    header = next((sorted(cells) for cells in rows.values() if any(t == "MÃ" for _, t in cells)
+                   and sum(t == "TỔNG" for _, t in cells) == 1), None)
+    title = "Cột tổng của bảng thống kê cửa khớp bảng số"
+    want = Counter(o["type"] for lv in flatten(d).values() for o in lv["openings"] if o["phase"] == "new")
+    if header is None and not want:  # every opening kept: no table of openings to make, rightly
+        return [_ket_qua("door_schedule", title, [], skip="không có cửa phải làm mới")]
+    if header is None:
+        return [_ket_qua("door_schedule", title, ["không đọc được bảng thống kê: không thấy dòng tiêu đề MÃ … TỔNG"])]
+    col = next(x for x, t in header if t == "TỔNG")
+    seen, bad = set(), []
+    for cells in rows.values():
+        cells = sorted(cells)
+        first = cells[0][1]
+        if first not in d["types"]["openings"] and first != "TỔNG" or cells == header:
+            continue
+        cell = next((t for x, t in cells if abs(x - col) < 1), None)
+        need = sum(want.values()) if first == "TỔNG" else want[first]
+        seen.add(first)
+        if cell is None or not cell.isdigit() or int(cell) != need:
+            bad.append(f"{first}: cột TỔNG ghi {cell!r}, bảng số có {need} ô cửa mới")
+    bad += [f"{c}: bảng số có {n} ô cửa mới mà bảng thống kê không có dòng" for c, n in sorted(want.items())
+            if n and c not in seen]
+    if "TỔNG" not in seen:
+        bad.append("không thấy dòng TỔNG")
+    return [_ket_qua("door_schedule", title, bad)]
+
 
 def check(dxf_path, d):
     doc = ezdxf.readfile(dxf_path)
