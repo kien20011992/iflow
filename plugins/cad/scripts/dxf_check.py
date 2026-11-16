@@ -23,6 +23,7 @@ from ezdxf import bbox
 from ezdxf.entities import DimStyleOverride
 
 TOL = 1.0  # mm; one unit of rounding on a drawing in whole millimetres
+INNER_DIMS = "A-DIMS-TX"  # the chains inside a masonry plan (lib/tuong_xay.DIMS): they measure to wall faces
 AREA_TOL = 0.06  # m2; a label rounded to two decimals, plus slack
 AREA_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*m(?:²|2|\^2)")
 NUM_RE = re.compile(r"-?\d+(?:[.,]\d+)?")
@@ -64,6 +65,13 @@ def self_touching(pts):
 
 
 SOLID_AREA = 4.0e6  # mm2: closed shapes up to a double bed count as solid
+
+
+def seg_dist(p, a, b):
+    """Distance from point p to segment ab."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1)))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
 
 
 def segments(e):
@@ -218,31 +226,44 @@ def check(path, area_layer, wall_layer, want_version, object_layers=("A-FURN", "
         if e.dimtype == 0 and angle in (0, 90):
             axis = 0 if angle == 0 else 1
             a, b = sorted((e.dxf.defpoint2[axis], e.dxf.defpoint3[axis]))
-            chains.setdefault((angle, round(e.dxf.defpoint[1 - axis])), []).append((a, b))
+            chains.setdefault((angle, round(e.dxf.defpoint[1 - axis]), e.dxf.layer == INNER_DIMS), []).append((a, b))
     # A row holds one chain per drawing: floors placed side by side share rows,
-    # so a gap longer than the row's longest span starts a new chain.
+    # so a gap longer than the row's longest span starts a new chain. Inside a
+    # masonry plan, two chains along one line with a crossing wall between them
+    # are two chains too: a gap that lies in the wall mass starts a new one.
+    loops = [[(x, y) for x, y, _ in e.get_points("xyb")] for e in msp
+             if e.dxftype() == "LWPOLYLINE" and e.dxf.layer == wall_layer and e.closed]
+
+    def in_mass(pt):  # inside an odd number of wall outlines: the mass, not a room it rings
+        return sum(inside(pt, q) for q in loops) % 2 == 1
+
     runs = []
-    for (angle, line), spans in sorted(chains.items()):
+    for (angle, line, inner_row), spans in sorted(chains.items()):
         spans.sort()
         longest = max(b - a for a, b in spans)
         run = [spans[0]]
         for span in spans[1:]:
-            if span[0] - run[-1][1] > longest:
-                runs.append((angle, line, run))
+            mid = (run[-1][1] + span[0]) / 2
+            wall_between = inner_row and span[0] - run[-1][1] > TOL and \
+                in_mass((mid, line) if angle == 0 else (line, mid))
+            if span[0] - run[-1][1] > longest or wall_between:
+                runs.append((angle, line, run, inner_row))
                 run = []
             run.append(span)
-        runs.append((angle, line, run))
+        runs.append((angle, line, run, inner_row))
     warn = []
-    for angle, line, spans in runs:
+    for angle, line, spans, inner_row in runs:
         name = f"hàng kích thước {'ngang' if angle == 0 else 'đứng'} tại {line}"
         for (_, end), (start, _) in zip(spans, spans[1:]):
             if abs(start - end) > TOL:
                 warn.append(f"{name}: hở hoặc chồng {abs(start - end):.0f} tại {end:.0f}")
+        if inner_row:  # a chain inside a masonry plan runs face to face: inner_dims checks it
+            continue
         lo, hi = spans[0][0], spans[-1][1]
         # Compare a row only with the next parallel row of the same drawing:
         # the nearest one beyond it that covers most of it, within its own length.
-        later = [(line2, other) for angle2, line2, other in runs
-                 if angle2 == angle and 0 < line2 - line <= hi - lo
+        later = [(line2, other) for angle2, line2, other, inner2 in runs
+                 if angle2 == angle and not inner2 and 0 < line2 - line <= hi - lo
                  and min(hi, other[-1][1]) - max(lo, other[0][0]) > 0.8 * max(hi - lo, other[-1][1] - other[0][0])]
         if later:
             line2, other = min(later, key=lambda item: item[0])
@@ -358,6 +379,20 @@ def check(path, area_layer, wall_layer, want_version, object_layers=("A-FURN", "
             if e.closed and self_touching(p)]
     add("walls", f"Tường trên {wall_layer} là hình khép kín, không tự cắt", bad,
         skip=None if walls else f"không có đường nào trên {wall_layer}")
+
+    # On a masonry plan, every point a chain inside the building measures from lies on the edge of
+    # a wall outline: a number that matches its own two points can still measure to no wall.
+    edges = [(a, b) for e, p in walls if e.closed for a, b in zip(p, p[1:] + p[:1])]
+    inner = [e for e in dims if e.dxf.layer == INNER_DIMS]
+    off = []
+    for e in inner:
+        for q in (e.dxf.defpoint2, e.dxf.defpoint3):
+            if not any(seg_dist((q[0], q[1]), a, b) <= TOL for a, b in edges):
+                off.append(f"kích thước tại ({e.dxf.defpoint[0]:.0f}, {e.dxf.defpoint[1]:.0f}): điểm đo "
+                           f"({q[0]:.0f}, {q[1]:.0f}) không nằm trên mặt tường {wall_layer}")
+    add("inner_dims", "Chuỗi kích thước trong nhà đo tới mặt tường",
+        off[:15] + ([f"… và {len(off) - 15} điểm nữa"] if len(off) > 15 else []),
+        skip=None if inner else f"không có kích thước trên {INNER_DIMS}")
 
     rooms = [(e, p) for e, p in outlines(area_layer) if e.closed]
     # A small room may carry its label outside, joined to it by a leader: a

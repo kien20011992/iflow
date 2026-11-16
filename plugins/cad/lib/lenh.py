@@ -85,8 +85,8 @@ class Lenh:
             kw["attribs"] = attribs
         self.c("insert", **kw)
 
-    def dim(self, p1, p2, at, rotation, move=None):
-        self.layer("A-DIMS")
+    def dim(self, p1, p2, at, rotation, move=None, layer="A-DIMS"):
+        self.layer(layer)
         self.c("dimlinear", p1=self.p(p1), p2=self.p(p2), at=self.p(at), rotation=rotation)
         if move is not None:
             self.c("dimtedit", handles=["{last}"], at=self.p(move))

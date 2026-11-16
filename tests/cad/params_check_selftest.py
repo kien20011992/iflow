@@ -119,6 +119,11 @@ def odd_regime(d):
     return "law_inputs.regime.value"
 
 
+def wall_material_not_text(d):
+    d["types"]["walls"]["int"]["material"] = 110  # a thickness typed where the material goes
+    return "types.walls.int.material"
+
+
 def odd_cluster_kind(d):
     d["clusters"]["can-2N"]["kind"] = "flat"
     return "clusters.can-2N.kind"
@@ -403,6 +408,7 @@ DEFECTS = [
     ("pho-da-nang.json", beam_not_a_pair),
     ("pho-da-nang.json", odd_law_input),
     ("pho-da-nang.json", odd_regime),
+    ("pho-da-nang.json", wall_material_not_text),
     ("chung-cu-ktdd5.json", odd_cluster_kind),
     ("pho-da-nang.json", unknown_default_key),
     ("pho-da-nang.json", permit_without_height),

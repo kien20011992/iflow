@@ -9,7 +9,7 @@ in one round (references/luat-hoi.md), never sheet by sheet.
 
 The list comes from what already exists, nothing new is decided here:
 - the number-table checker (params_check.py): its errors, for the table as it stands;
-- the data keys each sheet step declares it reads (`DOC` of lib/mat_cat.py), looked up the way the
+- the data keys each sheet step declares it reads (`DOC` of lib/mat_cat.py, lib/tuong_xay.py), looked up the way the
   step will (lib/du_lieu.lay): a measurement or a decision the data leaves empty;
 - the architect's drawings the table names (`doc`): while the architect has not confirmed how one
   reads, its "Xin" and confirmation lines; and on a section taken from a drawing, each opening and
@@ -31,8 +31,10 @@ sys.dont_write_bytecode = True
 import du_lieu  # noqa: E402
 import mat_cat  # noqa: E402
 import params_check  # noqa: E402
+import tuong_xay  # noqa: E402
 
-STEP_DATA = {"section": mat_cat.DOC["data"]}  # the steps that declare the data keys they read
+# the steps that declare the data keys they read; a function of the table when that depends on it
+STEP_DATA = {"section": mat_cat.DOC["data"], "masonry": tuong_xay.du_lieu_can}
 PROPOSE = {"door": "door_head_interior", "window": "window_sill"}
 
 
@@ -58,7 +60,8 @@ def thieu(folder, sheet_ids=()):
     kinds = {str(s.get("drawing", "")).partition(":")[0] for s in sheets}
     if isinstance(d.get("project"), dict):
         work = d["project"].get("work")
-        for key in sorted({k for kind in kinds for k in STEP_DATA.get(kind, ())}):
+        keys = [STEP_DATA.get(kind, ()) for kind in kinds]
+        for key in sorted({k for ks in keys for k in (ks(d) if callable(ks) else ks)}):
             row = du_lieu.DATA["defaults"][key]
             try:
                 du_lieu.lay(d, key)

@@ -67,7 +67,7 @@ NEEDS_SITE = ("house", "hotel", "apartment_building")
 # their own list (lib/mat_cat.DOC); tests/cad/mat_cat_test.py holds the two to the same answer.
 NEEDS = {"plan": ("site", "opening_sizes"), "site": ("site",), "elevation": ("opening_sizes",),
          "doors": ("opening_sizes",), "door_schedule": ("opening_sizes",), "door_details": ("opening_sizes",),
-         "ceiling": ("opening_sizes",), "finish": (), "section": (), "list": ()}
+         "ceiling": ("opening_sizes",), "finish": (), "masonry": (), "section": (), "list": ()}
 
 
 def regimes():
@@ -478,6 +478,8 @@ def stage_shape(d, rep):
                 th = need(t, "thickness", p, rep, "int")
                 if th is not None and th < 0:
                     rep.err(f"{p}.thickness", "bề dày không âm")
+                if "material" in t and not (isinstance(t["material"], str) and t["material"].strip()):
+                    rep.err(f"{p}.material", "vật liệu tường là chữ, ví dụ \"Gạch không nung\"")
             elif group == "openings":
                 kind = one_of(t, "kind", OPENING_KINDS, p, rep)
                 need(t, "width", p, rep, "pos")
@@ -670,7 +672,7 @@ def stage_shape(d, rep):
 
 
 SHEET_PAPERS = ("A3", "A2", "A1", "A0")
-SHEET_LEVEL_KINDS = ("plan", "finish", "ceiling", "doors")  # drawing "<kind>:<level>"
+SHEET_LEVEL_KINDS = ("plan", "finish", "ceiling", "doors", "masonry")  # drawing "<kind>:<level>"
 TITLE_TEXTS = ("client", "firm", "lead", "manager", "item", "discipline")
 
 

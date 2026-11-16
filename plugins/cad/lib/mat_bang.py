@@ -32,6 +32,12 @@ def overlaps(p, q):
     return any(_cross(p[i - 1], p[i], q[k - 1], q[k]) for i in range(len(p)) for k in range(len(q)))
 
 
+def chong(p, q):
+    """The area two shapes' boxes share (0 when apart)."""
+    a, b = bbox(p), bbox(q)
+    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
 def segment_hits(a, b, poly):
     """A straight segment crosses or enters a polygon."""
     if inside(a, poly) or inside(b, poly):
@@ -308,10 +314,12 @@ def ten_phong_ngoai(L, room, info, obstacles, building):
 # ---- grid, dimensions, site ----------------------------------------------
 
 
-def hang_kich_thuoc(L, axis, values, at, face, obstacles):
+def hang_kich_thuoc(L, axis, values, at, face, obstacles, layer="A-DIMS", pad=0.0):
     """One closed row of dimensions between consecutive values along `axis`
-    ("x": a horizontal row at y = at, measured on the face line y = face).
-    A number too wide for its gap is moved past the gap's end."""
+    ("x": a horizontal row at y = at, measured on the face line y = face), on
+    `layer`. A number too wide for its gap is moved past the gap's end, `pad`
+    clear of the other numbers and of `obstacles` (so "800" and "2600" side by
+    side do not read as one number)."""
     vals = sorted(set(round(v, 3) for v in values))
     h = L.size("text")
     thin = h / 10
@@ -332,22 +340,37 @@ def hang_kich_thuoc(L, axis, values, at, face, obstacles):
         tw = text_width(txt, h)
         move = None
         if not fit[k]:
-            # out past the nearer end of the row first, then the other side, then further out
+            # out past the nearer end of the row first, then the other side, then (with a `pad`)
+            # over its own gap one line further out, then further along; with no free spot, the one
+            # covering least, a number weighing more than a line
             order = (a - tw / 2 - h, b + tw / 2 + h) if k == 0 else (b + tw / 2 + h, a - tw / 2 - h)
-            for past in order + (b + 1.5 * tw + 2 * h, a - 1.5 * tw - 2 * h):
-                cand = (past, at + h) if axis == "x" else (at - h, past)
+            # the spot over the gap stands on whichever side of the row is farther from the face
+            # measured, so it never lands on the wall a chain inside the building runs along
+            normal = at + h if axis == "x" else at - h
+            beyond = normal + (1.3 * h if normal > at else -1.3 * h)
+            across = at - (1.3 * h if normal > at else -1.3 * h)
+            over = beyond if abs(beyond - face) >= abs(across - face) else across
+            spots = [(p_, normal) for p_ in order] + ([((a + b) / 2, over)] if pad else []) + \
+                [(b + 1.5 * tw + 2 * h, normal), (a - 1.5 * tw - 2 * h, normal)]
+            numbers, worst = staying + boxes[len(vals) + 1:], None
+            for past, side in spots:
+                cand = (past, side) if axis == "x" else (side, past)
                 cb = box(*cand, tw, h) if axis == "x" else box(*cand, h, tw)
-                if not any(overlaps(cb, o) for o in staying + boxes[len(vals) + 1:] + list(obstacles)):
+                cg = grow(cb, pad) if pad else cb
+                if not any(overlaps(cg, o) for o in numbers + list(obstacles)):
                     move = cand
                     break
+                cost = 10 * sum(chong(cg, o) for o in numbers) + sum(chong(cg, o) for o in obstacles)
+                if worst is None or cost < worst[0]:
+                    worst = (cost, cand)
             else:
-                move = cand
+                move = worst[1]
         if axis == "x":
-            L.dim((a, face), (b, face), (a, at), 0, move)
+            L.dim((a, face), (b, face), (a, at), 0, move, layer)
             cx, cy = (move or ((a + b) / 2, at + h))
             boxes.append(box(cx, cy, tw, h))
         else:
-            L.dim((face, a), (face, b), (at, a), 90, move)
+            L.dim((face, a), (face, b), (at, a), 90, move, layer)
             cx, cy = (move or (at - h, (a + b) / 2))
             boxes.append(box(cx, cy, h, tw))
     return boxes

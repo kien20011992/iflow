@@ -124,7 +124,9 @@ dưới. Script báo lỗi khi hai số lệch nhau.
 ```
 
 Tường bề dày 0 là ranh ảo giữa hai phòng thông nhau: script dò phòng coi nó
-là tường, script vẽ tường bỏ qua nó. Loại ô cửa là `door`, `window`,
+là tường, script vẽ tường bỏ qua nó. Loại tường có thể ghi `material` (chữ, ví dụ
+`"Gạch không nung"`), vật liệu tờ tường xây in ra; không ghi thì tờ lấy `wall_material`
+của dữ liệu theo loại công trình. Loại ô cửa là `door`, `window`,
 `shutter` (cửa cuốn) hay `opening` (ô trống). Hồ sơ `construction` cần chiều
 cao của mọi ô cửa và cao bệ của cửa sổ; hồ sơ `permit` cũng vậy, vì mặt đứng của bộ xin
 phép cần chúng; hồ sơ `scheme` chỉ cần bề rộng. Khi danh sách tờ (`sheets`) không có tờ nào
@@ -305,7 +307,7 @@ file `to/<id>.dxf` có khung tên.
 ```
 
 `drawing` là loại hình của tờ: `plan:<tầng>`, `finish:<tầng>` (lát sàn), `ceiling:<tầng>`
-(trần), `doors:<tầng>` (định vị cửa), `door_schedule` (bảng cửa), `door_details` (hình đứng
+(trần), `doors:<tầng>` (định vị cửa), `masonry:<tầng>` (tường xây), `door_schedule` (bảng cửa), `door_details` (hình đứng
 cửa), `section:<tên>` hay `list` (danh mục, dựng sau cùng từ khung tên các tờ). Loại khác thì
 lệnh dựng báo "chưa có khâu" và không dựng. `paper` là A3, A2, A1 hay A0; bỏ trống thì lệnh
 dựng chọn khổ nhỏ nhất lọt hình. Hai tờ trùng `id` hay trùng `name` là lỗi.

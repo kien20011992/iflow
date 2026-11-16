@@ -5,7 +5,11 @@
 # ///
 """Self-test of plugins/cad/scripts/dxf_check.py: build one sound drawing and
 one copy per planted defect, and require the checker to stay quiet on the
-first and to name exactly the planted defect on each of the others.
+first and to name exactly the planted defect on each of the others. Then a
+masonry chain inside a wall: measured face to face it passes; one point 50 mm
+short of the face fails, though its number matches its own two points. Two
+chains on one line with a wall between them are two chains, not a gap; a gap
+in a room is still one.
 
 Run: uv run tests/cad/dxf_check_selftest.py
 """
@@ -98,6 +102,36 @@ def drawing(defect=None):
     return doc
 
 
+def inner_chain(short=0):
+    """A wall 2000 x 1000 with its inner face, and a chain inside on A-DIMS-TX: 200 | 1600 | 200."""
+    doc = ezdxf.new("R2018", units=4, setup=True)
+    doc.header["$MEASUREMENT"] = 1
+    for layer in ("A-WALL", "A-DIMS-TX"):
+        doc.layers.add(layer)
+    msp = doc.modelspace()
+    msp.add_lwpolyline([(0, 0), (2000, 0), (2000, 1000), (0, 1000)], close=True, dxfattribs={"layer": "A-WALL"})
+    msp.add_lwpolyline([(200, 200), (1800, 200), (1800, 800), (200, 800)], close=True, dxfattribs={"layer": "A-WALL"})
+    for a, b in ((0, 200), (200, 1800 - short), (1800 - short, 2000)):
+        msp.add_linear_dim(base=(0, 500), p1=(a, 500), p2=(b, 500), dxfattribs={"layer": "A-DIMS-TX"}).render()
+    return doc
+
+
+def two_rooms(gap_in_room=False):
+    """Two rooms in a row, a 200 wall between them, a chain across each on one line (y 500)."""
+    doc = ezdxf.new("R2018", units=4, setup=True)
+    doc.header["$MEASUREMENT"] = 1
+    for layer in ("A-WALL", "A-DIMS-TX"):
+        doc.layers.add(layer)
+    msp = doc.modelspace()
+    for q in ([(0, 0), (3000, 0), (3000, 1000), (0, 1000)], [(200, 200), (1400, 200), (1400, 800), (200, 800)],
+              [(1600, 200), (2800, 200), (2800, 800), (1600, 800)]):
+        msp.add_lwpolyline(q, close=True, dxfattribs={"layer": "A-WALL"})
+    spans = ((200, 800), (900, 1400)) if gap_in_room else ((200, 1400),)
+    for a, b in spans + ((1600, 2800),):
+        msp.add_linear_dim(base=(0, 500), p1=(a, 500), p2=(b, 500), dxfattribs={"layer": "A-DIMS-TX"}).render()
+    return doc
+
+
 def main():
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -113,7 +147,26 @@ def main():
                 failures.append(defect or "sound")
                 for key in sorted(flagged ^ want):
                     print(f"       {key}: {results[key]['details']}")
-    print(f"{17 - len(failures)} passed, {len(failures)} failed")
+        for short, want in ((0, "pass"), (50, "fail")):
+            path = f"{tmp}/inner{short}.dxf"
+            inner_chain(short).saveas(path)
+            got = {r["id"]: r for r in check(path, "X-AREA", "A-WALL", "AC1032")}["inner_dims"]
+            ok = got["status"] == want and (short == 0 or any("1750" in x for x in got["details"]))
+            print(f"{'ok  ' if ok else 'FAIL'} chuỗi trong nhà lệch {short} mm: inner_dims = {got['status']}")
+            if not ok:
+                failures.append(f"inner{short}")
+                print(f"       {got['details']}")
+        for gap, want in ((False, "pass"), (True, "warn")):
+            path = f"{tmp}/two{gap}.dxf"
+            two_rooms(gap).saveas(path)
+            got = {r["id"]: r for r in check(path, "X-AREA", "A-WALL", "AC1032")}["dims"]
+            ok = got["status"] == want and (not gap or any("hở" in x for x in got["details"]))
+            print(f"{'ok  ' if ok else 'FAIL'} hai chuỗi một đường, {'hở giữa phòng' if gap else 'tường ở giữa'}: "
+                  f"dims = {got['status']}")
+            if not ok:
+                failures.append(f"two{gap}")
+                print(f"       {got['details']}")
+    print(f"{21 - len(failures)} passed, {len(failures)} failed")
     return 1 if failures else 0
 
 

@@ -144,6 +144,7 @@ Việc nào do hàm nào làm, để biết sửa ở đâu khi một hình sai:
 | Mặt cắt: tờ mang gì, cam kết kỹ thuật, ô quyết định ở [khau/mat-cat.md](khau/mat-cat.md) | `mat_cat.mat_cat` |
 | Trải cụm đặt lặp, tách tường theo giai đoạn | `bang_so.Floor` |
 | Vẽ tường phá, tường xây sau | `mat_bang.tuong_giai_doan` |
+| Mặt bằng tường xây: tờ mang gì, cam kết kỹ thuật, ô quyết định ở [khau/tuong-xay.md](khau/tuong-xay.md) | `tuong_xay.ve_tuong_xay` |
 
 Một hình sai vì cách vẽ thì sửa hàm, block hay file mẫu, kèm bài thử trong
 `tests/cad/lib_selftest.py`, không thêm câu chữ vào file này.

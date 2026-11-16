@@ -52,6 +52,7 @@ import build_mau  # noqa: E402
 import cua  # noqa: E402
 import dxf_check  # noqa: E402
 import hoan_thien  # noqa: E402
+import tuong_xay  # noqa: E402
 import luat_check  # noqa: E402
 import params_check  # noqa: E402
 from bang_so import Floor  # noqa: E402
@@ -216,6 +217,8 @@ STEPS = {
     "finish": lambda L, d, ref, floors: hoan_thien.ve_lat_san(L, d, ref, (0, 0), floors[ref]),
     "ceiling": lambda L, d, ref, floors: hoan_thien.ve_tran(L, d, ref, (0, 0), floors[ref]),
     "doors": lambda L, d, ref, floors: cua.ve_dinh_vi(L, d, ref, (0, 0), floors[ref]),
+    "masonry": lambda L, d, ref, floors: tuong_xay.ve_tuong_xay(L, d, ref, (0, 0), floors[ref], [
+        st for n, fl in floors.items() if n != ref for st in fl.stairs if st["up_to"] == ref]),
     "door_schedule": lambda L, d, ref, floors: cua.ve_bang_cua(L, d, (0, 0)),
     "door_details": lambda L, d, ref, floors: cua.ve_chi_tiet(L, d, (0, 0)),
     "section": lambda L, d, ref, floors: mat_cat(L, d, next(x for x in d["sections"] if x["name"] == ref),

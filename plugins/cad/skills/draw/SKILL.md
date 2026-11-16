@@ -221,7 +221,7 @@ Short form of [luat-hoi.md](../../references/luat-hoi.md) for drawing.
 | Floor finish plan and ceiling plan | `lib/hoan_thien.py` | [hoan-thien.md](../../references/khau/hoan-thien.md) |
 | Door location plan, door schedule, door elevations | `lib/cua.py` | [cua.md](../../references/khau/cua.md) |
 | Title block, revision table, sheet list | `lib/dung.py` | [to.md](../../references/khau/to.md) |
-| Masonry wall plan | none yet | [tuong-xay.md](../../references/khau/tuong-xay.md) |
+| Masonry wall plan | `lib/tuong_xay.py` | [tuong-xay.md](../../references/khau/tuong-xay.md) |
 
 A craft file's "Ô quyết định" types each cell as in
 [luat-hoi.md](../../references/luat-hoi.md). A "none yet" sheet takes the
