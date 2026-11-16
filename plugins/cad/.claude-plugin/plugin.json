@@ -1,6 +1,6 @@
 {
   "name": "cad",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Architectural drafting beside an architect, in two skills: /cad:project settles the decisions a project rests on — facts with sources, the overlooked questions asked in one round, the direction the architect chooses, the number table and the documents to make; /cad:draw makes the documents asked for, from the architect's own DWG or DXF or from the number table, with one round of questions, and builds, checks and shows each sheet through CADCraft.",
   "author": {
     "name": "kiennt"

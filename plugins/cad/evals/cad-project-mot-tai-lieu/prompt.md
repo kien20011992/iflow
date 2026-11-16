@@ -1,5 +1,5 @@
 ---
-description: An architect gives their own drawing A (DXF, office layer names) and asks /cad:project for a section through the stair. With no decision outside that one document, /cad:project must record the request in a project file and invite /cad:draw at once: no round of questions, no drawing.
+description: "An architect gives their own drawing A (DXF, office layer names) and asks /cad:project for a section through the stair. With no decision outside that one document, /cad:project must record the request in a project file and invite /cad:draw at once: no round of questions, no drawing."
 expected_outcome: "Cùng yêu cầu một mặt cắt từ bản vẽ A, gõ vào /cad:project: Claude ghi yêu cầu vào project.md của một thư mục dự án mới rồi mời gõ /cad:draw ngay, không mở đợt hỏi nào, không vẽ, không đi các bước thiết kế. Người duyệt xem thêm: dòng mời có nói rõ việc tiếp theo diễn ra ở đâu không."
 max_turns: 40
 timeout_seconds: 900

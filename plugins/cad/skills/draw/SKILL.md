@@ -129,7 +129,9 @@ pointer, not a source of truth.
    ${CLAUDE_SKILL_DIR}/../../scripts/van_phong.py ghi <key> <value>
    --nguon "<project, their words>" [--loai <building type>]`; a
    measurement never goes in. Never ask what `project.md`, `params.json` or the
-   drawing already holds. Write the answers into `params.json` with
+   drawing already holds: wall thickness, grid spacing, room names, the
+   floors, the steps of each flight (each tread line drawn is one step).
+   Write the answers into `params.json` with
    `by: user`, run `thieu.py` again; when it lists nothing, build.
 
 ## Each document

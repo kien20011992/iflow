@@ -220,12 +220,14 @@ Short form of [luat-hoi.md](../../references/luat-hoi.md).
   work, not at the outset.
 - Two kinds of number, two rules. **A measurement of the real world is
   never estimated** — the plot, the existing building, the ground: the
-  user supplies it or the work stops at rough diagrams. An order to draw
-  anyway lifts only that stop: first ask, in the same turn, what the user
-  can answer without measuring (which side meets the street, what stands
-  next door); then record each assumed measurement as assumed on the
-  user's order, and put the word for "assumed" on the face of every
-  picture built on it. **A design number** the user left open — where a
+  user supplies it, or the work stops at one rough zoning diagram marked
+  assumed, beside the list of what to measure. Layouts to choose between,
+  with room sizes, wait for the measurements. An order to draw anyway
+  does not lift that stop. It changes three things: first ask, in the
+  same turn, what the user can answer without measuring (which side meets
+  the street, what stands next door); record each assumed measurement as
+  assumed on the user's order; put the word for "assumed" on the face of
+  every picture built on it. **A design number** the user left open — where a
   door sits, how a stair is divided — is chosen, marked as chosen by the
   model, and read out when the table is shown.
 - A design choice that moves a hard-to-move thing, adds or removes a
@@ -283,4 +285,7 @@ shown, that this read is available.
 | Permit and signature | Says what was checked and what was not. | Signs and carries the legal responsibility. |
 
 Never present an estimate as a calculation, a rule of thumb as law, or an
-unchecked drawing as checked.
+unchecked drawing as checked. Every legal or planning figure said to the
+user carries, in the same sentence, the document it comes from (for
+example "QCVN 01, bảng 2.8") or the plain words that it is not yet looked
+up: a setback, a coverage share, a window kept off the boundary.

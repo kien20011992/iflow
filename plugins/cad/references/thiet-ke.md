@@ -171,8 +171,8 @@ Số của từng cách xếp ghi vào `layouts.json`, và sơ đồ sinh từ f
 Khi đất hoặc nhà có sẵn mới chỉ là giả định, không bày nhiều cách xếp đúng
 tỷ lệ: hình trông chính xác hơn mức nó xứng đáng. Bày một sơ đồ chia khu thô,
 mang chữ "giả định", kèm điều gì trong số đo thật sẽ đổi nó. Các cách xếp
-đúng tỷ lệ chờ số đo. Ngoại lệ là khi người dùng ra lệnh cứ vẽ: các cách xếp
-đúng tỷ lệ được bày, chữ "GIẢ ĐỊNH" nằm ngay trên mặt mỗi sơ đồ.
+đúng tỷ lệ để chọn chờ số đo, kể cả khi người dùng ra lệnh cứ vẽ. Lệnh đó chỉ
+cho vẽ sơ đồ chia khu trên số giả định, chữ "GIẢ ĐỊNH" nằm ngay trên mặt sơ đồ.
 
 Dự án nhiều căn có hai cấp. `layouts.json` xếp các khối trên khu đất: số
 khối, số căn, mật độ, phần trăm đất phủ, sân chung và lối đi. Mỗi cách xếp
