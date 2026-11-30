@@ -1,0 +1,5 @@
+name: "iflow_lite"
+title: "Shape One Task Into One Plan"
+description: "Settle one unclear task with the user, then build and prove it under a single approved plan, for work one plan covers."
+category: "Work and knowledge"
+include_in_prompt: false

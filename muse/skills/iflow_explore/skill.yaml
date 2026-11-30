@@ -1,0 +1,5 @@
+name: "iflow_explore"
+title: "Explore a Subject Layer by Layer"
+description: "Explore a vague idea or unfamiliar subject layer by layer in dialogue until the user understands it well enough to decide for themselves."
+category: "Work and knowledge"
+include_in_prompt: false

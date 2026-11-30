@@ -1,0 +1,5 @@
+name: "iflow_how"
+title: "Explain How This Repo Code Works"
+description: "Teach how this repo code works and what a recent change did, part by part with reasons, until the user can explain it back in their own words."
+category: "Work and knowledge"
+include_in_prompt: false

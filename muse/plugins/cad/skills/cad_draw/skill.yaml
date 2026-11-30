@@ -1,0 +1,5 @@
+name: "cad_draw"
+title: "Draw House Sheets from the Locked Number Table"
+description: "Draw the sheet set for a house project from its locked cad-params/1 number table, sheet by sheet, without asking for numbers the table already holds."
+category: "Work and knowledge"
+include_in_prompt: false

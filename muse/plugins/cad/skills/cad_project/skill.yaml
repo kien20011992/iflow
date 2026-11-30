@@ -1,0 +1,5 @@
+name: "cad_project"
+title: "Run a House Project from Brief to Approved Numbers"
+description: "Run a house design project from the client brief through approved decision pages to one numbered parameter table that drawing later consumes without asking again."
+category: "Work and knowledge"
+include_in_prompt: false

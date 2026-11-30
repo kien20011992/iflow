@@ -1,0 +1,5 @@
+name: "iflow_debug"
+title: "Reproduce a Defect and Prove Its Cause"
+description: "Investigate an observable defect from a fresh subagent by reproducing it and proving its cause both ways, while the fix stays with the caller."
+category: "Work and knowledge"
+include_in_prompt: false

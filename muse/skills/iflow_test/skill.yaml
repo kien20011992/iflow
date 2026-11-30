@@ -1,0 +1,5 @@
+name: "iflow_test"
+title: "Write New Tests From the Contract"
+description: "Write new tests that prove observable behaviour at a public boundary in the project own runner, from a fresh subagent that never saw the code being written."
+category: "Work and knowledge"
+include_in_prompt: false

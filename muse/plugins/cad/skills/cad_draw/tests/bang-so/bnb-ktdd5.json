@@ -1,0 +1,1830 @@
+{
+ "schema": "cad-params/1",
+ "project": {
+  "name": "Khách sạn gia đình kiểu B&B (đề KTDD5, khu đất 2)",
+  "type": "hotel",
+  "work": "new",
+  "depth": "scheme",
+  "scale": 200,
+  "note": "Bảng thử khuôn: bố cục do Claude phác để thử độ phủ của khuôn, không phải lời giải của đề; by: user trên mọi đối tượng giữ nghĩa cũ \"thiếu by là người dùng đưa\"."
+ },
+ "site": {
+  "outline": [
+   [
+    -6000,
+    -6000
+   ],
+   [
+    40000,
+    -6000
+   ],
+   [
+    40000,
+    20000
+   ],
+   [
+    26000,
+    36000
+   ],
+   [
+    -6000,
+    30000
+   ]
+  ],
+  "setbacks": [
+   {
+    "edge": 0,
+    "mm": 6000,
+    "by": "model"
+   },
+   {
+    "edge": 1,
+    "mm": 4000,
+    "by": "model"
+   },
+   {
+    "edge": 2,
+    "mm": 4000,
+    "by": "model"
+   },
+   {
+    "edge": 3,
+    "mm": 4000,
+    "by": "model"
+   },
+   {
+    "edge": 4,
+    "mm": 6000,
+    "by": "model"
+   }
+  ],
+  "front_edge": 0,
+  "north_deg": 30,
+  "by": "model",
+  "note": "khu đất 2 (1.696 m²) chỉ có trong bản đồ của đề; hình ngũ giác ước từ bản đồ, chưa đo"
+ },
+ "grid": {
+  "x": {
+   "1": 0,
+   "2": 4000,
+   "3": 8000,
+   "4": 12000,
+   "5": 16000,
+   "6": 22000,
+   "7": 26000,
+   "8": 30000,
+   "9": 33600
+  },
+  "y": {
+   "A": 0,
+   "B": 6100,
+   "C": 8100,
+   "D": 14600
+  }
+ },
+ "levels": [
+  {
+   "name": "L1",
+   "elevation": 0,
+   "height": 4500,
+   "kind": "ground",
+   "by": "user"
+  },
+  {
+   "name": "L2",
+   "elevation": 4500,
+   "height": 3300,
+   "kind": "typical",
+   "by": "user"
+  },
+  {
+   "name": "L3",
+   "elevation": 7800,
+   "height": 3300,
+   "kind": "typical",
+   "by": "user"
+  },
+  {
+   "name": "L4",
+   "elevation": 11100,
+   "height": 3300,
+   "kind": "typical",
+   "by": "user"
+  },
+  {
+   "name": "L5",
+   "elevation": 14400,
+   "height": 3300,
+   "kind": "typical",
+   "by": "user"
+  },
+  {
+   "name": "L6",
+   "elevation": 17700,
+   "height": 3300,
+   "kind": "typical",
+   "by": "user"
+  },
+  {
+   "name": "L7",
+   "elevation": 21000,
+   "height": 3300,
+   "kind": "typical",
+   "by": "user"
+  },
+  {
+   "name": "Mai",
+   "elevation": 24300,
+   "height": 0,
+   "kind": "roof",
+   "by": "user"
+  }
+ ],
+ "types": {
+  "walls": {
+   "ext": {
+    "thickness": 220,
+    "by": "user"
+   },
+   "corr": {
+    "thickness": 200,
+    "by": "user"
+   },
+   "party": {
+    "thickness": 150,
+    "by": "user"
+   },
+   "int": {
+    "thickness": 100,
+    "by": "user"
+   }
+  },
+  "openings": {
+   "D7": {
+    "kind": "door",
+    "width": 700,
+    "by": "user"
+   },
+   "D8": {
+    "kind": "door",
+    "width": 800,
+    "by": "user"
+   },
+   "D9": {
+    "kind": "door",
+    "width": 900,
+    "by": "user"
+   },
+   "DS": {
+    "kind": "door",
+    "width": 3000,
+    "by": "user"
+   },
+   "V15": {
+    "kind": "window",
+    "width": 1500,
+    "by": "user"
+   }
+  },
+  "stairs": {
+   "T": {
+    "kind": "u_turn",
+    "flight_width": 1200,
+    "tread": 280,
+    "gap": 200,
+    "by": "user"
+   }
+  }
+ },
+ "clusters": {
+  "phong-don": {
+   "grid": {
+    "x": {
+     "a": 0,
+     "b": 4000
+    },
+    "y": {
+     "m": 0,
+     "h": 6100
+    }
+   },
+   "walls": [
+    {
+     "id": "w1",
+     "type": "int",
+     "from": [
+      [
+       "a"
+      ],
+      [
+       "m",
+       3900
+      ]
+     ],
+     "to": [
+      [
+       "a",
+       2000
+      ],
+      [
+       "m",
+       3900
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "w2",
+     "type": "int",
+     "from": [
+      [
+       "a",
+       2000
+      ],
+      [
+       "m",
+       3900
+      ]
+     ],
+     "to": [
+      [
+       "a",
+       2000
+      ],
+      [
+       "h"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    }
+   ],
+   "openings": [
+    {
+     "id": "d1",
+     "wall": "w2",
+     "type": "D7",
+     "offset": 1300,
+     "hinge": "end",
+     "swing": "left",
+     "by": "model"
+    }
+   ],
+   "rooms": [
+    {
+     "id": "ng",
+     "name": "Phòng ngủ",
+     "at": [
+      [
+       "a",
+       2000
+      ],
+      [
+       "m",
+       2000
+      ]
+     ],
+     "use": "private",
+     "by": "user"
+    },
+    {
+     "id": "wc",
+     "name": "WC",
+     "at": [
+      [
+       "a",
+       1000
+      ],
+      [
+       "m",
+       5000
+      ]
+     ],
+     "use": "wet",
+     "by": "user"
+    }
+   ],
+   "furniture": [
+    {
+     "id": "g",
+     "block": "GIUONG-DOI",
+     "at": [
+      [
+       "a",
+       2000
+      ],
+      [
+       "m",
+       1800
+      ]
+     ],
+     "by": "user"
+    }
+   ],
+   "note": "y=0 là mặt ngoài; tường bao phòng nằm ở tầng điển hình",
+   "kind": "room",
+   "unit_type": "phòng đơn"
+  },
+  "phong-gia-dinh": {
+   "grid": {
+    "x": {
+     "a": 0,
+     "b": 8000
+    },
+    "y": {
+     "m": 0,
+     "h": 6500
+    }
+   },
+   "walls": [
+    {
+     "id": "w1",
+     "type": "int",
+     "from": [
+      [
+       "a"
+      ],
+      [
+       "m",
+       3400
+      ]
+     ],
+     "to": [
+      [
+       "b"
+      ],
+      [
+       "m",
+       3400
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "w2",
+     "type": "int",
+     "from": [
+      [
+       "a",
+       4000
+      ],
+      [
+       "m"
+      ]
+     ],
+     "to": [
+      [
+       "a",
+       4000
+      ],
+      [
+       "m",
+       3400
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "w3",
+     "type": "int",
+     "from": [
+      [
+       "a"
+      ],
+      [
+       "m",
+       4200
+      ]
+     ],
+     "to": [
+      [
+       "a",
+       2400
+      ],
+      [
+       "m",
+       4200
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "w4",
+     "type": "int",
+     "from": [
+      [
+       "a",
+       2400
+      ],
+      [
+       "m",
+       4200
+      ]
+     ],
+     "to": [
+      [
+       "a",
+       2400
+      ],
+      [
+       "h"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    }
+   ],
+   "openings": [
+    {
+     "id": "d1",
+     "wall": "w1",
+     "type": "D8",
+     "offset": 2600,
+     "by": "user"
+    },
+    {
+     "id": "d2",
+     "wall": "w1",
+     "type": "D8",
+     "offset": 4600,
+     "by": "user"
+    },
+    {
+     "id": "d3",
+     "wall": "w4",
+     "type": "D7",
+     "offset": 400,
+     "by": "user"
+    }
+   ],
+   "rooms": [
+    {
+     "id": "n1",
+     "name": "Ngủ 1",
+     "at": [
+      [
+       "a",
+       2000
+      ],
+      [
+       "m",
+       1700
+      ]
+     ],
+     "use": "private",
+     "by": "user"
+    },
+    {
+     "id": "n2",
+     "name": "Ngủ 2",
+     "at": [
+      [
+       "a",
+       6000
+      ],
+      [
+       "m",
+       1700
+      ]
+     ],
+     "use": "private",
+     "by": "user"
+    },
+    {
+     "id": "sh",
+     "name": "Sinh hoạt chung",
+     "at": [
+      [
+       "a",
+       5000
+      ],
+      [
+       "m",
+       5000
+      ]
+     ],
+     "use": "shared",
+     "by": "user"
+    },
+    {
+     "id": "wc",
+     "name": "WC",
+     "at": [
+      [
+       "a",
+       1200
+      ],
+      [
+       "m",
+       5300
+      ]
+     ],
+     "use": "wet",
+     "by": "user"
+    }
+   ],
+   "note": "phòng gia đình hai ngủ dùng chung một WC; y=0 là mặt ngoài",
+   "kind": "room",
+   "unit_type": "phòng gia đình"
+  },
+  "tang-phong": {
+   "grid": {
+    "x": {
+     "1": 0,
+     "2": 4000,
+     "3": 8000,
+     "4": 12000,
+     "5": 16000,
+     "6": 22000,
+     "7": 26000,
+     "8": 30000,
+     "9": 33600
+    },
+    "y": {
+     "A": 0,
+     "B": 6100,
+     "C": 8100,
+     "D": 14600
+    }
+   },
+   "walls": [
+    {
+     "id": "wA",
+     "type": "ext",
+     "from": [
+      [
+       "1"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "9"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "align": "left",
+     "by": "user"
+    },
+    {
+     "id": "wD",
+     "type": "ext",
+     "from": [
+      [
+       "1"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "to": [
+      [
+       "9"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "right",
+     "by": "user"
+    },
+    {
+     "id": "w1",
+     "type": "ext",
+     "from": [
+      [
+       "1"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "1"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "right",
+     "by": "user"
+    },
+    {
+     "id": "w9",
+     "type": "ext",
+     "from": [
+      [
+       "9"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "9"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "left",
+     "by": "user"
+    },
+    {
+     "id": "wB",
+     "type": "corr",
+     "from": [
+      [
+       "1"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "to": [
+      [
+       "8"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "wC",
+     "type": "corr",
+     "from": [
+      [
+       "1"
+      ],
+      [
+       "C"
+      ]
+     ],
+     "to": [
+      [
+       "8"
+      ],
+      [
+       "C"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "w8",
+     "type": "int",
+     "from": [
+      [
+       "8"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "8"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "p2s",
+     "type": "party",
+     "from": [
+      [
+       "2"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "2"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "p3s",
+     "type": "party",
+     "from": [
+      [
+       "3"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "3"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "p4s",
+     "type": "party",
+     "from": [
+      [
+       "4"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "4"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "p5s",
+     "type": "party",
+     "from": [
+      [
+       "5"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "5"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "p6s",
+     "type": "party",
+     "from": [
+      [
+       "6"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "6"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "p7s",
+     "type": "party",
+     "from": [
+      [
+       "7"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "7"
+      ],
+      [
+       "B"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "p3n",
+     "type": "party",
+     "from": [
+      [
+       "3"
+      ],
+      [
+       "C"
+      ]
+     ],
+     "to": [
+      [
+       "3"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "p5n",
+     "type": "party",
+     "from": [
+      [
+       "5"
+      ],
+      [
+       "C"
+      ]
+     ],
+     "to": [
+      [
+       "5"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "p6n",
+     "type": "party",
+     "from": [
+      [
+       "6"
+      ],
+      [
+       "C"
+      ]
+     ],
+     "to": [
+      [
+       "6"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    }
+   ],
+   "openings": [
+    {
+     "id": "cs0",
+     "wall": "wB",
+     "type": "D9",
+     "offset": 2400,
+     "by": "user"
+    },
+    {
+     "id": "vs0",
+     "wall": "wA",
+     "type": "V15",
+     "offset": 1250,
+     "by": "user"
+    },
+    {
+     "id": "cs1",
+     "wall": "wB",
+     "type": "D9",
+     "offset": 6400,
+     "by": "user"
+    },
+    {
+     "id": "vs1",
+     "wall": "wA",
+     "type": "V15",
+     "offset": 5250,
+     "by": "user"
+    },
+    {
+     "id": "cs2",
+     "wall": "wB",
+     "type": "D9",
+     "offset": 10400,
+     "by": "user"
+    },
+    {
+     "id": "vs2",
+     "wall": "wA",
+     "type": "V15",
+     "offset": 9250,
+     "by": "user"
+    },
+    {
+     "id": "cs3",
+     "wall": "wB",
+     "type": "D9",
+     "offset": 14400,
+     "by": "user"
+    },
+    {
+     "id": "vs3",
+     "wall": "wA",
+     "type": "V15",
+     "offset": 13250,
+     "by": "user"
+    },
+    {
+     "id": "cs4",
+     "wall": "wB",
+     "type": "D9",
+     "offset": 24400,
+     "by": "user"
+    },
+    {
+     "id": "vs4",
+     "wall": "wA",
+     "type": "V15",
+     "offset": 23250,
+     "by": "user"
+    },
+    {
+     "id": "cs5",
+     "wall": "wB",
+     "type": "D9",
+     "offset": 28400,
+     "by": "user"
+    },
+    {
+     "id": "vs5",
+     "wall": "wA",
+     "type": "V15",
+     "offset": 27250,
+     "by": "user"
+    },
+    {
+     "id": "cn0",
+     "wall": "wC",
+     "type": "D9",
+     "offset": 5000,
+     "by": "user"
+    },
+    {
+     "id": "vn0a",
+     "wall": "wD",
+     "type": "V15",
+     "offset": 1250,
+     "by": "user"
+    },
+    {
+     "id": "vn0b",
+     "wall": "wD",
+     "type": "V15",
+     "offset": 5250,
+     "by": "user"
+    },
+    {
+     "id": "cn1",
+     "wall": "wC",
+     "type": "D9",
+     "offset": 13000,
+     "by": "user"
+    },
+    {
+     "id": "vn1a",
+     "wall": "wD",
+     "type": "V15",
+     "offset": 9250,
+     "by": "user"
+    },
+    {
+     "id": "vn1b",
+     "wall": "wD",
+     "type": "V15",
+     "offset": 13250,
+     "by": "user"
+    },
+    {
+     "id": "cn2",
+     "wall": "wC",
+     "type": "D9",
+     "offset": 27000,
+     "by": "user"
+    },
+    {
+     "id": "vn2a",
+     "wall": "wD",
+     "type": "V15",
+     "offset": 23250,
+     "by": "user"
+    },
+    {
+     "id": "vn2b",
+     "wall": "wD",
+     "type": "V15",
+     "offset": 27250,
+     "by": "user"
+    },
+    {
+     "id": "cth",
+     "wall": "w8",
+     "type": "D9",
+     "offset": 6800,
+     "note": "cửa từ hành lang vào thang thoát hiểm",
+     "by": "user"
+    }
+   ],
+   "placements": [
+    {
+     "cluster": "phong-don",
+     "at": [
+      [
+       "1"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "cluster": "phong-don",
+     "at": [
+      [
+       "2"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "cluster": "phong-don",
+     "at": [
+      [
+       "3"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "cluster": "phong-don",
+     "at": [
+      [
+       "4"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "cluster": "phong-don",
+     "at": [
+      [
+       "6"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "cluster": "phong-don",
+     "at": [
+      [
+       "7"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "cluster": "phong-gia-dinh",
+     "at": [
+      [
+       "1"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "mirror": "y",
+     "by": "user"
+    },
+    {
+     "cluster": "phong-gia-dinh",
+     "at": [
+      [
+       "3"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "mirror": "y",
+     "by": "user"
+    },
+    {
+     "cluster": "phong-gia-dinh",
+     "at": [
+      [
+       "6"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "mirror": "y",
+     "by": "user"
+    }
+   ],
+   "shafts": [
+    {
+     "id": "tm1",
+     "kind": "lift",
+     "from": [
+      [
+       "5",
+       300
+      ],
+      [
+       "C",
+       300
+      ]
+     ],
+     "to": [
+      [
+       "5",
+       2300
+      ],
+      [
+       "C",
+       2300
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "id": "tm2",
+     "kind": "lift",
+     "from": [
+      [
+       "5",
+       2600
+      ],
+      [
+       "C",
+       300
+      ]
+     ],
+     "to": [
+      [
+       "5",
+       4600
+      ],
+      [
+       "C",
+       2300
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "id": "kt",
+     "kind": "duct",
+     "from": [
+      [
+       "5",
+       4900
+      ],
+      [
+       "C",
+       300
+      ]
+     ],
+     "to": [
+      [
+       "6",
+       -300
+      ],
+      [
+       "C",
+       2300
+      ]
+     ],
+     "by": "user"
+    }
+   ],
+   "stairs": [
+    {
+     "id": "tc",
+     "type": "T",
+     "start": [
+      [
+       "5",
+       300
+      ],
+      [
+       "C",
+       2700
+      ]
+     ],
+     "dir": "+x",
+     "turn": "left",
+     "up_to": "next",
+     "by": "user"
+    },
+    {
+     "id": "tt",
+     "type": "T",
+     "start": [
+      [
+       "8",
+       300
+      ],
+      [
+       "A",
+       300
+      ]
+     ],
+     "dir": "+y",
+     "turn": "right",
+     "up_to": "next",
+     "by": "user"
+    }
+   ],
+   "rooms": [
+    {
+     "id": "hl",
+     "name": "Hành lang",
+     "at": [
+      [
+       "3"
+      ],
+      [
+       "B",
+       1000
+      ]
+     ],
+     "use": "circulation",
+     "by": "user"
+    },
+    {
+     "id": "tht",
+     "name": "Thang thoát hiểm",
+     "at": [
+      [
+       "8",
+       1800
+      ],
+      [
+       "B"
+      ]
+     ],
+     "use": "circulation",
+     "by": "user"
+    }
+   ],
+   "kind": "floor"
+  }
+ },
+ "floors": {
+  "L1": {
+   "walls": [
+    {
+     "id": "wA",
+     "type": "ext",
+     "from": [
+      [
+       "1"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "9"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "align": "left",
+     "by": "user"
+    },
+    {
+     "id": "wD",
+     "type": "ext",
+     "from": [
+      [
+       "1"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "to": [
+      [
+       "9"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "right",
+     "by": "user"
+    },
+    {
+     "id": "w1",
+     "type": "ext",
+     "from": [
+      [
+       "1"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "1"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "right",
+     "by": "user"
+    },
+    {
+     "id": "w9",
+     "type": "ext",
+     "from": [
+      [
+       "9"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "9"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "left",
+     "by": "user"
+    },
+    {
+     "id": "w8",
+     "type": "int",
+     "from": [
+      [
+       "8"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "8"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    },
+    {
+     "id": "wR",
+     "type": "int",
+     "from": [
+      [
+       "4"
+      ],
+      [
+       "A"
+      ]
+     ],
+     "to": [
+      [
+       "4"
+      ],
+      [
+       "D"
+      ]
+     ],
+     "align": "center",
+     "by": "user"
+    }
+   ],
+   "openings": [
+    {
+     "id": "cv",
+     "wall": "wA",
+     "type": "DS",
+     "offset": 13000,
+     "by": "model",
+     "note": "cửa chính, sảnh lễ tân"
+    },
+    {
+     "id": "cth",
+     "wall": "w8",
+     "type": "D9",
+     "offset": 6800,
+     "by": "user"
+    }
+   ],
+   "shafts": [
+    {
+     "id": "tm1",
+     "kind": "lift",
+     "from": [
+      [
+       "5",
+       300
+      ],
+      [
+       "C",
+       300
+      ]
+     ],
+     "to": [
+      [
+       "5",
+       2300
+      ],
+      [
+       "C",
+       2300
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "id": "tm2",
+     "kind": "lift",
+     "from": [
+      [
+       "5",
+       2600
+      ],
+      [
+       "C",
+       300
+      ]
+     ],
+     "to": [
+      [
+       "5",
+       4600
+      ],
+      [
+       "C",
+       2300
+      ]
+     ],
+     "by": "user"
+    },
+    {
+     "id": "kt",
+     "kind": "duct",
+     "from": [
+      [
+       "5",
+       4900
+      ],
+      [
+       "C",
+       300
+      ]
+     ],
+     "to": [
+      [
+       "6",
+       -300
+      ],
+      [
+       "C",
+       2300
+      ]
+     ],
+     "by": "user"
+    }
+   ],
+   "stairs": [
+    {
+     "id": "tc",
+     "type": "T",
+     "start": [
+      [
+       "5",
+       300
+      ],
+      [
+       "C",
+       2700
+      ]
+     ],
+     "dir": "+x",
+     "turn": "left",
+     "up_to": "L2",
+     "by": "user"
+    },
+    {
+     "id": "tt",
+     "type": "T",
+     "start": [
+      [
+       "8",
+       300
+      ],
+      [
+       "A",
+       300
+      ]
+     ],
+     "dir": "+y",
+     "turn": "right",
+     "up_to": "L2",
+     "by": "user"
+    }
+   ],
+   "rooms": [
+    {
+     "id": "lt",
+     "name": "Lễ tân, giữ hành lý",
+     "at": [
+      [
+       "5"
+      ],
+      [
+       "A",
+       2000
+      ]
+     ],
+     "use": "circulation",
+     "by": "user"
+    },
+    {
+     "id": "an",
+     "name": "Phòng ăn sáng, bếp nhỏ",
+     "at": [
+      [
+       "2"
+      ],
+      [
+       "B",
+       1000
+      ]
+     ],
+     "use": "shared",
+     "by": "user"
+    },
+    {
+     "id": "tht",
+     "name": "Thang thoát hiểm",
+     "at": [
+      [
+       "8",
+       1800
+      ],
+      [
+       "B"
+      ]
+     ],
+     "use": "circulation",
+     "by": "user"
+    }
+   ],
+   "parking": [
+    {
+     "id": "xm",
+     "vehicle": "motorbike",
+     "count": 40,
+     "from": [
+      [
+       "1"
+      ],
+      [
+       "D",
+       1000
+      ]
+     ],
+     "to": [
+      [
+       "5"
+      ],
+      [
+       "D",
+       5000
+      ]
+     ],
+     "by": "model"
+    },
+    {
+     "id": "ot",
+     "vehicle": "car",
+     "count": 3,
+     "from": [
+      [
+       "6"
+      ],
+      [
+       "A",
+       -5500
+      ]
+     ],
+     "to": [
+      [
+       "9"
+      ],
+      [
+       "A",
+       -500
+      ]
+     ],
+     "by": "model"
+    }
+   ],
+   "outside": [
+    {
+     "id": "x1",
+     "what": "Sân vườn theo ranh đất xiên",
+     "near": [
+      [
+       "9",
+       2000
+      ],
+      [
+       "D",
+       5000
+      ]
+     ],
+     "by": "user"
+    }
+   ]
+  }
+ },
+ "placements": [
+  {
+   "cluster": "tang-phong",
+   "at": [
+    [
+     "1"
+    ],
+    [
+     "A"
+    ]
+   ],
+   "levels": [
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6",
+    "L7"
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "name": "1-1",
+   "look": "+x",
+   "path": [
+    [
+     [
+      "5",
+      1000
+     ],
+     [
+      "A",
+      -3000
+     ]
+    ],
+    [
+     [
+      "5",
+      1000
+     ],
+     [
+      "D",
+      3000
+     ]
+    ]
+   ]
+  }
+ ],
+ "drawings": [
+  {
+   "id": "site",
+   "origin": [
+    0,
+    -60000
+   ]
+  },
+  {
+   "id": "plan:L1",
+   "origin": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "plan:L2",
+   "origin": [
+    50000,
+    0
+   ]
+  },
+  {
+   "id": "section:1-1",
+   "origin": [
+    100000,
+    0
+   ]
+  }
+ ],
+ "rules": [],
+ "law_inputs": {
+  "fire_resistance": {
+   "value": "I",
+   "by": "model"
+  },
+  "s_class": {
+   "value": "S0",
+   "by": "model"
+  },
+  "fire_height_mm": {
+   "value": 21000,
+   "by": "model"
+  },
+  "people_per_floor": {
+   "value": 40,
+   "by": "model"
+  },
+  "area_kind": {
+   "value": "new",
+   "by": "model"
+  },
+  "road_area_level_or_above": {
+   "value": true,
+   "by": "model"
+  },
+  "road_width_m": {
+   "value": 20,
+   "by": "model"
+  },
+  "sprinkler": {
+   "value": true,
+   "by": "model"
+  },
+  "submit_date": {
+   "value": "2026-11-13",
+   "by": "model"
+  }
+ }
+}
