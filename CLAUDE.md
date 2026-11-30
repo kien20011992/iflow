@@ -76,6 +76,12 @@ Hiệu chuẩn skill bằng một ca có kết quả đã biết thì theo bốn
 3. Kết quả gốc chỉ được chỉ ra chỗ lệch. Hướng sửa skill phải suy lại từ đầu vào và tra cứu. Chỗ lệch thuộc một trong ba loại: skill thiếu hoặc sai luật, agent làm kém, hoặc vùng tự do của bài toán. Loại thứ ba không được vá: đừng ép skill sinh đúng lựa chọn của tác giả gốc.
 4. Một luật chỉ được thêm vào skill khi nó đứng được trên vài ca khác loại. Luật chỉ đúng cho một loại công trình thì nằm trong một mục có điều kiện áp dụng ghi rõ.
 
+## Thư mục muse/ là bản cho Muse, không phải skill Claude
+
+`muse/` chứa 9 skill iflow đã chuyển sang định dạng của Muse để gửi AgentMD. Đó là bản chụp lại plugin `i` 2.1.0 và `cad` 1.1.0 tại commit `8a5576e`. Claude Code không nạp thư mục này, vì plugin chỉ tìm skill trong `skills/` và `plugins/cad/skills/`.
+
+Khi sửa skill Claude thì chỉ sửa `skills/` và `plugins/cad/`, không đụng `muse/`. Tìm file kiểu `SKILL.md` mà ra cả bản trong `muse/` thì bỏ qua bản đó. Bản Muse không tự đi theo bản Claude. Muốn Muse có thay đổi mới thì chuyển lại từng skill rồi ghi phiên bản nguồn mới vào `muse/README.md`.
+
 ## Commit và push
 
 Trong repo này Claude tự commit khi xong một thay đổi, không cần hỏi trước. Push thì người bảo trì tự gõ.

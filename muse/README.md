@@ -1,10 +1,10 @@
 # iflow — bộ skill cho Muse (gửi AgentMD)
 
-Đây là nhánh phụ của repo iflow của Kai
-(github.com/kien20011992/iflow, marketplace "iflow": plugin `i`
-v2.1.0 + plugin `cad` v1.1.0), chuyển đổi sang định dạng skill của
-Muse. Cấu trúc thư mục giữ nguyên như repo gốc: 7 skill của plugin
-`i` nằm ở `skills/`, 2 skill của plugin `cad` nằm ở
+Thư mục `muse/` trong repo iflow của Kai
+(github.com/kien20011992/iflow) là bản chuyển đổi plugin `i` v2.1.0
+và plugin `cad` v1.1.0 sang định dạng skill của Muse. Claude Code
+không nạp thư mục này. Cấu trúc bên trong giữ như repo gốc: 7 skill
+của plugin `i` nằm ở `skills/`, 2 skill của plugin `cad` nằm ở
 `plugins/cad/skills/`. Báo cáo chuyển đổi đầy đủ:
 `BAO_CAO_CHUYEN_DOI.md`.
 
